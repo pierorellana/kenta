@@ -1,0 +1,41 @@
+name: kenta_workspace
+description: Monorepo de Kenta (workspace de pub administrado con Melos).
+publish_to: none
+
+environment:
+  sdk: ^3.14.2
+
+workspace:
+  - apps/kenta
+  - packages/split_engine
+  - packages/core_ui
+  - packages/core_paywall
+  - packages/core_storage
+  - packages/core_l10n
+
+dev_dependencies:
+  melos: ^8.11.1
+
+melos:
+  name: kenta
+  repository: https://github.com/pierorellana/kenta
+  scripts:
+    analyze:
+      description: Análisis estático estricto en todos los paquetes (cero advertencias).
+      run: melos exec -c 1 -- "dart analyze --fatal-infos ."
+    format:
+      description: Aplica dart format a todo el repo.
+      run: dart format apps packages
+    format:check:
+      description: Verifica el formato sin modificar archivos (lo usa el CI).
+      run: dart format --output=none --set-exit-if-changed apps packages
+    test:
+      description: Corre los tests de todos los paquetes (Dart puro y Flutter).
+      run: |
+        melos exec -c 1 --dir-exists=test --flutter -- "flutter test" && \
+        melos exec -c 1 --dir-exists=test --no-flutter -- "dart test"
+    gen:
+      description: Genera código (build_runner) donde haga falta, y los l10n.
+      run: |
+        melos exec -c 1 --depends-on=build_runner -- "dart run build_runner build --delete-conflicting-outputs"
+        melos exec -c 1 --depends-on=flutter_localizations --dir-exists=l10n.yaml -- "flutter gen-l10n"

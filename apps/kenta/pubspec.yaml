@@ -1,0 +1,26 @@
+name: kenta
+description: "Kenta: divide gastos sin cuenta y sin internet."
+publish_to: none
+version: 1.0.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.14.2
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  split_engine: any
+  core_ui: any
+  core_paywall: any
+  core_storage: any
+  core_l10n: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: false
