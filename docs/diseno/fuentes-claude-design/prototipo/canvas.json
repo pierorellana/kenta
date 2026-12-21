@@ -1,0 +1,98 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Bienvenida.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "1 · Bienvenida",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Grupo.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "3 · Gastos del grupo",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "2 · Grupos",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "NuevoGasto.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "5 · Nuevo gasto",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "NuevoGrupo.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "6 · Nuevo grupo",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Paywall.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "7 · Desbloquear Pro",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Saldos.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "4 · Saldos",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-21T17:20:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 3210,
+      "text": "Kenta · flujo del MVP",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    }
+  },
+  "order": [
+    "Bienvenida.dc.html",
+    "Main.dc.html",
+    "Grupo.dc.html",
+    "Saldos.dc.html",
+    "NuevoGasto.dc.html",
+    "NuevoGrupo.dc.html",
+    "Paywall.dc.html"
+  ],
+  "pages": [],
+  "title": "Kenta: prototipo del MVP"
+}

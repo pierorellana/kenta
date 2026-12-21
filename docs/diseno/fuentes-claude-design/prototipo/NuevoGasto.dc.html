@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nuevo gasto</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.k-screen{animation:kScreen .5s cubic-bezier(.2,.8,.2,1) backwards}
+.k-up{animation:kUp .65s cubic-bezier(.2,.8,.2,1) var(--d,0s) backwards;transform-origin:50% 100%}
+.k-flip{animation:kFlip .9s cubic-bezier(.2,.9,.2,1) var(--d,0s) backwards;transform-origin:50% 100%}
+.k-pop{animation:kPop .5s cubic-bezier(.3,1.4,.5,1) var(--d,0s) backwards}
+.k-slide-r{animation:kSlideR .45s cubic-bezier(.2,.8,.2,1) .15s backwards}.k-slide-l{animation:kSlideL .45s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.k-float{animation:kFloat 4s ease-in-out infinite}.k-glow{animation:kGlow 9s ease-in-out infinite}
+.k-3d{text-shadow:none}
+.k-3s{text-shadow:none}
+.k-btn{box-shadow:0 14px 26px -14px rgba(40,59,50,.7);transition:transform .15s}.k-press{transition:transform .15s}
+.k-btn:active,.k-press:active{transform:scale(.97)}
+@keyframes kScreen{from{opacity:0;transform:translateX(28px) scale(.985)}}
+@keyframes kUp{from{opacity:0;transform:perspective(700px) translateY(18px) rotateX(-22deg)}}
+@keyframes kFlip{from{opacity:0;transform:perspective(500px) translateY(14px) rotateX(-75deg)}}
+@keyframes kPop{from{opacity:0;transform:scale(.9)}}
+@keyframes kSlideR{from{transform:translateX(100%)}}@keyframes kSlideL{from{transform:translateX(-100%)}}
+@keyframes kFloat{50%{transform:translateY(-6px)}}@keyframes kGlow{50%{transform:translate(18px,14px) scale(1.08)}}
+@media (prefers-reduced-motion: reduce){.k-screen,.k-up,.k-flip,.k-pop,.k-slide-r,.k-slide-l,.k-float,.k-glow{animation:none}}
+button{font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; text-align: left; width: 100%; cursor: pointer}
+</style>
+</helmet>
+<div class="k-screen" style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(180deg, #D9EBDC 0px, #E8F3E8 150px, #FFFFFF 330px); display: flex; flex-direction: column; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif; color: #1C1C1E; padding: 28px 20px 32px"><div class="k-glow" aria-hidden="true" style="position: absolute; z-index: -1; top: -90px; right: -70px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(closest-side, rgba(150,208,168,.5), rgba(150,208,168,0)); pointer-events: none"></div>
+<div style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+<a href="Grupo.dc.html" class="k-press" style="display: flex; align-items: center; min-height: 44px; color: #40584A; font-size: 17px">Cancelar</a>
+<span style="font-size: 17px; font-weight: 600">Nuevo gasto</span>
+<span style="width: 64px"></span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 0 20px">
+<span class="k-up" style="font-size: 13px; color: #3A3A3C">Monto</span>
+<span class="k-flip k-3d" style="--d: .1s; font-size: 52px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1">$68.00</span>
+</div>
+<div class="k-up" style="--d: .2s; background: #FFFFFF; border: 1px solid #E4EBE5; box-shadow: 0 1px 2px rgba(20,50,35,.05), 0 12px 28px -16px rgba(20,50,35,.2); border-radius: 16px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; min-height: 52px; margin-bottom: 12px"><span style="font-size: 16px">Concepto</span><span style="font-size: 16px; color: #636366">Cena en Olón</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px">
+<div class="k-pop" style="--d: .3s; background: #FFFFFF; border: 1px solid #E4EBE5; box-shadow: 0 1px 2px rgba(20,50,35,.05), 0 12px 28px -16px rgba(20,50,35,.2); border-radius: 16px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #636366">Pagó</span><span style="font-size: 16px; font-weight: 600">Tú</span></div><svg width="8" height="14" viewBox="0 0 10 16" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></div>
+<div class="k-pop" style="--d: .36s; background: #FFFFFF; border: 1px solid #E4EBE5; box-shadow: 0 1px 2px rgba(20,50,35,.05), 0 12px 28px -16px rgba(20,50,35,.2); border-radius: 16px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #636366">Fecha</span><span style="font-size: 16px; font-weight: 600">Hoy</span></div><svg width="8" height="14" viewBox="0 0 10 16" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px 8px">
+<span style="font-size: 13px; color: #636366; text-transform: uppercase; letter-spacing: 0.04em">Dividir entre</span>
+<span style="font-size: 13px; color: #636366">{{ summary }}</span>
+</div>
+
+<div class="k-up" style="--d: 0.32s; background: #FFFFFF; border: 1px solid #E4EBE5; box-shadow: 0 1px 2px rgba(20,50,35,.05), 0 12px 28px -16px rgba(20,50,35,.2); border-radius: 16px; overflow: hidden">
+<sc-for list="{{ people }}" as="p" hint-placeholder-count="4">
+<div>
+<sc-if value="{{ p.divider }}" hint-placeholder-val="{{ false }}"><div style="height: 1px; background: #E3EEE6; margin-left: 66px"></div></sc-if>
+<button onClick="{{ p.toggle }}" aria-pressed="{{ p.pressed }}" aria-label="{{ p.label }}" style="display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 52px; box-sizing: border-box">
+<div style="width: 36px; height: 36px; border-radius: 18px; background: {{ p.avBg }}; color: {{ p.avFg }}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">{{ p.initial }}</div>
+<span style="flex: 1; font-size: 16px; font-weight: 500">{{ p.name }}</span>
+<span style="font-size: 16px; font-weight: 600; transition: opacity .25s; opacity: {{ p.opacity }}">{{ p.share }}</span>
+<div style="width: 24px; height: 24px; border-radius: 12px; box-sizing: border-box; border: 2px solid {{ p.ringColor }}; transition: background .25s, border-color .25s; background: {{ p.ringFill }}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ p.on }}" hint-placeholder-val="{{ true }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></sc-if>
+</div>
+</button>
+</div>
+</sc-for>
+</div>
+
+<a href="Grupo.dc.html" class="k-btn k-up" style="--d: .6s; margin-top: auto; height: 52px; border-radius: 26px; background: #40584A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">Guardar gasto</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { on: [true, true, true, true] };
+}
+renderVals() {
+const base = [
+{ name: 'Tú', initial: 'T', avBg: '#40584A', avFg: '#FFFFFF' },
+{ name: 'Ana', initial: 'A', avBg: '#DFE8E1', avFg: '#283B32' },
+{ name: 'Luis', initial: 'L', avBg: '#E3EEE6', avFg: '#283B32' },
+{ name: 'Carla', initial: 'C', avBg: '#E1E8F0', avFg: '#34445C' }
+];
+const on = this.state.on;
+const n = on.filter(Boolean).length;
+const total = 6800;
+const q = n ? Math.floor(total / n) : 0;
+const rem = n ? total - q * n : 0;
+let seen = 0;
+const fmt = (c) => '$' + (c / 100).toFixed(2);
+const people = base.map((b, i) => {
+let share = '—';
+if (on[i]) { share = fmt(q + (seen < rem ? 1 : 0)); seen += 1; }
+return {
+...b,
+divider: i > 0,
+on: on[i],
+share,
+pressed: on[i] ? 'true' : 'false',
+label: b.name + (on[i] ? ', incluido' : ', no incluido'),
+opacity: on[i] ? 1 : 0.5,
+ringColor: on[i] ? '#40584A' : '#8E8E93',
+ringFill: on[i] ? '#40584A' : 'transparent',
+toggle: () => {
+const next = this.state.on.slice();
+next[i] = !next[i];
+this.setState({ on: next });
+}
+};
+});
+return {
+people,
+summary: n === 0 ? 'Elige al menos una persona' : (n === 1 ? '1 persona' : n + ' partes iguales')
+};
+}
+}
+</script>
+</body>
+</html>

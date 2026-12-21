@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Kenta Pro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.k-screen{animation:kScreen .5s cubic-bezier(.2,.8,.2,1) backwards}
+.k-up{animation:kUp .65s cubic-bezier(.2,.8,.2,1) var(--d,0s) backwards;transform-origin:50% 100%}
+.k-flip{animation:kFlip .9s cubic-bezier(.2,.9,.2,1) var(--d,0s) backwards;transform-origin:50% 100%}
+.k-pop{animation:kPop .5s cubic-bezier(.3,1.4,.5,1) var(--d,0s) backwards}
+.k-slide-r{animation:kSlideR .45s cubic-bezier(.2,.8,.2,1) .15s backwards}.k-slide-l{animation:kSlideL .45s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.k-float{animation:kFloat 4s ease-in-out infinite}.k-glow{animation:kGlow 9s ease-in-out infinite}
+.k-3d{text-shadow:none}
+.k-3s{text-shadow:none}
+.k-btn{box-shadow:0 14px 26px -14px rgba(40,59,50,.7);transition:transform .15s}.k-press{transition:transform .15s}
+.k-btn:active,.k-press:active{transform:scale(.97)}
+@keyframes kScreen{from{opacity:0;transform:translateX(28px) scale(.985)}}
+@keyframes kUp{from{opacity:0;transform:perspective(700px) translateY(18px) rotateX(-22deg)}}
+@keyframes kFlip{from{opacity:0;transform:perspective(500px) translateY(14px) rotateX(-75deg)}}
+@keyframes kPop{from{opacity:0;transform:scale(.9)}}
+@keyframes kSlideR{from{transform:translateX(100%)}}@keyframes kSlideL{from{transform:translateX(-100%)}}
+@keyframes kFloat{50%{transform:translateY(-6px)}}@keyframes kGlow{50%{transform:translate(18px,14px) scale(1.08)}}
+@media (prefers-reduced-motion: reduce){.k-screen,.k-up,.k-flip,.k-pop,.k-slide-r,.k-slide-l,.k-float,.k-glow{animation:none}}
+</style>
+</helmet>
+<div class="k-screen" style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(180deg, #D4E8D8 0px, #E8F3E8 240px, #FFFFFF 430px); display: flex; flex-direction: column; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif; color: #1C1C1E; padding: 28px 24px 32px"><div class="k-glow" aria-hidden="true" style="position: absolute; z-index: -1; top: -90px; right: -70px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(closest-side, rgba(150,208,168,.5), rgba(150,208,168,0)); pointer-events: none"></div>
+<div style="display: flex; justify-content: flex-end; align-items: center; height: 44px">
+<a href="Main.dc.html" aria-label="Cerrar" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,.6); display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3A3A3C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0 20px; text-align: center">
+<svg class="k-float" width="72" height="72" viewBox="0 0 200 200" role="img" aria-label="Kenta">
+<defs><linearGradient id="pwt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40584A"/><stop offset="1" stop-color="#283B32"/></linearGradient>
+<linearGradient id="pwk" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="140" y2="180"><stop offset="0" stop-color="#FFFDF9"/><stop offset=".45" stop-color="#ECE6DC"/><stop offset="1" stop-color="#C2B7A0"/></linearGradient>
+<filter id="pwf" x="-30%" y="-30%" width="160%" height="175%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#0C1712" flood-opacity=".5"/></filter></defs>
+<rect width="200" height="200" rx="45" fill="url(#pwt)"/>
+<g transform="translate(100 100) scale(.66) translate(-101 -100)"><g filter="url(#pwf)">
+<line x1="62" y1="38" x2="62" y2="162" stroke="url(#pwk)" stroke-width="26" stroke-linecap="round"/>
+<path d="M110.6 61.1 L66 100 L110.6 138.9" fill="none" stroke="url(#pwk)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="140" cy="36" r="16" fill="#ECE6DC"/><circle cx="140" cy="164" r="16" fill="#D3C9B5"/></g></g>
+</svg>
+<h1 class="k-flip k-3d" style="margin: 0; font-size: 32px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Kenta Pro</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.4; color: #2C2C2E; max-width: 300px">Ya usaste tus 2 grupos gratis. Desbloquea los que quieras con un solo pago.</p>
+</div>
+
+<div class="k-pop" style="--d: .35s; display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 16px"><span class="k-3d" style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em; line-height: 1">$3.99</span><span style="font-size: 14px; line-height: 1.3; color: #3A3A3C">pago único<br>sin suscripción</span></div>
+<div class="k-up" style="--d: 0.32s; background: #FFFFFF; border: 1px solid #E4EBE5; box-shadow: 0 1px 2px rgba(20,50,35,.05), 0 12px 28px -16px rgba(20,50,35,.2); border-radius: 16px; padding: 6px 18px">
+<div style="display: flex; align-items: center; gap: 14px; min-height: 52px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#40584A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+<span style="font-size: 16px; font-weight: 500">Grupos ilimitados</span></div>
+<div style="height: 1px; background: #ECE7DD"></div>
+<div style="display: flex; align-items: center; gap: 14px; min-height: 52px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#40584A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+<span style="font-size: 16px; font-weight: 500">Resumen en PDF para compartir</span></div>
+<div style="height: 1px; background: #ECE7DD"></div>
+<div style="display: flex; align-items: center; gap: 14px; min-height: 52px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#40584A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+<span style="font-size: 16px; font-weight: 500">Tus datos se quedan en tu teléfono</span></div>
+<div style="height: 1px; background: #ECE7DD"></div>
+<div style="display: flex; align-items: center; gap: 14px; min-height: 52px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#40584A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+<span style="font-size: 16px; font-weight: 500">Es tuyo para siempre</span></div>
+</div>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; align-items: center">
+<a href="Main.dc.html" class="k-btn k-up" style="--d: .6s; align-self: stretch; height: 56px; border-radius: 28px; background: #40584A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 600">Desbloquear por $3.99</a>
+<span style="font-size: 13px; color: #636366; text-align: center; line-height: 1.4">Pago único. Tus grupos actuales nunca se bloquean.</span>
+<a href="Main.dc.html" class="k-press" style="display: flex; align-items: center; min-height: 44px; font-size: 15px; color: #40584A; font-weight: 500">Restaurar compra</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

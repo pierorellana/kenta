@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gastos del grupo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.k-screen{animation:kScreen .5s cubic-bezier(.2,.8,.2,1) backwards}
+.k-up{animation:kUp .65s cubic-bezier(.2,.8,.2,1) var(--d,0s) backwards;transform-origin:50% 100%}
+.k-flip{animation:kFlip .9s cubic-bezier(.2,.9,.2,1) var(--d,0s) backwards;transform-origin:50% 100%}
+.k-pop{animation:kPop .5s cubic-bezier(.3,1.4,.5,1) var(--d,0s) backwards}
+.k-slide-r{animation:kSlideR .45s cubic-bezier(.2,.8,.2,1) .15s backwards}.k-slide-l{animation:kSlideL .45s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.k-float{animation:kFloat 4s ease-in-out infinite}.k-glow{animation:kGlow 9s ease-in-out infinite}
+.k-3d{text-shadow:none}
+.k-3s{text-shadow:none}
+.k-btn{box-shadow:0 14px 26px -14px rgba(40,59,50,.7);transition:transform .15s}.k-press{transition:transform .15s}
+.k-btn:active,.k-press:active{transform:scale(.97)}
+@keyframes kScreen{from{opacity:0;transform:translateX(28px) scale(.985)}}
+@keyframes kUp{from{opacity:0;transform:perspective(700px) translateY(18px) rotateX(-22deg)}}
+@keyframes kFlip{from{opacity:0;transform:perspective(500px) translateY(14px) rotateX(-75deg)}}
+@keyframes kPop{from{opacity:0;transform:scale(.9)}}
+@keyframes kSlideR{from{transform:translateX(100%)}}@keyframes kSlideL{from{transform:translateX(-100%)}}
+@keyframes kFloat{50%{transform:translateY(-6px)}}@keyframes kGlow{50%{transform:translate(18px,14px) scale(1.08)}}
+@media (prefers-reduced-motion: reduce){.k-screen,.k-up,.k-flip,.k-pop,.k-slide-r,.k-slide-l,.k-float,.k-glow{animation:none}}
+</style>
+</helmet>
+<div class="k-screen" style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(180deg, #D9EBDC 0px, #E8F3E8 150px, #FFFFFF 330px); display: flex; flex-direction: column; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif; color: #1C1C1E; padding: 28px 20px 32px"><div class="k-glow" aria-hidden="true" style="position: absolute; z-index: -1; top: -90px; right: -70px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(closest-side, rgba(150,208,168,.5), rgba(150,208,168,0)); pointer-events: none"></div>
+<div style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+<a href="Main.dc.html" class="k-press" style="display: flex; align-items: center; gap: 4px; min-height: 44px; color: #40584A; font-size: 17px">
+<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#40584A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>Grupos</a>
+</div>
+<h1 class="k-flip k-3d" style="margin: 4px 0 4px; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Viaje a Montañita</h1>
+<p style="margin: 0 0 16px; font-size: 15px; color: #3A3A3C">Tú, Ana, Luis y Carla · USD</p>
+
+<div style="display: flex; background: #DCEADF; border-radius: 10px; padding: 2px; margin-bottom: 20px">
+<div class="k-slide-r" style="flex: 1; height: 36px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12)">Gastos</div>
+<a href="Saldos.dc.html" class="k-press" style="flex: 1; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #3A3A3C">Saldos</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px">
+<div class="k-pop" style="--d: .25s; background: #FFFFFF; border: 1px solid #E4EBE5; box-shadow: 0 1px 2px rgba(20,50,35,.05), 0 12px 28px -16px rgba(20,50,35,.2); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #636366">Total del grupo</span><span class="k-3s" style="font-size: 24px; font-weight: 700; letter-spacing: -0.01em">$252.00</span></div>
+<div class="k-pop" style="--d: .32s; background: #FFFFFF; border: 1px solid #E4EBE5; box-shadow: 0 1px 2px rgba(20,50,35,.05), 0 12px 28px -16px rgba(20,50,35,.2); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #636366">Tu saldo</span><span class="k-3s" style="font-size: 24px; font-weight: 700; letter-spacing: -0.01em; color: #2A6F47">+$5.00</span></div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px 8px"><span style="font-size: 13px; color: #3A3A3C; text-transform: uppercase; letter-spacing: 0.04em">Gastos</span><span style="font-size: 13px; color: #636366">4 gastos</span></div>
+
+<div class="k-up" style="--d: 0.32s; background: #FFFFFF; border: 1px solid #E4EBE5; box-shadow: 0 1px 2px rgba(20,50,35,.05), 0 12px 28px -16px rgba(20,50,35,.2); border-radius: 16px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px">
+<div style="width: 40px; height: 40px; border-radius: 20px; background: #DFE8E1; color: #283B32; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">A</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Hospedaje</span><span style="font-size: 13px; color: #636366">Pagó Ana · 19 dic</span></div>
+<span style="font-size: 16px; font-weight: 600">$120.00</span>
+</div>
+<div style="height: 1px; background: #E3EEE6; margin-left: 70px"></div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px">
+<div style="width: 40px; height: 40px; border-radius: 20px; background: #40584A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">T</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Cena en Olón</span><span style="font-size: 13px; color: #636366">Pagaste tú · 19 dic</span></div>
+<span style="font-size: 16px; font-weight: 600">$68.00</span>
+</div>
+<div style="height: 1px; background: #E3EEE6; margin-left: 70px"></div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px">
+<div style="width: 40px; height: 40px; border-radius: 20px; background: #E3EEE6; color: #283B32; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">L</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Gasolina</span><span style="font-size: 13px; color: #636366">Pagó Luis · 18 dic</span></div>
+<span style="font-size: 16px; font-weight: 600">$40.00</span>
+</div>
+<div style="height: 1px; background: #E3EEE6; margin-left: 70px"></div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px">
+<div style="width: 40px; height: 40px; border-radius: 20px; background: #E1E8F0; color: #34445C; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">C</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Cervezas</span><span style="font-size: 13px; color: #636366">Pagó Carla · 18 dic</span></div>
+<span style="font-size: 16px; font-weight: 600">$24.00</span>
+</div>
+</div>
+
+<a href="NuevoGasto.dc.html" class="k-btn k-up" style="--d: .6s; margin-top: auto; height: 52px; border-radius: 26px; background: #40584A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir gasto</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+*.iml
+
+# Material original sin procesar (el contenido útil vive en docs/)
+Kenta-proyecto-completo.zip
+*.zip
+
+# FVM (se versionan .fvmrc y .fvm/fvm_config.json; el enlace al SDK no)
+.fvm/flutter_sdk
+.fvmrc.local
+
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+pubspec_overrides.yaml
+.flutter-plugins
+.flutter-plugins-dependencies
+coverage/
+
+# Archivos generados (el CI los genera con `melos run gen`)
+*.g.dart
+*.freezed.dart
+*.drift.dart
+**/lib/l10n/generated/
+**/.dart_tool/
+
+# Android
+**/android/.gradle/
+**/android/captures/
+**/android/local.properties
+**/android/gradle-wrapper.jar
+**/android/GeneratedPluginRegistrant.java
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+
+# iOS / macOS
+**/ios/Pods/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/app.flx
+**/ios/Flutter/app.zip
+**/ios/Flutter/flutter_assets/
+**/ios/ServiceDefinitions.json
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/ios/**/xcuserdata/
+**/ios/**/*.xcworkspace/xcuserdata/
+**/DerivedData/
+
+# Secretos y firma (NUNCA subir)
+*.jks
+*.keystore
+*.p12
+*.p8
+*.pem
+*.cer
+*.mobileprovision
+*.certSigningRequest
+key.properties
+**/android/key.properties
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+.env
+.env.*
+.claude/settings.local.json
