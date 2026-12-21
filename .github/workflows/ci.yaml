@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # La versión de Flutter es la misma que fija FVM (.fvmrc).
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+
+      - name: Instalar Melos
+        run: dart pub global activate melos 8.11.1
+
+      - name: Bootstrap
+        run: melos bootstrap
+
+      - name: Generar código
+        run: melos run gen
+
+      - name: Formato
+        run: melos run format:check
+
+      - name: Análisis estático
+        run: melos run analyze
+
+      - name: Tests
+        run: melos run test

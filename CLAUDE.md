@@ -1,0 +1,52 @@
+# Kenta · guía para trabajar en este repo
+
+App móvil (iOS y Android) para dividir gastos. **Sin cuenta, sin internet, sin servidor.**
+Todos los datos viven en el teléfono. Modelo: 2 grupos gratis + compra única `pro_unlock` (USD 3.99).
+
+Fuentes de verdad: `docs/plan/` (qué hace) y `docs/diseno/` (cómo se ve). Decisiones y desviaciones: `docs/decisiones.md`.
+Idioma: documentación y respuestas en **español**; código (clases, variables, commits) en **inglés**; textos de UI en ARB (`es` y `en`).
+
+## Estructura (monorepo, workspace de pub + Melos)
+
+- `apps/kenta`: la app. `packages/split_engine` (Dart puro), `core_ui`, `core_paywall`, `core_storage`, `core_l10n`.
+- Flutter fijado con **FVM** en `.fvmrc` (3.50.2). Siempre `fvm flutter` / `fvm dart`, o el PATH de `.fvm/flutter_sdk/bin`.
+- Config de Melos en el `pubspec.yaml` de la raíz (Melos 8 ya no usa `melos.yaml`).
+
+## Comandos
+
+```
+melos bootstrap          # pub get del workspace
+melos run gen            # build_runner + gen-l10n (los *.g.dart NO se suben)
+melos run format         # dart format  (format:check solo verifica)
+melos run analyze        # cero advertencias, incluidos infos
+melos run test           # tests de todos los paquetes
+cd apps/kenta && fvm flutter run --release -d <id>
+```
+
+## Reglas del dinero (innegociables)
+
+- Todo el dinero es **entero en la unidad menor**. Nunca `double`. Cada moneda tiene sus decimales (USD/EUR 2, JPY 0…).
+- Ids: **UUID v4**. Formato de montos solo en `MoneyFormatter`.
+- Invariantes (con tests): suma de `paidMinor` = monto; suma de `shareMinor` = monto en moneda base; suma de saldos de un grupo = 0; ningún campo de dinero es float.
+- Multimoneda: tasa del usuario guardada como entero escalado (millonésimas); se redondea **una sola vez**.
+- Reparto: método del mayor resto; el empate lo gana quien aparece primero en el grupo (resultado determinista).
+
+## Negocio
+
+- `kFreeGroupLimit = 2`; archivados no cuentan. **Un grupo ya creado nunca se bloquea.** El Paywall solo al crear el 3.er grupo o tocar una función Pro.
+- Precio siempre el que devuelve la tienda. Sin anuncios, analítica, Firebase ni SDK con red. Sin permiso de internet innecesario.
+
+## Diseño
+
+- Estilo iOS con componentes propios (`core_ui`), no Material. En Flutter 3.50 Material y Cupertino ya no vienen en el SDK: no los añadas; la base es `WidgetsApp`.
+- **Nada de sombra en títulos ni montos.** Solo tarjetas y botones llevan sombra.
+- Respetar "reducir movimiento" (`MediaQuery.disableAnimations`). Animaciones solo en la entrada, nunca al reconstruir.
+- Accesibilidad: etiquetas semánticas, áreas táctiles ≥ 44 px, contraste ≥ 4.5:1, texto hasta 130%.
+- Todos los textos en ARB desde el primer día.
+
+## Convenciones
+
+- Commits pequeños, en inglés, Conventional Commits (`feat:`, `fix:`, `test:`, `chore:`, `docs:`). Etiqueta `hito-N` al cerrar cada hito.
+- Nunca `--force`. Nunca subir `*.jks`, `*.keystore`, `key.properties`, Firebase, certificados ni secretos.
+- Pocas dependencias, cada una justificada. Verifica versiones en pub.dev.
+- Tests en verde, `analyze` sin advertencias y `format` aplicado antes de cada commit. No des algo por terminado sin ejecutarlo.
