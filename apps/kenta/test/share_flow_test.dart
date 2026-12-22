@@ -12,6 +12,23 @@ Future<void> openGroupMenu(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('the Saldos tab has its own "Compartir resumen" button', (
+    tester,
+  ) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await seedGroup(tester, storage);
+    await pumpKentaApp(tester, storage);
+    await tapText(tester, 'Viaje a Cuenca');
+    expect(find.text('Compartir resumen'), findsNothing);
+    await tapText(tester, 'Saldos');
+    await tapText(tester, 'Compartir resumen');
+    expect(
+      find.bySemanticsLabel(RegExp('Vista previa del resumen')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('share as text: names, amounts and the free watermark', (
     tester,
   ) async {

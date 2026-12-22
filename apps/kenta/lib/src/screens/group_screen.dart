@@ -65,6 +65,10 @@ class _GroupScreenState extends State<GroupScreen> {
     );
   }
 
+  Future<void> _openShare() => Navigator.of(context).push<void>(
+    KentaPageRoute<void>(builder: (_) => ShareScreen(groupId: widget.groupId)),
+  );
+
   Future<void> _menu(GroupLedger ledger) async {
     final s = KentaStrings.of(context);
     final storage = context.storage;
@@ -73,11 +77,7 @@ class _GroupScreenState extends State<GroupScreen> {
     if (action == null || !mounted) return;
     switch (action) {
       case GroupAction.share:
-        await Navigator.of(context).push<void>(
-          KentaPageRoute<void>(
-            builder: (_) => ShareScreen(groupId: widget.groupId),
-          ),
-        );
+        await _openShare();
       case GroupAction.people:
         await Navigator.of(context).push<void>(
           KentaPageRoute<void>(
@@ -176,7 +176,11 @@ class _GroupScreenState extends State<GroupScreen> {
                   icon: KentaIcon.plus,
                   onPressed: () => _openExpense(ledger),
                 )
-              : null,
+              : PrimaryButton(
+                  label: s.shareSummary,
+                  icon: KentaIcon.share,
+                  onPressed: _openShare,
+                ),
         );
       },
     );
@@ -271,6 +275,7 @@ class _ExpensesTab extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(label, style: theme.text.caption.copyWith(fontSize: 14)),
+            const SizedBox(height: 4),
             value,
           ],
         ),

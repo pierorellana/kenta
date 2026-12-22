@@ -84,6 +84,7 @@ class ListRow extends StatelessWidget {
     this.trailing,
     this.showChevron = false,
     this.dimmed = false,
+    this.dense = false,
     this.onTap,
     this.semanticLabel,
     super.key,
@@ -97,6 +98,10 @@ class ListRow extends StatelessWidget {
 
   /// Fades the row (300 ms), for payments already marked as done.
   final bool dimmed;
+
+  /// Less vertical padding (6 instead of 14), for lists of people that sit
+  /// next to other fields. The row stays at least 56 px tall.
+  final bool dense;
   final VoidCallback? onTap;
 
   /// Spoken description of the whole row (title, subtitle, amount).
@@ -107,7 +112,7 @@ class ListRow extends StatelessWidget {
     final theme = context.kenta;
     final reduced = KentaMotion.reduced(context);
     Widget row = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: dense ? 6 : 14),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Row(

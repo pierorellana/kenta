@@ -484,6 +484,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
         ? null
         : formatMoney(share, _model.baseCurrency);
     return ListRow(
+      dense: true,
       leading: MemberAvatar(m),
       title: m.name,
       trailing: Row(
