@@ -59,25 +59,39 @@ class _KentaScaffoldState extends State<KentaScaffold> {
   Widget build(BuildContext context) {
     final palette = context.kenta.palette;
     final hasBottom = widget.bottom != null;
-    // With the keyboard up, the bar rides on top of it and the body gets the
-    // same extra room at its end so every field can be scrolled into view.
+    // With the keyboard up, the bar rides on top of it and the scrolling area
+    // shrinks to what is left (above the bar), so the field being typed in is
+    // always inside the visible part and the text field's own "scroll the
+    // caret into view" works. The widget tree keeps the same shape either
+    // way, so focus and scroll position survive the keyboard coming and going.
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final typing = keyboard > 0;
     if (hasBottom) {
       SchedulerBinding.instance.addPostFrameCallback((_) => _measure());
     }
+    final scrollBottom = typing
+        ? keyboard + (hasBottom ? _bottomHeight : 0)
+        : 0.0;
     Widget content = Stack(
       fit: StackFit.expand,
       children: [
-        SafeArea(
-          bottom: !hasBottom,
-          child: SingleChildScrollView(
-            controller: widget.controller,
-            padding: widget.padding.add(
-              EdgeInsets.only(
-                bottom: (hasBottom ? _bottomHeight + 8 : 24) + keyboard,
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: scrollBottom,
+          child: SafeArea(
+            bottom: !hasBottom && !typing,
+            child: SingleChildScrollView(
+              controller: widget.controller,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: widget.padding.add(
+                EdgeInsets.only(
+                  bottom: typing ? 16 : (hasBottom ? _bottomHeight + 8 : 24),
+                ),
               ),
+              child: widget.body,
             ),
-            child: widget.body,
           ),
         ),
         if (hasBottom)

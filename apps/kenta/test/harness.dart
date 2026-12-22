@@ -153,6 +153,7 @@ Future<void> pumpKentaApp(
 }) async {
   tester.view.physicalSize = size * 2;
   tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.resetViewInsets);
   addTearDown(KentaToast.hide);
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -165,17 +166,24 @@ Future<void> pumpKentaApp(
   await tester.pumpWidget(
     RepaintBoundary(
       key: shotKey,
-      child: MediaQuery(
-        data: MediaQueryData(
-          size: size,
-          devicePixelRatio: 2,
-          textScaler: TextScaler.linear(textScale),
-          disableAnimations: reduceMotion,
-        ),
-        child: KentaApp(
-          storage: storage,
-          services: services ?? TestServices(),
-          showGallery: false,
+      // The size and text settings are the test's; everything else (notably
+      // the keyboard, `tester.view.viewInsets`) comes from the real view.
+      child: MediaQuery.fromView(
+        view: tester.view,
+        child: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              size: size,
+              devicePixelRatio: 2,
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: reduceMotion,
+            ),
+            child: KentaApp(
+              storage: storage,
+              services: services ?? TestServices(),
+              showGallery: false,
+            ),
+          ),
         ),
       ),
     ),

@@ -62,6 +62,14 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   }
 
   void _addPerson() {
+    // A row that is still empty is the one to fill in: another empty row
+    // would only be clutter (empty rows are never saved anyway).
+    for (final empty in _people) {
+      if (empty.controller.text.trim().isEmpty) {
+        empty.focus.requestFocus();
+        return;
+      }
+    }
     final field = _PersonField();
     setState(() {
       _people.add(field);
@@ -72,12 +80,24 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     });
   }
 
+  /// "Done" on the keyboard: with a name typed, offer the next row; with
+  /// nothing typed, drop the empty row and close the keyboard.
+  void _submitPerson(_PersonField field) {
+    if (field.controller.text.trim().isEmpty) {
+      field.focus.unfocus();
+      _removePerson(field);
+    } else {
+      _addPerson();
+    }
+  }
+
   void _removePerson(_PersonField field) {
     setState(() {
       _people.remove(field);
       _error = null;
     });
-    field.dispose();
+    // After the frame: the text field may still be finishing its own work.
+    WidgetsBinding.instance.addPostFrameCallback((_) => field.dispose());
   }
 
   Future<void> _pickCurrency() async {
@@ -297,7 +317,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
         textCapitalization: TextCapitalization.words,
         textInputAction: TextInputAction.done,
         maxLength: 40,
-        onSubmitted: (_) => _addPerson(),
+        onSubmitted: (_) => _submitPerson(field),
       ),
     );
   }

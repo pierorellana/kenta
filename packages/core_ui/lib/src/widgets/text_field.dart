@@ -125,6 +125,11 @@ class _KentaTextFieldState extends State<KentaTextField> {
                     : Brightness.light,
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
+                // A tap anywhere else puts the keyboard away. Number pads have
+                // no "done" key, so without this they would never go.
+                onTapOutside: (_) {
+                  if (_focus.hasFocus) _focus.unfocus();
+                },
               ),
             ],
           ),
