@@ -109,4 +109,34 @@ void main() {
     await shot(tester, 'paywall-1');
     await tester.runAsync(storage.database.close);
   });
+
+  testWidgets('share and people', (tester) async {
+    await loadInter();
+    final storage = memoryStorage();
+    final groupId = await seedGroup(tester, storage);
+    await tester.runAsync(() async {
+      final members = await storage.groups.members(groupId);
+      await storage.groups.setPaymentInfo(
+        members.first.id,
+        'Banco Pichincha · cta. ahorros 2200123456',
+      );
+      await storage.groups.renameMember(members.first.id, 'Piero');
+    });
+    await pumpKentaApp(tester, storage);
+    await tapText(tester, 'Viaje a Cuenca');
+    await tester.tap(find.bySemanticsLabel('Más opciones').first);
+    await settle(tester);
+    await shot(tester, 'share-0-menu');
+    await tapText(tester, 'Compartir resumen');
+    await shot(tester, 'share-1-resumen');
+    await tester.tap(find.bySemanticsLabel(RegExp('Viaje a Cuenca')).first);
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Más opciones').first);
+    await settle(tester);
+    await tapText(tester, 'Personas y datos de pago');
+    await shot(tester, 'share-2-personas');
+    await tapText(tester, 'Piero');
+    await shot(tester, 'share-3-editar');
+    await tester.runAsync(storage.database.close);
+  });
 }

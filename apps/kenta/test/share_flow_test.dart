@@ -1,0 +1,188 @@
+import 'dart:convert';
+
+import 'package:core_paywall/core_paywall.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'harness.dart';
+
+Future<void> openGroupMenu(WidgetTester tester) async {
+  await tapText(tester, 'Viaje a Cuenca');
+  await tester.tap(find.bySemanticsLabel('Más opciones').first);
+  await settle(tester);
+}
+
+void main() {
+  testWidgets('share as text: names, amounts and the free watermark', (
+    tester,
+  ) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await seedGroup(tester, storage);
+    final services = TestServices();
+    await pumpKentaApp(tester, storage, services: services);
+
+    await openGroupMenu(tester);
+    await tapText(tester, 'Compartir resumen');
+    expect(
+      find.bySemanticsLabel(RegExp('Vista previa del resumen')),
+      findsOneWidget,
+    );
+    expect(find.text('Hecho con Kenta'), findsOneWidget); // in the preview
+
+    await tapText(tester, 'Compartir como texto');
+    final text = services.share.texts.single;
+    expect(text, contains('Viaje a Cuenca'));
+    expect(text, contains(r'Total: $68.00 · 4 personas'));
+    expect(text, contains(r'• Ana → Tú: $17.00'));
+    expect(text, contains(r'Tú: +$51.00'));
+    expect(text, endsWith('Hecho con Kenta'));
+  });
+
+  testWidgets('Pro shares without the watermark', (tester) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await seedGroup(tester, storage);
+    final services = TestServices(store: FakeEntitlementService(pro: true));
+    await pumpKentaApp(tester, storage, services: services);
+
+    await openGroupMenu(tester);
+    await tapText(tester, 'Compartir resumen');
+    expect(find.text('Hecho con Kenta'), findsNothing);
+    expect(find.text('Quitar “Hecho con Kenta” con Pro'), findsNothing);
+    await tapText(tester, 'Compartir como texto');
+    expect(services.share.texts.single, isNot(contains('Hecho con Kenta')));
+  });
+
+  testWidgets('share as image sends a PNG', (tester) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await seedGroup(tester, storage);
+    final services = TestServices();
+    await pumpKentaApp(tester, storage, services: services);
+
+    await openGroupMenu(tester);
+    await tapText(tester, 'Compartir resumen');
+    await tapText(tester, 'Compartir como imagen');
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await settle(tester);
+
+    final file = services.share.files.single;
+    expect(file.name, 'kenta-viaje-a-cuenca.png');
+    expect(file.mimeType, 'image/png');
+    expect(file.bytes.sublist(1, 4), 'PNG'.codeUnits);
+  });
+
+  testWidgets('the PDF asks for Pro first, then shares a PDF', (tester) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await seedGroup(tester, storage);
+    final fake = FakeEntitlementService();
+    final services = TestServices(store: fake);
+    await pumpKentaApp(tester, storage, services: services);
+
+    await openGroupMenu(tester);
+    await tapText(tester, 'Compartir resumen');
+    await tapText(tester, 'Compartir como PDF');
+
+    // Free: the Paywall says why, and nothing was shared.
+    expect(find.text('Kenta Pro'), findsOneWidget);
+    expect(
+      find.text(
+        'El resumen en PDF es una función Pro. Desbloquéala con un solo pago.',
+      ),
+      findsOneWidget,
+    );
+    expect(services.share.files, isEmpty);
+
+    // Unlock: the PDF goes out right away.
+    await tapText(tester, r'Desbloquear por $3.99');
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
+    );
+    await settle(tester);
+    final file = services.share.files.single;
+    expect(file.mimeType, 'application/pdf');
+    expect(file.name, 'kenta-viaje-a-cuenca.pdf');
+    expect(utf8.decode(file.bytes.sublist(0, 4)), '%PDF');
+  });
+
+  testWidgets('removing the watermark is a Pro feature too', (tester) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await seedGroup(tester, storage);
+    await pumpKentaApp(tester, storage, services: TestServices());
+    await openGroupMenu(tester);
+    await tapText(tester, 'Compartir resumen');
+    await tapText(tester, 'Quitar “Hecho con Kenta” con Pro');
+    expect(find.text('Kenta Pro'), findsOneWidget);
+    expect(find.textContaining('Quitar la marca'), findsOneWidget);
+  });
+
+  testWidgets('payment details and a real name reach the summary', (
+    tester,
+  ) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await seedGroup(tester, storage);
+    final services = TestServices();
+    await pumpKentaApp(tester, storage, services: services);
+
+    // People and payment details: rename "Tú" and add how to pay.
+    await openGroupMenu(tester);
+    await tapText(tester, 'Personas y datos de pago');
+    expect(find.text('Sin dato de pago'), findsNWidgets(4));
+    await tapText(tester, 'Tú');
+    await typeInto(tester, 0, 'Piero');
+    await typeInto(tester, 1, 'Banco Pichincha 2200123');
+    await tapText(tester, 'Guardar');
+    expect(find.text('Piero'), findsOneWidget);
+    expect(find.text('Banco Pichincha 2200123'), findsOneWidget);
+
+    // And a new person.
+    await tapText(tester, 'Añadir persona');
+    await typeInto(tester, 0, 'Marta');
+    await tapText(tester, 'Guardar');
+    expect(find.text('Marta'), findsOneWidget);
+
+    // A taken name is refused with a reason.
+    await tapText(tester, 'Añadir persona');
+    await typeInto(tester, 0, 'ana');
+    await tapText(tester, 'Guardar');
+    expect(
+      find.text('Ya hay alguien con ese nombre en el grupo'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Cancelar');
+
+    // Back to the group, then share.
+    await tester.tap(find.bySemanticsLabel(RegExp('Viaje a Cuenca')).first);
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Más opciones').first);
+    await settle(tester);
+    await tapText(tester, 'Compartir resumen');
+    await tapText(tester, 'Compartir como texto');
+    final text = services.share.texts.single;
+    // Said once, even though three people pay Piero.
+    expect(
+      'Datos de pago de Piero: Banco Pichincha 2200123'.allMatches(text),
+      hasLength(1),
+    );
+    expect(text, contains(r'Piero: +$51.00'));
+    expect(text, contains('Total: \$68.00 · 5 personas'));
+    expect(text, isNot(contains('Tú')));
+  });
+
+  testWidgets('the "you appear as Tú" hint leads to People', (tester) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await seedGroup(tester, storage);
+    await pumpKentaApp(tester, storage, services: TestServices());
+    await openGroupMenu(tester);
+    await tapText(tester, 'Compartir resumen');
+    expect(find.textContaining('Apareces como “Tú”'), findsOneWidget);
+    await tapText(tester, 'Cambiar nombre');
+    expect(find.text('Personas'), findsWidgets);
+  });
+}

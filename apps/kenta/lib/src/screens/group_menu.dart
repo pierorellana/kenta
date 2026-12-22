@@ -3,7 +3,7 @@ import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// What the "…" menu of a group can ask for.
-enum GroupAction { archive, unarchive }
+enum GroupAction { share, people, archive, unarchive }
 
 /// Opens the group's options sheet and returns the chosen action.
 Future<GroupAction?> showGroupMenu(
@@ -37,6 +37,14 @@ class _GroupMenu extends StatelessWidget {
           child: InsetList(
             dividerIndent: 16,
             children: [
+              ListRow(
+                title: s.shareSummary,
+                onTap: () => pick(GroupAction.share),
+              ),
+              ListRow(
+                title: s.menuPeople,
+                onTap: () => pick(GroupAction.people),
+              ),
               if (archived)
                 ListRow(
                   title: s.unarchiveGroup,

@@ -11,6 +11,8 @@ import 'common.dart';
 import 'expense_screen.dart';
 import 'group_menu.dart';
 import 'paywall_screen.dart';
+import 'people_screen.dart';
+import 'share_screen.dart';
 
 /// 3 · Gastos del grupo and 4 · Saldos, as two tabs of the same screen.
 class GroupScreen extends StatefulWidget {
@@ -70,6 +72,18 @@ class _GroupScreenState extends State<GroupScreen> {
     final action = await showGroupMenu(context, archived: archived);
     if (action == null || !mounted) return;
     switch (action) {
+      case GroupAction.share:
+        await Navigator.of(context).push<void>(
+          KentaPageRoute<void>(
+            builder: (_) => ShareScreen(groupId: widget.groupId),
+          ),
+        );
+      case GroupAction.people:
+        await Navigator.of(context).push<void>(
+          KentaPageRoute<void>(
+            builder: (_) => PeopleScreen(groupId: widget.groupId),
+          ),
+        );
       case GroupAction.archive:
         final ok = await showKentaConfirm(
           context,

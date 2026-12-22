@@ -513,5 +513,98 @@
   },
   "groupMenuTitle": "Opciones del grupo",
   "menuPeople": "Personas y datos de pago",
-  "menuSettings": "Ajustes"
+  "menuSettings": "Ajustes",
+  "summaryTotalLine": "Total: {total} · {people}",
+  "@summaryTotalLine": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "people": {
+        "type": "String"
+      }
+    }
+  },
+  "summarySettleHeader": "Para saldar",
+  "summaryDoneHeader": "Pagos ya hechos",
+  "summaryBalancesHeader": "Saldos",
+  "summaryExpensesHeader": "Gastos",
+  "summaryTransferLine": "{from} → {to}: {amount}",
+  "@summaryTransferLine": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryPayTo": "Datos de pago de {name}: {info}",
+  "@summaryPayTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "info": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryAllSettled": "Todo está saldado.",
+  "summaryExpenseLine": "{description} · {amount} · pagó {payer}",
+  "@summaryExpenseLine": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "payer": {
+        "type": "String"
+      }
+    }
+  },
+  "madeWithKenta": "Hecho con Kenta",
+  "@madeWithKenta": {
+    "description": "Línea al pie del resumen gratuito; es la forma en que la app se da a conocer"
+  },
+  "shareLead": "Quien lo reciba no necesita instalar nada.",
+  "shareAsText": "Compartir como texto",
+  "shareAsImage": "Compartir como imagen",
+  "shareAsPdf": "Compartir como PDF",
+  "shareYouAppearAs": "Apareces como “{name}”. Cámbialo en Personas para que los demás te reconozcan.",
+  "@shareYouAppearAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareChangeName": "Cambiar nombre",
+  "sharePreviewLabel": "Vista previa del resumen",
+  "shareFailed": "No se pudo compartir. Inténtalo de nuevo.",
+  "peopleScreenHint": "Los datos de pago aparecen en el resumen que compartes.",
+  "noPaymentInfo": "Sin dato de pago",
+  "editPersonTitle": "Editar persona",
+  "newPersonTitle": "Nueva persona",
+  "paymentInfoLabel": "Dato de pago",
+  "paymentInfoHint": "Banco y número, o un alias",
+  "paymentInfoFieldLabel": "Datos de pago de {name}",
+  "@paymentInfoFieldLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nameTaken": "Ya hay alguien con ese nombre en el grupo",
+  "nameRequired": "Escribe un nombre",
+  "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+  "shareRemoveWatermark": "Quitar “Hecho con Kenta” con Pro",
+  "shareSectionTitle": "Compartir como"
 }
