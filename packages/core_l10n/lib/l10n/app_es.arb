@@ -704,5 +704,12 @@
   "receiptViewLabel": "Ver la foto del recibo",
   "receiptRemove": "Quitar",
   "receiptRemoveLabel": "Quitar la foto del recibo",
-  "receiptFailed": "El gasto se guardó, pero no se pudo guardar la foto."
+  "receiptFailed": "El gasto se guardó, pero no se pudo guardar la foto.",
+  "backupReminderTitle": "Haz una copia de tus datos",
+  "@backupReminderTitle": {
+    "description": "Home banner title"
+  },
+  "backupReminderBody": "Si cambias o pierdes el teléfono no hay otra copia. Exportar es gratis.",
+  "backupReminderAction": "Hacer respaldo",
+  "backupReminderLater": "Más tarde"
 }

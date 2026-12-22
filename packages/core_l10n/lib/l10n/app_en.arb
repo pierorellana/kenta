@@ -262,5 +262,9 @@
   "receiptViewLabel": "View the receipt photo",
   "receiptRemove": "Remove",
   "receiptRemoveLabel": "Remove the receipt photo",
-  "receiptFailed": "The expense was saved, but the photo could not be saved."
+  "receiptFailed": "The expense was saved, but the photo could not be saved.",
+  "backupReminderTitle": "Back up your data",
+  "backupReminderBody": "If you change or lose your phone there is no other copy. Exporting is free.",
+  "backupReminderAction": "Back up now",
+  "backupReminderLater": "Later"
 }
