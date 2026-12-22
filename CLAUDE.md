@@ -52,6 +52,7 @@ cd apps/kenta && fvm flutter run --release -d <id>
 ## Negocio
 
 - `kFreeGroupLimit = 2`; archivados no cuentan. **Un grupo ya creado nunca se bloquea.** El Paywall solo al crear el 3.er grupo o tocar una función Pro.
+- Pro se consulta solo vía `context.entitlement` (`EntitlementService`); funciones Pro pasan por `ensurePro(context, ProFeature)`. Demos sin tienda: `--dart-define=KENTA_PRO=true`. Servicios del sistema (compartir, archivos, cámara) por `KentaServices` (`context.services`), con dobles en `test/harness.dart`. Ver `docs/decisiones.md` #69–#81.
 - Precio siempre el que devuelve la tienda. Sin anuncios, analítica, Firebase ni SDK con red. Sin permiso de internet innecesario.
 
 ## Diseño
