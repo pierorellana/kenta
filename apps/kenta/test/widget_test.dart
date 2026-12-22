@@ -1,19 +1,23 @@
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kenta/main.dart';
+import 'package:kenta/src/app.dart';
+
+import 'harness.dart';
 
 void main() {
-  testWidgets('la app vacía arranca y muestra el nombre', (tester) async {
-    await tester.pumpWidget(const KentaApp(showGallery: false));
-    expect(find.text('Kenta'), findsOneWidget);
+  testWidgets('first launch shows Welcome, not the gallery', (tester) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await pumpKentaApp(tester, storage);
+    expect(find.text('Divide gastos sin complicarte'), findsOneWidget);
     expect(find.byType(ComponentGalleryScreen), findsNothing);
   });
 
-  testWidgets('en debug la galería de componentes está disponible', (
-    tester,
-  ) async {
+  testWidgets('in debug the component gallery is available', (tester) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
     expect(kShowComponentGallery, isTrue);
-    await tester.pumpWidget(const KentaApp());
+    await tester.pumpWidget(KentaApp(storage: storage));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(ComponentGalleryScreen), findsOneWidget);
     expect(find.text('Componentes'), findsOneWidget);

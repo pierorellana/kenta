@@ -1,0 +1,461 @@
+import 'package:core_l10n/core_l10n.dart';
+import 'package:core_storage/core_storage.dart';
+import 'package:core_ui/core_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:split_engine/split_engine.dart';
+
+import '../format.dart';
+import '../scope.dart';
+import 'common.dart';
+import 'expense_screen.dart';
+
+/// 3 · Gastos del grupo and 4 · Saldos, as two tabs of the same screen.
+class GroupScreen extends StatefulWidget {
+  const GroupScreen({required this.groupId, super.key});
+
+  final String groupId;
+
+  @override
+  State<GroupScreen> createState() => _GroupScreenState();
+}
+
+class _GroupScreenState extends State<GroupScreen> {
+  late final Stream<GroupLedger?> _ledger = context.storage.ledger.watch(
+    widget.groupId,
+  );
+  late final Stream<List<ExpenseDetail>> _expenses = context.storage.expenses
+      .watch(widget.groupId);
+  int _tab = 0;
+
+  Future<void> _openExpense(
+    GroupLedger ledger, [
+    ExpenseDetail? editing,
+  ]) async {
+    final s = KentaStrings.of(context);
+    final storage = context.storage;
+    final deleted = await Navigator.of(context).push<String>(
+      KentaModalRoute<String>(
+        builder: (_) => ExpenseScreen(
+          groupId: widget.groupId,
+          members: ledger.members,
+          currency: currencyOf(ledger.group.baseCurrency),
+          editing: editing,
+        ),
+      ),
+    );
+    if (deleted == null || !mounted) return;
+    KentaToast.show(
+      context,
+      message: s.expenseDeleted,
+      actionLabel: s.undo,
+      onAction: () {
+        KentaToast.hide();
+        storage.expenses.restore(deleted);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    KentaToast.hide();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = KentaStrings.of(context);
+    return StreamBuilder<GroupLedger?>(
+      stream: _ledger,
+      builder: (context, ledgerSnapshot) {
+        final ledger = ledgerSnapshot.data;
+        if (ledger == null) {
+          return KentaScaffold(
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                KentaNavBar(
+                  leading: BackLink(
+                    label: s.groupsTitle,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        final currency = currencyOf(ledger.group.baseCurrency);
+        return KentaScaffold(
+          animateEntrance: true,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Header(
+                ledger: ledger,
+                tab: _tab,
+                onTab: (v) => setState(() => _tab = v),
+              ),
+              // The expenses stream stays subscribed on both tabs (these
+              // streams can be listened to only once, and switching tabs
+              // must not tear the subscription down).
+              StreamBuilder<List<ExpenseDetail>>(
+                stream: _expenses,
+                builder: (context, snapshot) => _tab == 0
+                    ? _ExpensesTab(
+                        ledger: ledger,
+                        currency: currency,
+                        expenses: snapshot.data,
+                        onOpen: (e) => _openExpense(ledger, e),
+                      )
+                    : _BalancesTab(ledger: ledger, currency: currency),
+              ),
+            ],
+          ),
+          bottom: _tab == 0
+              ? PrimaryButton(
+                  label: s.addExpense,
+                  icon: KentaIcon.plus,
+                  onPressed: () => _openExpense(ledger),
+                )
+              : null,
+        );
+      },
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.ledger, required this.tab, required this.onTab});
+
+  final GroupLedger ledger;
+  final int tab;
+  final ValueChanged<int> onTab;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.kenta;
+    final s = KentaStrings.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KentaNavBar(
+          leading: BackLink(
+            label: s.groupsTitle,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: LargeTitle(ledger.group.name),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '${namesLine(s, ledger.members)} · ${ledger.group.baseCurrency}',
+          style: theme.text.subtitle.copyWith(fontSize: 17),
+        ),
+        const SizedBox(height: 16),
+        SegmentedControl(
+          labels: [s.tabExpenses, s.tabBalances],
+          selectedIndex: tab,
+          onChanged: onTab,
+        ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+}
+
+class _ExpensesTab extends StatelessWidget {
+  const _ExpensesTab({
+    required this.ledger,
+    required this.currency,
+    required this.expenses,
+    required this.onOpen,
+  });
+
+  final GroupLedger ledger;
+  final Currency currency;
+  final List<ExpenseDetail>? expenses;
+  final ValueChanged<ExpenseDetail> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.kenta;
+    final s = KentaStrings.of(context);
+    final locale = Localizations.localeOf(context);
+    final mine = ledger.myBalanceMinor ?? 0;
+    final list = expenses ?? const <ExpenseDetail>[];
+
+    Widget stat(String label, Widget value) => Expanded(
+      child: InsetCard(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: theme.text.caption.copyWith(fontSize: 14)),
+            value,
+          ],
+        ),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            stat(
+              s.groupTotal,
+              AmountText(formatMoney(ledger.totalSpentBase, currency)),
+            ),
+            const SizedBox(width: 14),
+            stat(
+              s.yourBalance,
+              AmountText(
+                formatMoney(mine, currency, sign: MoneySign.always),
+                color: mine > 0
+                    ? theme.palette.positive
+                    : mine < 0
+                    ? theme.palette.negative
+                    : null,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        if (list.isEmpty && expenses != null)
+          EmptyState(title: s.noExpensesTitle, hint: s.noExpensesHint)
+        else if (list.isNotEmpty) ...[
+          SectionHeader(
+            s.expensesHeader,
+            trailing: Text(
+              s.expenseCount(list.length),
+              style: theme.text.caption.copyWith(fontSize: 14),
+            ),
+          ),
+          InsetList(
+            children: [
+              for (final e in list) _expenseRow(context, s, locale, e),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _expenseRow(
+    BuildContext context,
+    KentaStrings s,
+    Locale locale,
+    ExpenseDetail e,
+  ) {
+    final theme = context.kenta;
+    final payerRows = e.payers;
+    MemberRow? first;
+    for (final m in ledger.members) {
+      if (payerRows.any((p) => p.memberId == m.id)) {
+        first = m;
+        break;
+      }
+    }
+    final paidBy = payerRows.length > 1
+        ? s.paidByMany(payerRows.length)
+        : first == null
+        ? ''
+        : first.isMe
+        ? s.paidByYou
+        : s.paidByName(first.name);
+    final subtitle =
+        '$paidBy · ${dayLabel(s, locale, e.expense.date.toLocal())}';
+    final amount = formatMoney(
+      e.expense.amountMinor,
+      currencyOf(e.expense.currency),
+    );
+    return ListRow(
+      leading: first == null
+          ? const SizedBox(width: 40, height: 40)
+          : MemberAvatar(first),
+      title: e.expense.description,
+      subtitle: subtitle,
+      trailing: Text(amount, style: theme.text.rowTitle.copyWith(fontSize: 17)),
+      onTap: () => onOpen(e),
+      semanticLabel: s.expenseRowLabel(e.expense.description, subtitle, amount),
+    );
+  }
+}
+
+class _BalancesTab extends StatelessWidget {
+  const _BalancesTab({required this.ledger, required this.currency});
+
+  final GroupLedger ledger;
+  final Currency currency;
+
+  String _paymentTitle(KentaStrings s, String from, String to) {
+    final a = ledger.memberById(from);
+    final b = ledger.memberById(to);
+    if (a.isMe) return s.youPayName(b.name);
+    if (b.isMe) return s.namePaysYou(a.name);
+    return s.namePaysName(a.name, b.name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.kenta;
+    final s = KentaStrings.of(context);
+    final storage = context.storage;
+    final me = ledger.me;
+    final mine = ledger.myBalanceMinor ?? 0;
+    final pending = ledger.transfers;
+    final done = ledger.settlements;
+
+    final myLines = [
+      for (final t in pending)
+        if (me != null && t.toMemberId == me.id)
+          s.nameOwesYou(
+            ledger.memberById(t.fromMemberId).name,
+            formatMoney(t.amountMinor, currency),
+          )
+        else if (me != null && t.fromMemberId == me.id)
+          s.youOweName(
+            formatMoney(t.amountMinor, currency),
+            ledger.memberById(t.toMemberId).name,
+          ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InsetCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.yourBalance,
+                style: theme.text.caption.copyWith(fontSize: 14),
+              ),
+              const SizedBox(height: 4),
+              AmountText(
+                mine > 0
+                    ? s.balanceOwedToYou(formatMoney(mine, currency))
+                    : mine < 0
+                    ? s.balanceYouOwe(formatMoney(-mine, currency))
+                    : s.balanceSettled,
+                size: AmountSize.balance,
+              ),
+              for (final line in myLines) ...[
+                const SizedBox(height: 4),
+                Text(line, style: theme.text.caption.copyWith(fontSize: 16)),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 28),
+        if (pending.isEmpty && done.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              s.nobodyOwesAnything,
+              style: theme.text.caption.copyWith(fontSize: 16),
+            ),
+          ),
+        if (pending.isNotEmpty) ...[
+          SectionHeader(
+            s.settleHeader,
+            trailing: Text(
+              s.paymentsRemaining(pending.length),
+              style: theme.text.caption.copyWith(fontSize: 14),
+            ),
+          ),
+          InsetList(
+            children: [
+              for (final t in pending)
+                _paymentRow(
+                  context,
+                  s,
+                  from: t.fromMemberId,
+                  to: t.toMemberId,
+                  minor: t.amountMinor,
+                  checked: false,
+                  onChanged: (_) => storage.settlements.add(
+                    groupId: ledger.group.id,
+                    fromMemberId: t.fromMemberId,
+                    toMemberId: t.toMemberId,
+                    amountMinor: t.amountMinor,
+                  ),
+                ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+            child: Text(
+              s.tapToMark,
+              style: theme.text.caption.copyWith(fontSize: 15),
+            ),
+          ),
+        ] else if (done.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              s.nobodyOwesAnything,
+              style: theme.text.caption.copyWith(fontSize: 16),
+            ),
+          ),
+        if (done.isNotEmpty) ...[
+          const SizedBox(height: 28),
+          SectionHeader(s.paymentsDoneHeader),
+          InsetList(
+            children: [
+              for (final p in done)
+                _paymentRow(
+                  context,
+                  s,
+                  from: p.fromMemberId,
+                  to: p.toMemberId,
+                  minor: p.amountMinor,
+                  checked: true,
+                  onChanged: (_) => storage.settlements.remove(p.id),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _paymentRow(
+    BuildContext context,
+    KentaStrings s, {
+    required String from,
+    required String to,
+    required int minor,
+    required bool checked,
+    required ValueChanged<bool> onChanged,
+  }) {
+    final theme = context.kenta;
+    final title = _paymentTitle(s, from, to);
+    final amount = formatMoney(minor, currency);
+    return ListRow(
+      leading: MemberAvatar(ledger.memberById(from)),
+      title: title,
+      subtitle: checked ? s.statusDone : s.statusPending,
+      dimmed: checked,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(amount, style: theme.text.rowTitle.copyWith(fontSize: 17)),
+          const SizedBox(width: 4),
+          CheckRing(
+            checked: checked,
+            semanticLabel: checked
+                ? s.markAsNotPaid('$title, $amount')
+                : s.markAsPaid('$title, $amount'),
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+      onTap: () => onChanged(!checked),
+    );
+  }
+}

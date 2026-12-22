@@ -1,0 +1,88 @@
+import 'package:core_l10n/core_l10n.dart';
+import 'package:core_storage/core_storage.dart';
+import 'package:core_ui/core_ui.dart';
+import 'package:flutter/widgets.dart';
+
+import 'gallery_host.dart';
+import 'scope.dart';
+import 'screens/root_screen.dart';
+
+/// Root of the app.
+///
+/// Uses `WidgetsApp` (no Material, no Cupertino): every visual component is
+/// our own and lives in `core_ui`. Theme and language come from the settings
+/// stored on the phone, and change live when the user changes them.
+///
+/// [showGallery] shows the component gallery (a development tool) instead of
+/// the app. By default only in debug, or in any build made with
+/// `--dart-define=KENTA_GALLERY=true`.
+class KentaApp extends StatefulWidget {
+  const KentaApp({
+    required this.storage,
+    this.showGallery = kShowComponentGallery,
+    super.key,
+  });
+
+  final KentaStorage storage;
+  final bool showGallery;
+
+  @override
+  State<KentaApp> createState() => _KentaAppState();
+}
+
+class _KentaAppState extends State<KentaApp> {
+  late final Stream<String?> _theme = widget.storage.settings.watch(
+    SettingsRepository.themeMode,
+  );
+  late final Stream<String?> _language = widget.storage.settings.watch(
+    SettingsRepository.language,
+  );
+
+  static KentaThemeMode _modeOf(String? value) => switch (value) {
+    'light' => KentaThemeMode.light,
+    'dark' => KentaThemeMode.dark,
+    _ => KentaThemeMode.system,
+  };
+
+  /// The language the user picked, or null to follow the system.
+  static Locale? _localeOf(String? value) =>
+      value == 'es' || value == 'en' ? Locale(value!) : null;
+
+  /// Spanish and English only; any other system language gets Spanish, the
+  /// app's main language.
+  static Locale _resolve(Locale? locale, Iterable<Locale> supported) {
+    for (final candidate in supported) {
+      if (candidate.languageCode == locale?.languageCode) return candidate;
+    }
+    return const Locale('es');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<String?>(
+      stream: _language,
+      builder: (context, language) => StreamBuilder<String?>(
+        stream: _theme,
+        builder: (context, theme) => KentaScope(
+          storage: widget.storage,
+          child: WidgetsApp(
+            title: 'Kenta',
+            color: const Color(0xFF40584A),
+            debugShowCheckedModeBanner: false,
+            locale: _localeOf(language.data),
+            localeResolutionCallback: _resolve,
+            localizationsDelegates: KentaStrings.localizationsDelegates,
+            supportedLocales: KentaStrings.supportedLocales,
+            pageRouteBuilder: <T>(settings, builder) =>
+                KentaPageRoute<T>(builder: builder, settings: settings),
+            builder: (context, child) =>
+                KentaTheme(mode: _modeOf(theme.data), child: child!),
+            home: widget.showGallery
+                ? const RemoteGallery()
+                : const RootScreen(),
+          ),
+        ),
+      ),
+    );
+  }
+}
