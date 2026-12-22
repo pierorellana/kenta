@@ -6,6 +6,7 @@ import 'package:split_engine/split_engine.dart';
 /// things. Null means it can be saved.
 enum FormProblem {
   amount,
+  rate,
   description,
   payers,
   payersSum,
@@ -24,10 +25,11 @@ enum FormProblem {
 class ExpenseFormModel extends ChangeNotifier {
   ExpenseFormModel({
     required this.members,
-    required this.currency,
+    required this.baseCurrency,
     DateTime? now,
     ExpenseDetail? editing,
   }) : assert(members.isNotEmpty, 'a group always has members'),
+       currency = baseCurrency,
        date = _day(now ?? DateTime.now()) {
     final me = members.where((m) => m.isMe);
     payerIds = {(me.isEmpty ? members.first : me.first).id};
@@ -37,7 +39,17 @@ class ExpenseFormModel extends ChangeNotifier {
 
   /// In group order.
   final List<MemberRow> members;
-  final Currency currency;
+
+  /// The group's currency: every balance is kept in it.
+  final Currency baseCurrency;
+
+  /// The currency of this expense. Everything the user types (amount, what
+  /// each payer put in, exact shares) is in this currency. Different from
+  /// [baseCurrency] only with Pro; then [rateText] says how to convert.
+  Currency currency;
+
+  /// What the user typed as "1 [currency] equals ... [baseCurrency]".
+  String rateText = '';
 
   String description = '';
   String amountText = '';
@@ -64,6 +76,8 @@ class ExpenseFormModel extends ChangeNotifier {
 
   void _load(ExpenseDetail detail) {
     final e = detail.expense;
+    currency = currencyByCode(e.currency) ?? baseCurrency;
+    if (isForeign) rateText = _trimRate(minorToPlainText(e.rateToBase, 6));
     description = e.description;
     amountText = minorToPlainText(e.amountMinor, currency.decimals);
     note = e.note;
@@ -103,6 +117,30 @@ class ExpenseFormModel extends ChangeNotifier {
 
   void setDescription(String value) {
     description = value;
+    notifyListeners();
+  }
+
+  /// Changes the expense currency. What was typed in the old one cannot be
+  /// reused as is (different decimals), so only the amount is kept, cut to the
+  /// new decimals; payer amounts and exact shares start over.
+  void setCurrency(Currency value) {
+    if (value.code == currency.code) return;
+    currency = value;
+    if (!isForeign) rateText = '';
+    final dot = amountText.indexOf(RegExp('[.,]'));
+    if (dot >= 0) {
+      final end = dot + 1 + currency.decimals;
+      amountText = currency.decimals == 0
+          ? amountText.substring(0, dot)
+          : amountText.substring(0, end.clamp(0, amountText.length));
+    }
+    payerAmountText.clear();
+    weightText[SplitType.exact]!.clear();
+    notifyListeners();
+  }
+
+  void setRateText(String value) {
+    rateText = value;
     notifyListeners();
   }
 
@@ -202,6 +240,38 @@ class ExpenseFormModel extends ChangeNotifier {
   /// The typed amount in minor units, or null if it is empty or malformed.
   int? get amountMinor => parseMinor(amountText, currency.decimals);
 
+  /// The expense is in another currency than the group's.
+  bool get isForeign => currency.code != baseCurrency.code;
+
+  /// The typed rate scaled by [kRateScale] (so `1.0850` is `1085000`), or
+  /// null if it is empty or malformed. Exactly [kRateScale] in the group's
+  /// own currency.
+  int? get rateScaled => isForeign ? parseMinor(rateText, 6) : kRateScale;
+
+  /// The amount in the group's currency, or null while it cannot be known.
+  int? get amountBaseMinor {
+    final total = amountMinor;
+    if (total == null || total <= 0) return null;
+    if (!isForeign) return total;
+    final rate = rateScaled;
+    if (rate == null || rate <= 0) return null;
+    final base = convertToBase(
+      amountMinor: total,
+      rateScaled: rate,
+      fromDecimals: currency.decimals,
+      toDecimals: baseCurrency.decimals,
+    );
+    return base > 0 ? base : null;
+  }
+
+  static String _trimRate(String text) {
+    if (!text.contains('.')) return text;
+    final trimmed = text.replaceFirst(RegExp(r'0+$'), '');
+    return trimmed.endsWith('.')
+        ? trimmed.substring(0, trimmed.length - 1)
+        : trimmed;
+  }
+
   bool get hasSeveralPayers => payerIds.length > 1;
 
   /// Members that paid, in group order.
@@ -256,10 +326,11 @@ class ExpenseFormModel extends ChangeNotifier {
   Outcome<ExpenseBreakdown> get outcome => calculateExpense(
     amountMinor: amountMinor ?? 0,
     currency: currency,
-    baseCurrency: currency,
+    baseCurrency: baseCurrency,
     payers: payerEntries,
     splitType: splitType,
     entries: splitEntries,
+    rateScaled: rateScaled ?? 0,
   );
 
   /// How much is still missing (positive) or too much (negative) in the
@@ -290,12 +361,13 @@ class ExpenseFormModel extends ChangeNotifier {
   FormProblem? get problem {
     final total = amountMinor;
     if (total == null || total <= 0) return FormProblem.amount;
+    if (isForeign && (rateScaled ?? 0) <= 0) return FormProblem.rate;
     if (description.trim().isEmpty) return FormProblem.description;
     final result = outcome;
     if (result is Valid<ExpenseBreakdown>) return null;
     return switch ((result as Invalid<ExpenseBreakdown>).reason) {
-      InvalidReason.invalidAmount ||
-      InvalidReason.invalidRate => FormProblem.amount,
+      InvalidReason.invalidAmount => FormProblem.amount,
+      InvalidReason.invalidRate => FormProblem.rate,
       InvalidReason.noPayers => FormProblem.payers,
       InvalidReason.payersSumMismatch => FormProblem.payersSum,
       InvalidReason.noParticipants => FormProblem.participants,
@@ -308,14 +380,15 @@ class ExpenseFormModel extends ChangeNotifier {
   bool get canSave => problem == null;
 
   /// What the amount per person would be if saved now, for the live preview in
-  /// the split list. Empty when the input is not valid yet.
+  /// the split list, **in the group's currency**. Empty when the input is not
+  /// valid yet.
   Map<String, int> get previewShares {
     final result = outcome;
     if (result is Valid<ExpenseBreakdown>) {
       return {for (final s in result.value.shares) s.memberId: s.shareMinor};
     }
     // Equal split is still previewable while payers are incomplete.
-    final total = amountMinor;
+    final total = amountBaseMinor;
     if (splitType == SplitType.equal && total != null && total > 0) {
       final entries = splitEntries;
       if (entries.isEmpty) return const {};

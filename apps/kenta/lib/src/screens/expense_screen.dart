@@ -1,4 +1,5 @@
 import 'package:core_l10n/core_l10n.dart';
+import 'package:core_paywall/core_paywall.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +10,9 @@ import '../expense/expense_form_model.dart';
 import '../format.dart';
 import '../scope.dart';
 import 'common.dart';
+import 'currency_sheet.dart';
 import 'payers_screen.dart';
+import 'paywall_screen.dart';
 import 'split_screen.dart';
 
 /// 5 · Nuevo gasto / Editar gasto (modal).
@@ -39,12 +42,13 @@ class ExpenseScreen extends StatefulWidget {
 class _ExpenseScreenState extends State<ExpenseScreen> {
   late final ExpenseFormModel _model = ExpenseFormModel(
     members: widget.members,
-    currency: widget.currency,
+    baseCurrency: widget.currency,
     editing: widget.editing,
   );
   late final _amount = TextEditingController(text: _model.amountText);
   late final _description = TextEditingController(text: _model.description);
   late final _note = TextEditingController(text: _model.note);
+  late final _rate = TextEditingController(text: _model.rateText);
   bool _saving = false;
   String? _error;
 
@@ -55,6 +59,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     _amount.dispose();
     _description.dispose();
     _note.dispose();
+    _rate.dispose();
     _model.dispose();
     super.dispose();
   }
@@ -122,6 +127,68 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     if (picked != null) _model.setDate(picked);
   }
 
+  /// Another currency is a Pro feature: free users get the Paywall first.
+  Future<void> _pickCurrency() async {
+    if (!await ensurePro(context, ProFeature.multiCurrency)) return;
+    if (!mounted) return;
+    final picked = await pickCurrency(context, _model.currency);
+    if (picked == null) return;
+    _model.setCurrency(picked);
+    // The amount field keeps what the model kept (cut to the new decimals).
+    _amount.text = _model.amountText;
+  }
+
+  String _currencyText(KentaStrings s) {
+    final code = _model.currency.code;
+    final name = '$code · ${s.currencyName(code)}';
+    return context.entitlement.isPro ? name : '$name · ${s.proBadge}';
+  }
+
+  List<Widget> _rateSection(KentaThemeData theme, KentaStrings s) {
+    final from = _model.currency.code;
+    final to = _model.baseCurrency.code;
+    final base = _model.amountBaseMinor;
+    return [
+      const SizedBox(height: 14),
+      InsetCard(
+        padding: const EdgeInsets.fromLTRB(18, 10, 18, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(s.rateLabel(from), style: theme.text.caption),
+            Row(
+              children: [
+                Expanded(
+                  child: KentaTextField(
+                    controller: _rate,
+                    semanticLabel: s.rateFieldLabel(from, to),
+                    hint: '1.0000',
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [DecimalTextInputFormatter(decimals: 6)],
+                    onChanged: _model.setRateText,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(to, style: theme.text.rowTitle.copyWith(fontSize: 17)),
+              ],
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        child: Text(
+          base == null
+              ? s.rateHelp
+              : s.rateConverted(formatMoney(base, _model.baseCurrency)),
+          style: theme.text.caption.copyWith(fontSize: 14),
+        ),
+      ),
+    ];
+  }
+
   void _openPayers() => Navigator.of(context)
       .push(KentaPageRoute<void>(builder: (_) => PayersScreen(model: _model)));
 
@@ -133,7 +200,6 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     final theme = context.kenta;
     final s = KentaStrings.of(context);
     final locale = Localizations.localeOf(context);
-    final currency = widget.currency;
     return KentaScaffold(
       body: ListenableBuilder(
         listenable: _model,
@@ -158,7 +224,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   style: theme.text.caption.copyWith(fontSize: 15),
                 ),
               ),
-              _amountField(theme, s, currency),
+              _amountField(theme, s, _model.currency),
               const SizedBox(height: 14),
               InputCard(
                 label: s.concept,
@@ -193,6 +259,13 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 14),
+              SelectCard(
+                label: s.currencyLabel,
+                value: _currencyText(s),
+                onTap: _pickCurrency,
+              ),
+              if (_model.isForeign) ..._rateSection(theme, s),
               const SizedBox(height: 22),
               SectionHeader(
                 s.splitBetween,
@@ -334,7 +407,9 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     final included = _model.participantIds.contains(m.id);
     final isEqual = _model.splitType == SplitType.equal;
     final share = _model.previewShares[m.id];
-    final amount = share == null ? null : formatMoney(share, _model.currency);
+    final amount = share == null
+        ? null
+        : formatMoney(share, _model.baseCurrency);
     return ListRow(
       leading: MemberAvatar(m),
       title: m.name,

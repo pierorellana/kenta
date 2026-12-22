@@ -246,5 +246,11 @@
   "settingsProActive": "Unlocked forever",
   "settingsAboutHeader": "About",
   "aboutVersion": "Version {version}",
-  "aboutPrivacy": "Kenta has no accounts, ads or analytics. Everything stays on your phone and works without internet."
+  "aboutPrivacy": "Kenta has no accounts, ads or analytics. Everything stays on your phone and works without internet.",
+  "currencyLabel": "Currency",
+  "rateLabel": "1 {from} equals",
+  "rateFieldLabel": "Exchange rate from {from} to {to}",
+  "rateRequiredHint": "Enter the exchange rate",
+  "rateConverted": "Recorded as {amount}",
+  "rateHelp": "You set the rate; Kenta never goes online."
 }

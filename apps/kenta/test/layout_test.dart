@@ -1,3 +1,4 @@
+import 'package:core_paywall/core_paywall.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +22,7 @@ class Words {
     required this.people,
     required this.settings,
     required this.currencyRow,
+    required this.currency,
   });
 
   final String balances;
@@ -38,6 +40,7 @@ class Words {
   final String people;
   final String settings;
   final String currencyRow;
+  final String currency;
 }
 
 const _es = Words(
@@ -56,6 +59,7 @@ const _es = Words(
   people: 'Personas y datos de pago',
   settings: 'Ajustes',
   currencyRow: 'Moneda por defecto',
+  currency: 'Moneda',
 );
 
 const _en = Words(
@@ -74,6 +78,7 @@ const _en = Words(
   people: 'People and payment details',
   settings: 'Settings',
   currencyRow: 'Default currency',
+  currency: 'Currency',
 );
 
 /// Walks every screen of the core flow and fails on any layout exception
@@ -231,6 +236,30 @@ void main() {
         reduceMotion: reduce,
       );
       await walkShareAndPeople(tester, words);
+    });
+
+    testWidgets('an expense in another currency fits: $name', (tester) async {
+      final storage = memoryStorage();
+      addTearDown(() => tester.runAsync(storage.database.close));
+      await seedGroup(tester, storage);
+      await pumpKentaApp(
+        tester,
+        storage,
+        locale: locale,
+        themeMode: theme,
+        textScale: scale,
+        size: size,
+        reduceMotion: reduce,
+        services: TestServices(store: FakeEntitlementService(pro: true)),
+      );
+      await tapText(tester, 'Viaje a Cuenca');
+      await tapText(tester, words.add);
+      await tapText(tester, words.currency);
+      expect(tester.takeException(), isNull, reason: 'currency sheet');
+      await tapText(tester, 'Euro');
+      await typeInto(tester, 0, '100');
+      await typeInto(tester, 2, '1.0855');
+      expect(tester.takeException(), isNull, reason: 'rate row');
     });
 
     testWidgets('settings fit: $name', (tester) async {

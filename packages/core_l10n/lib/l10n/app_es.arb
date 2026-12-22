@@ -664,5 +664,35 @@
       }
     }
   },
-  "aboutPrivacy": "Kenta no tiene cuentas, anuncios ni analítica. Todo se queda en tu teléfono y funciona sin internet."
+  "aboutPrivacy": "Kenta no tiene cuentas, anuncios ni analítica. Todo se queda en tu teléfono y funciona sin internet.",
+  "currencyLabel": "Moneda",
+  "rateLabel": "1 {from} equivale a",
+  "@rateLabel": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "rateFieldLabel": "Tasa de cambio de {from} a {to}",
+  "@rateFieldLabel": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "rateRequiredHint": "Escribe la tasa de cambio",
+  "rateConverted": "Se registra como {amount}",
+  "@rateConverted": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rateHelp": "Tú fijas la tasa; Kenta no consulta internet."
 }

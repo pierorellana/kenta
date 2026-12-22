@@ -23,7 +23,7 @@ final members = [
 
 ExpenseFormModel newModel({Currency currency = usd}) => ExpenseFormModel(
   members: members,
-  currency: currency,
+  baseCurrency: currency,
   now: DateTime(2026, 12, 22, 15, 30),
 );
 
@@ -340,7 +340,7 @@ void main() {
     test('loads an equal split', () {
       final m = ExpenseFormModel(
         members: members,
-        currency: usd,
+        baseCurrency: usd,
         editing: detail(
           type: SplitType.equal,
           shares: [('me', 3400, 1), ('ana', 3400, 1)],
@@ -359,7 +359,7 @@ void main() {
     test('loads percentages and several payers', () {
       final m = ExpenseFormModel(
         members: members,
-        currency: usd,
+        baseCurrency: usd,
         editing: detail(
           type: SplitType.percent,
           shares: [('me', 4760, 7000), ('ana', 2040, 3000)],
@@ -378,7 +378,7 @@ void main() {
     test('loads exact amounts and shares', () {
       final exact = ExpenseFormModel(
         members: members,
-        currency: usd,
+        baseCurrency: usd,
         editing: detail(
           type: SplitType.exact,
           shares: [('me', 2800, 2800), ('luis', 4000, 4000)],
@@ -391,7 +391,7 @@ void main() {
       expect(exact.problem, isNull);
       final shares = ExpenseFormModel(
         members: members,
-        currency: usd,
+        baseCurrency: usd,
         editing: detail(
           type: SplitType.shares,
           shares: [('me', 4533, 2), ('ana', 2267, 1)],
@@ -415,5 +415,203 @@ void main() {
       ..toggleParticipant('ana', included: false);
     expect(count, 7);
     expect(m.date, DateTime(2026, 12, 1));
+  });
+
+  group('another currency (Pro)', () {
+    final eur = currencyByCode('EUR')!;
+    final jpy = currencyByCode('JPY')!;
+
+    test('the group currency needs no rate', () {
+      final m = newModel();
+      expect(m.isForeign, isFalse);
+      expect(m.rateScaled, kRateScale);
+      expect(m.amountBaseMinor, isNull); // no amount yet
+    });
+
+    test('a foreign amount needs a rate before anything else', () {
+      final m = newModel()
+        ..setCurrency(eur)
+        ..setAmountText('100')
+        ..setDescription('Hotel');
+      expect(m.isForeign, isTrue);
+      expect(m.problem, FormProblem.rate);
+      m.setRateText('abc');
+      expect(m.problem, FormProblem.rate);
+      m.setRateText('0');
+      expect(m.problem, FormProblem.rate);
+      m.setRateText('1.085');
+      expect(m.problem, isNull);
+    });
+
+    test('converts once, with integers: 100.00 EUR at 1.085 is 108.50 USD', () {
+      final m = newModel()
+        ..setCurrency(eur)
+        ..setAmountText('100')
+        ..setRateText('1.085')
+        ..setDescription('Hotel');
+      expect(m.rateScaled, 1085000);
+      expect(m.amountBaseMinor, 10850);
+      final draft = m.toDraft('g')!;
+      expect(draft.currency.code, 'EUR');
+      expect(draft.breakdown.amountMinor, 10000);
+      expect(draft.breakdown.amountBaseMinor, 10850);
+      expect(draft.breakdown.rateScaled, 1085000);
+      // The shares add up to the converted amount, to the cent.
+      expect(
+        draft.breakdown.shares.fold<int>(0, (a, b) => a + b.shareMinor),
+        10850,
+      );
+      expect(
+        draft.breakdown.payers.fold<int>(0, (a, b) => a + b.paidBaseMinor),
+        10850,
+      );
+    });
+
+    test('rounds half up exactly once: 33.33 EUR at 1.0855', () {
+      final m = newModel()
+        ..setCurrency(eur)
+        ..setAmountText('33.33')
+        ..setRateText('1.0855')
+        ..setDescription('Taxi');
+      // 3333 * 1.0855 = 3617.9715 -> 3618
+      expect(m.amountBaseMinor, 3618);
+      expect(
+        m
+            .toDraft('g')!
+            .breakdown
+            .shares
+            .fold<int>(0, (a, b) => a + b.shareMinor),
+        3618,
+      );
+    });
+
+    test('yen (no decimals) to dollars: 5000 JPY at 0.0067', () {
+      final m = newModel()
+        ..setCurrency(jpy)
+        ..setAmountText('5000')
+        ..setRateText('0.0067')
+        ..setDescription('Ramen');
+      expect(m.amountMinor, 5000);
+      expect(m.amountBaseMinor, 3350); // 33.50 USD
+    });
+
+    test(
+      'an amount that rounds to nothing in the group currency is refused',
+      () {
+        final m = newModel()
+          ..setCurrency(jpy)
+          ..setAmountText('1')
+          ..setRateText('0.0001')
+          ..setDescription('x');
+        expect(m.amountBaseMinor, isNull);
+        expect(m.canSave, isFalse);
+      },
+    );
+
+    test(
+      'changing the currency cuts the decimals and drops per-person texts',
+      () {
+        final m = newModel()
+          ..setAmountText('12.34')
+          ..togglePayer('ana', paid: true)
+          ..setPayerAmountText('me', '5')
+          ..setSplitType(SplitType.exact);
+        expect(m.weightText[SplitType.exact], isNotEmpty);
+        m.setCurrency(jpy);
+        expect(m.amountText, '12');
+        expect(m.payerAmountText, isEmpty);
+        expect(m.weightText[SplitType.exact], isEmpty);
+      },
+    );
+
+    test('going back to the group currency forgets the rate', () {
+      final m = newModel()
+        ..setCurrency(eur)
+        ..setRateText('1.1');
+      m.setCurrency(usd);
+      expect(m.isForeign, isFalse);
+      expect(m.rateText, '');
+      expect(m.rateScaled, kRateScale);
+    });
+
+    test(
+      'the equal preview is in the group currency even before payers add up',
+      () {
+        final m = newModel()
+          ..setCurrency(eur)
+          ..setAmountText('100')
+          ..setRateText('1.085')
+          ..togglePayer('ana', paid: true); // two payers, none typed yet
+        expect(m.previewShares.values.fold<int>(0, (a, b) => a + b), 10850);
+        m.setRateText('');
+        expect(m.previewShares, isEmpty);
+      },
+    );
+
+    test('several payers and an exact split work in the foreign currency', () {
+      final m = newModel()
+        ..setCurrency(eur)
+        ..setAmountText('90')
+        ..setRateText('1.1')
+        ..setDescription('Cena')
+        ..togglePayer('ana', paid: true)
+        ..setPayerAmountText('me', '60')
+        ..setPayerAmountText('ana', '30')
+        ..setSplitType(SplitType.exact)
+        ..setWeightText('me', '30')
+        ..setWeightText('ana', '30')
+        ..setWeightText('luis', '30')
+        ..setWeightText('carla', '0');
+      expect(m.problem, isNull);
+      final b = m.toDraft('g')!.breakdown;
+      expect(b.amountBaseMinor, 9900);
+      expect(b.payers.fold<int>(0, (a, p) => a + p.paidBaseMinor), 9900);
+      expect(b.shares.fold<int>(0, (a, p) => a + p.shareMinor), 9900);
+    });
+
+    test('editing a foreign expense loads its currency and rate', () {
+      final m = ExpenseFormModel(
+        members: members,
+        baseCurrency: usd,
+        editing: ExpenseDetail(
+          expense: ExpenseRow(
+            id: 'e2',
+            groupId: 'g',
+            description: 'Hotel',
+            amountMinor: 10000,
+            currency: 'EUR',
+            rateToBase: 1085000,
+            amountBaseMinor: 10850,
+            date: DateTime.utc(2026, 12, 19, 12),
+            category: 'lodging',
+            note: '',
+            createdAt: DateTime.utc(2026, 12, 19),
+            updatedAt: DateTime.utc(2026, 12, 19),
+          ),
+          payers: const [
+            ExpensePayerRow(
+              expenseId: 'e2',
+              memberId: 'me',
+              paidMinor: 10000,
+              paidBaseMinor: 10850,
+            ),
+          ],
+          shares: const [
+            ExpenseShareRow(
+              expenseId: 'e2',
+              memberId: 'me',
+              shareMinor: 10850,
+              splitType: SplitType.equal,
+              weight: 1,
+            ),
+          ],
+        ),
+      );
+      expect(m.currency.code, 'EUR');
+      expect(m.amountText, '100.00');
+      expect(m.rateText, '1.085');
+      expect(m.amountBaseMinor, 10850);
+      expect(m.problem, isNull);
+    });
   });
 }

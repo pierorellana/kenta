@@ -70,6 +70,7 @@ String categoryName(KentaStrings s, ExpenseCategory category) =>
 /// Why the expense cannot be saved, in words.
 String problemText(KentaStrings s, FormProblem problem) => switch (problem) {
   FormProblem.amount => s.invalidAmountHint,
+  FormProblem.rate => s.rateRequiredHint,
   FormProblem.description => s.descriptionRequiredHint,
   FormProblem.payers => s.noPayersHint,
   FormProblem.payersSum => s.payersMismatchHint,

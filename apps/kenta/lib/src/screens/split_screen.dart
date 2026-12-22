@@ -101,7 +101,7 @@ class _SplitScreenState extends State<SplitScreen> {
     final preview = _model.previewShares[m.id];
     final amount = preview == null
         ? null
-        : formatMoney(preview, _model.currency);
+        : formatMoney(preview, _model.baseCurrency);
     if (type == SplitType.equal) {
       final included = _model.participantIds.contains(m.id);
       return ListRow(

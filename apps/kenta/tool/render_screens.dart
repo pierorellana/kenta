@@ -7,11 +7,11 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:core_paywall/core_paywall.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:split_engine/split_engine.dart' show usd;
 
 import '../test/harness.dart';
@@ -156,6 +156,27 @@ void main() {
     );
     await settle(tester);
     await shot(tester, 'settings-2-abajo');
+    await tester.runAsync(storage.database.close);
+  });
+
+  testWidgets('multi-currency', (tester) async {
+    await loadInter();
+    final storage = memoryStorage();
+    await seedGroup(tester, storage);
+    await pumpKentaApp(
+      tester,
+      storage,
+      services: TestServices(store: FakeEntitlementService(pro: true)),
+    );
+    await tapText(tester, 'Viaje a Cuenca');
+    await tapText(tester, 'Añadir gasto');
+    await tapText(tester, 'Moneda');
+    await shot(tester, 'moneda-0-selector');
+    await tapText(tester, 'Euro');
+    await typeInto(tester, 0, '100');
+    await typeInto(tester, 1, 'Hotel en Quito');
+    await typeInto(tester, 2, '1.085');
+    await shot(tester, 'moneda-1-formulario');
     await tester.runAsync(storage.database.close);
   });
 }
