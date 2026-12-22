@@ -7,6 +7,7 @@ library;
 export 'src/allocation.dart';
 export 'src/balances.dart';
 export 'src/expense.dart';
+export 'src/money/amount_parser.dart';
 export 'src/money/currency.dart';
 export 'src/money/money_formatter.dart';
 export 'src/money/rate.dart';
