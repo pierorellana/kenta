@@ -7,6 +7,20 @@ import 'test_app.dart';
 Widget _box(Widget child) => Align(alignment: Alignment.topLeft, child: child);
 
 void main() {
+  testWidgets('every icon draws at its natural proportions', (tester) async {
+    await pumpKenta(
+      tester,
+      Wrap(
+        children: [
+          for (final icon in KentaIcon.values)
+            KentaIconView(icon, color: const Color(0xFF000000), size: 24),
+        ],
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(KentaIconView), findsNWidgets(KentaIcon.values.length));
+  });
+
   group('touch targets and semantics', () {
     testWidgets('PrimaryButton: 52 px (56 hero), pill, labelled button', (
       tester,

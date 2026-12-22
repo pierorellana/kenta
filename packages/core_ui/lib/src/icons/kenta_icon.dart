@@ -29,6 +29,18 @@ enum KentaIcon {
     _Stroke('M12 15V3M8 7l4-4 4 4'),
     _Stroke('M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7'),
   ]),
+  more(24, 24, 2, [_Dot(5.5, 12, 1.8), _Dot(12, 12, 1.8), _Dot(18.5, 12, 1.8)]),
+  sliders(24, 24, 2, [
+    _Stroke('M4 7h8M18 7h2M4 17h2M12 17h8'),
+    _Circle(15, 7, 2.6),
+    _Circle(9, 17, 2.6),
+  ]),
+  camera(24, 24, 2, [
+    _Stroke(
+      'M4 8a2 2 0 012-2h2l1.5-2h5L16 6h2a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2z',
+    ),
+    _Circle(12, 12.5, 3.5),
+  ]),
   back(12, 20, 2.4, [_Stroke('M10 2L2 10l8 8')]),
   chevronRight(10, 16, 2, [_Stroke('M2 2l6 6-6 6')]);
 

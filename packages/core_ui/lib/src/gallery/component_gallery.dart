@@ -419,6 +419,21 @@ class _ComponentsState extends State<_Components> {
                 ),
               ),
               section(
+                'Iconos',
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  children: [
+                    for (final icon in KentaIcon.values)
+                      KentaIconView(
+                        icon,
+                        color: context.kenta.palette.text,
+                        size: 26,
+                      ),
+                  ],
+                ),
+              ),
+              section(
                 'Avatares',
                 Wrap(
                   spacing: 10,
