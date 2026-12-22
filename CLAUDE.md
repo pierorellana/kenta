@@ -40,6 +40,13 @@ cd apps/kenta && fvm flutter run --release -d <id>
 - Cambiar una tabla = subir `schemaVersion`, `melos run schema:dump`, paso en `onUpgrade` y test de migración.
 - Tras `melos bootstrap` correr `melos run gen` (genera `*.g.dart` y `test/generated_migrations/`, ninguno se versiona).
 
+## UI (`core_ui`, `core_l10n`)
+
+- Todo componente visual sale de `core_ui` (tokens, `KentaTheme`, animaciones, widgets). Las pantallas no inventan colores ni tamaños.
+- Galería de componentes: se abre sola en debug; en release con `--dart-define=KENTA_GALLERY=true`. Cualquier componente nuevo se añade a la galería y a sus tests.
+- Textos: ARB en `core_l10n/lib/l10n` (`app_es.arb` es la plantilla). Cambiar un texto = `melos run gen`. Los `*/generated/` no se suben.
+- Animaciones de entrada: solo con `ScreenEntrance`/`FlipIn`/`RiseIn`/`PopIn`; nunca al reconstruir; con "reducir movimiento" se muestra el estado final.
+
 ## Negocio
 
 - `kFreeGroupLimit = 2`; archivados no cuentan. **Un grupo ya creado nunca se bloquea.** El Paywall solo al crear el 3.er grupo o tocar una función Pro.
