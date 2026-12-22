@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
@@ -6,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'gallery_host.dart';
 import 'scope.dart';
 import 'screens/root_screen.dart';
+import 'services/kenta_services.dart';
 
 const bool _galleryFlag = bool.fromEnvironment('KENTA_GALLERY');
 
@@ -22,11 +25,13 @@ const bool _galleryFlag = bool.fromEnvironment('KENTA_GALLERY');
 class KentaApp extends StatefulWidget {
   const KentaApp({
     required this.storage,
+    required this.services,
     this.showGallery = _galleryFlag,
     super.key,
   });
 
   final KentaStorage storage;
+  final KentaServices services;
   final bool showGallery;
 
   @override
@@ -34,6 +39,14 @@ class KentaApp extends StatefulWidget {
 }
 
 class _KentaAppState extends State<KentaApp> {
+  @override
+  void initState() {
+    super.initState();
+    // Reads the local copy and connects to the store in the background; the
+    // app never waits for the store.
+    unawaited(widget.services.entitlement.start());
+  }
+
   late final Stream<String?> _theme = widget.storage.settings.watch(
     SettingsRepository.themeMode,
   );
@@ -68,6 +81,7 @@ class _KentaAppState extends State<KentaApp> {
         stream: _theme,
         builder: (context, theme) => KentaScope(
           storage: widget.storage,
+          services: widget.services,
           child: WidgetsApp(
             title: 'Kenta',
             color: const Color(0xFF40584A),

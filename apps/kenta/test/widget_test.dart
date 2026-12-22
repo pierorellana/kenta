@@ -17,7 +17,9 @@ void main() {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
     expect(kShowComponentGallery, isTrue);
-    await tester.pumpWidget(KentaApp(storage: storage, showGallery: true));
+    await tester.pumpWidget(
+      KentaApp(storage: storage, services: TestServices(), showGallery: true),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(ComponentGalleryScreen), findsOneWidget);
     expect(find.text('Componentes'), findsOneWidget);

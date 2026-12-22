@@ -1,20 +1,6 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
-
-Future<void> tapText(WidgetTester tester, String text) async {
-  final finder = find.text(text).hitTestable();
-  await tester.ensureVisible(find.text(text).first);
-  await tester.pump(const Duration(milliseconds: 50));
-  await tester.tap(finder.first);
-  await settle(tester);
-}
-
-Future<void> typeInto(WidgetTester tester, int fieldIndex, String text) async {
-  await tester.enterText(find.byType(EditableText).at(fieldIndex), text);
-  await tester.pump(const Duration(milliseconds: 50));
-}
 
 void main() {
   testWidgets(

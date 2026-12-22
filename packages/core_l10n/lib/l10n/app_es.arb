@@ -214,8 +214,8 @@
   "oneTimePayment": "pago único",
   "noSubscription": "sin suscripción",
   "proBenefitGroups": "Grupos ilimitados",
-  "proBenefitPdf": "Resumen en PDF sin marca de agua",
-  "proBenefitMore": "Varias monedas y fotos de recibos",
+  "proBenefitPdf": "Resumen en PDF sin marca",
+  "proBenefitMore": "Monedas y fotos de recibos",
   "unlockFor": "Desbloquear por {price}",
   "@unlockFor": {
     "description": "El precio siempre viene de la tienda",
@@ -469,5 +469,49 @@
         "type": "int"
       }
     }
-  }
+  },
+  "paywallReasonPdf": "El resumen en PDF es una función Pro. Desbloquéala con un solo pago.",
+  "paywallReasonCurrency": "Gastos en otra moneda es una función Pro. Desbloquéala con un solo pago.",
+  "paywallReasonReceipts": "Guardar fotos de recibos es una función Pro. Desbloquéala con un solo pago.",
+  "paywallReasonWatermark": "Quitar la marca “Hecho con Kenta” es una función Pro. Desbloquéala con un solo pago.",
+  "paywallReasonGeneric": "Desbloquea todo Kenta con un solo pago.",
+  "proBenefitForever": "Es tuyo para siempre",
+  "unlockNoPrice": "Desbloquear Kenta Pro",
+  "@unlockNoPrice": {
+    "description": "Se usa cuando la tienda aún no devolvió el precio"
+  },
+  "purchaseDone": "¡Listo! Kenta Pro está desbloqueado.",
+  "purchaseAlready": "Kenta Pro ya está desbloqueado.",
+  "purchasePending": "La compra quedó pendiente. Se desbloqueará cuando la tienda la confirme.",
+  "purchaseStoreUnavailable": "No se pudo conectar con la tienda. Revisa tu conexión e inténtalo de nuevo.",
+  "purchaseProductNotFound": "La tienda aún no tiene este producto disponible.",
+  "purchaseFailed": "No se pudo completar la compra. Inténtalo de nuevo.",
+  "restoreNothing": "No encontramos compras anteriores en esta cuenta de la tienda.",
+  "freeGroupsCounter": "{used} de {limit} gratis",
+  "@freeGroupsCounter": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "proBadge": "Pro",
+  "archivedHeader": "Archivados",
+  "archivedLabel": "Archivado",
+  "archiveGroup": "Archivar grupo",
+  "unarchiveGroup": "Reabrir grupo",
+  "archiveConfirmTitle": "¿Archivar este grupo?",
+  "archiveConfirmMessage": "Deja de contar entre tus grupos gratis. Podrás verlo y reabrirlo cuando quieras.",
+  "groupArchivedToast": "Grupo archivado",
+  "groupReopenedToast": "Grupo reabierto",
+  "moreOptions": "Más opciones",
+  "@moreOptions": {
+    "description": "Etiqueta accesible del botón de tres puntos"
+  },
+  "groupMenuTitle": "Opciones del grupo",
+  "menuPeople": "Personas y datos de pago",
+  "menuSettings": "Ajustes"
 }

@@ -9,8 +9,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:split_engine/split_engine.dart' show usd;
 
 import '../test/harness.dart';
 
@@ -36,18 +37,6 @@ Future<void> shot(WidgetTester tester, String name) async {
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     File('${dir.path}/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
   });
-}
-
-Future<void> tapText(WidgetTester tester, String text) async {
-  await tester.ensureVisible(find.text(text).first);
-  await tester.pump(const Duration(milliseconds: 50));
-  await tester.tap(find.text(text).hitTestable().first);
-  await settle(tester);
-}
-
-Future<void> typeInto(WidgetTester tester, int i, String text) async {
-  await tester.enterText(find.byType(EditableText).at(i), text);
-  await tester.pump(const Duration(milliseconds: 50));
 }
 
 void main() {
@@ -100,4 +89,24 @@ void main() {
       await tester.runAsync(storage.database.close);
     });
   }
+
+  testWidgets('paywall', (tester) async {
+    await loadInter();
+    final storage = memoryStorage();
+    await seedGroup(tester, storage);
+    await tester.runAsync(
+      () => storage.groups.createGroup(
+        name: 'Cena de cumpleaños',
+        icon: 'initial',
+        baseCurrency: usd,
+        myName: 'Tú',
+        otherNames: ['Ana'],
+      ),
+    );
+    await pumpKentaApp(tester, storage);
+    await shot(tester, 'paywall-0-grupos-2-de-2');
+    await tapText(tester, 'Nuevo grupo');
+    await shot(tester, 'paywall-1');
+    await tester.runAsync(storage.database.close);
+  });
 }

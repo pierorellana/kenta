@@ -1,4 +1,5 @@
 import 'package:core_l10n/core_l10n.dart';
+import 'package:core_paywall/core_paywall.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -8,6 +9,8 @@ import '../format.dart';
 import '../scope.dart';
 import 'common.dart';
 import 'expense_screen.dart';
+import 'group_menu.dart';
+import 'paywall_screen.dart';
 
 /// 3 · Gastos del grupo and 4 · Saldos, as two tabs of the same screen.
 class GroupScreen extends StatefulWidget {
@@ -27,6 +30,10 @@ class _GroupScreenState extends State<GroupScreen> {
       .watch(widget.groupId);
   int _tab = 0;
 
+  /// This screen showed the "Undo" toast, so it must take it away when it
+  /// closes (a toast shown by the screen below must survive).
+  bool _ownsToast = false;
+
   Future<void> _openExpense(
     GroupLedger ledger, [
     ExpenseDetail? editing,
@@ -44,6 +51,7 @@ class _GroupScreenState extends State<GroupScreen> {
       ),
     );
     if (deleted == null || !mounted) return;
+    _ownsToast = true;
     KentaToast.show(
       context,
       message: s.expenseDeleted,
@@ -55,9 +63,46 @@ class _GroupScreenState extends State<GroupScreen> {
     );
   }
 
+  Future<void> _menu(GroupLedger ledger) async {
+    final s = KentaStrings.of(context);
+    final storage = context.storage;
+    final archived = ledger.group.archivedAt != null;
+    final action = await showGroupMenu(context, archived: archived);
+    if (action == null || !mounted) return;
+    switch (action) {
+      case GroupAction.archive:
+        final ok = await showKentaConfirm(
+          context,
+          title: s.archiveConfirmTitle,
+          message: s.archiveConfirmMessage,
+          confirmLabel: s.archiveGroup,
+          cancelLabel: s.cancel,
+        );
+        if (!ok || !mounted) return;
+        await storage.groups.archive(widget.groupId);
+        if (mounted) Navigator.of(context).pop(true);
+      case GroupAction.unarchive:
+        // Reopening makes it count again, like creating one: if the free
+        // slots are taken, this is a moment for the Paywall.
+        final counted = await storage.groups.countTowardFreeLimit();
+        if (!mounted) return;
+        if (!FreePlan.canCreateGroup(
+          countedGroups: counted,
+          isPro: context.entitlement.isPro,
+        )) {
+          if (!await ensurePro(context, ProFeature.unlimitedGroups)) return;
+          if (!mounted) return;
+        }
+        await storage.groups.unarchive(widget.groupId);
+        if (mounted) {
+          KentaToast.show(context, message: s.groupReopenedToast);
+        }
+    }
+  }
+
   @override
   void dispose() {
-    KentaToast.hide();
+    if (_ownsToast) KentaToast.hide();
     super.dispose();
   }
 
@@ -93,6 +138,7 @@ class _GroupScreenState extends State<GroupScreen> {
                 ledger: ledger,
                 tab: _tab,
                 onTab: (v) => setState(() => _tab = v),
+                onMenu: () => _menu(ledger),
               ),
               // The expenses stream stays subscribed on both tabs (these
               // streams can be listened to only once, and switching tabs
@@ -124,11 +170,17 @@ class _GroupScreenState extends State<GroupScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.ledger, required this.tab, required this.onTab});
+  const _Header({
+    required this.ledger,
+    required this.tab,
+    required this.onTab,
+    required this.onMenu,
+  });
 
   final GroupLedger ledger;
   final int tab;
   final ValueChanged<int> onTab;
+  final VoidCallback onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -142,12 +194,24 @@ class _Header extends StatelessWidget {
             label: s.groupsTitle,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
+          trailing: GlassCircleButton(
+            icon: KentaIcon.more,
+            semanticLabel: s.moreOptions,
+            onPressed: onMenu,
+          ),
         ),
         const SizedBox(height: 4),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: LargeTitle(ledger.group.name),
         ),
+        if (ledger.group.archivedAt != null) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: KentaChip(s.archivedLabel),
+          ),
+        ],
         const SizedBox(height: 4),
         Text(
           '${namesLine(s, ledger.members)} · ${ledger.group.baseCurrency}',

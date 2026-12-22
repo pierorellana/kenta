@@ -1,9 +1,13 @@
 import 'dart:io';
 
+import 'package:core_paywall/core_paywall.dart';
 import 'package:core_storage/core_storage.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenta/src/app.dart';
+import 'package:kenta/src/services/kenta_services.dart';
+import 'package:kenta/src/services/platform_services.dart';
 import 'package:split_engine/split_engine.dart';
 
 /// Storage that lives in memory: real SQLite, nothing on disk.
@@ -11,6 +15,69 @@ KentaStorage memoryStorage() => KentaStorage(
   executor: openKentaMemoryDatabase(),
   documentsDirectory: Directory.systemTemp.createTempSync('kenta_test_'),
 );
+
+/// A share sheet that only remembers what it was asked to share.
+class FakeSharer implements Sharer {
+  final texts = <String>[];
+  final files =
+      <({List<int> bytes, String name, String mimeType, String? text})>[];
+
+  @override
+  Future<void> shareText(String text, {Rect? origin}) async => texts.add(text);
+
+  @override
+  Future<void> shareFile(
+    List<int> bytes, {
+    required String name,
+    required String mimeType,
+    String? text,
+    Rect? origin,
+  }) async =>
+      files.add((bytes: bytes, name: name, mimeType: mimeType, text: text));
+}
+
+class FakeBackupPicker implements BackupPicker {
+  List<int>? next;
+
+  @override
+  Future<List<int>?> pickBackup() async => next;
+}
+
+class FakePhotos implements PhotoSource {
+  ({List<int> bytes, String extension})? next;
+  final asked = <PhotoOrigin>[];
+
+  @override
+  Future<({List<int> bytes, String extension})?> pick(
+    PhotoOrigin origin,
+  ) async {
+    asked.add(origin);
+    return next;
+  }
+}
+
+/// Services for tests: a fake store, a fake share sheet, fake pickers.
+class TestServices extends KentaServices {
+  factory TestServices({
+    FakeEntitlementService? store,
+    FakeSharer? share,
+    FakeBackupPicker? picker,
+    FakePhotos? camera,
+  }) => TestServices._(
+    store ?? FakeEntitlementService(),
+    share ?? FakeSharer(),
+    picker ?? FakeBackupPicker(),
+    camera ?? FakePhotos(),
+  );
+
+  TestServices._(this.store, this.share, this.picker, this.camera)
+    : super(entitlement: store, sharer: share, backups: picker, photos: camera);
+
+  final FakeEntitlementService store;
+  final FakeSharer share;
+  final FakeBackupPicker picker;
+  final FakePhotos camera;
+}
 
 /// Wraps the app so a test can take a picture of it (see tool/render_screens).
 final shotKey = GlobalKey();
@@ -23,6 +90,21 @@ Future<void> settle(WidgetTester tester, {int rounds = 8}) async {
     );
     await tester.pump(const Duration(milliseconds: 120));
   }
+}
+
+/// Taps the first visible widget with [text], scrolling it into view.
+Future<void> tapText(WidgetTester tester, String text) async {
+  final finder = find.text(text).hitTestable();
+  await tester.ensureVisible(find.text(text).first);
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.tap(finder.first);
+  await settle(tester);
+}
+
+/// Types [text] into the [fieldIndex]-th text field on screen.
+Future<void> typeInto(WidgetTester tester, int fieldIndex, String text) async {
+  await tester.enterText(find.byType(EditableText).at(fieldIndex), text);
+  await tester.pump(const Duration(milliseconds: 50));
 }
 
 /// A group "Viaje a Cuenca" with Tú, Ana, Luis and Carla (USD), and one
@@ -67,9 +149,11 @@ Future<void> pumpKentaApp(
   bool reduceMotion = false,
   Size size = const Size(390, 844),
   String themeMode = 'light',
+  KentaServices? services,
 }) async {
   tester.view.physicalSize = size * 2;
   tester.view.devicePixelRatio = 2;
+  addTearDown(KentaToast.hide);
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.runAsync(() async {
@@ -88,7 +172,11 @@ Future<void> pumpKentaApp(
           textScaler: TextScaler.linear(textScale),
           disableAnimations: reduceMotion,
         ),
-        child: KentaApp(storage: storage, showGallery: false),
+        child: KentaApp(
+          storage: storage,
+          services: services ?? TestServices(),
+          showGallery: false,
+        ),
       ),
     ),
   );

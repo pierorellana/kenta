@@ -4,13 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
 
-Future<void> tapText(WidgetTester tester, String text) async {
-  await tester.ensureVisible(find.text(text).first);
-  await tester.pump(const Duration(milliseconds: 50));
-  await tester.tap(find.text(text).hitTestable().first);
-  await settle(tester);
-}
-
 class Words {
   const Words({
     required this.balances,

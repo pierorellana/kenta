@@ -1,4 +1,5 @@
 import 'package:core_l10n/core_l10n.dart';
+import 'package:core_paywall/core_paywall.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -8,6 +9,7 @@ import '../scope.dart';
 import 'common.dart';
 import 'create_group_screen.dart';
 import 'group_screen.dart';
+import 'paywall_screen.dart';
 
 /// 2 · Grupos: the total balance and the list of groups.
 class HomeScreen extends StatefulWidget {
@@ -22,15 +24,32 @@ class _HomeScreenState extends State<HomeScreen> {
       .watchSummaries();
 
   Future<void> _newGroup() async {
+    final counted = await context.storage.groups.countTowardFreeLimit();
+    if (!mounted) return;
+    // The only moment the limit applies: creating the next group. A group
+    // that already exists is never locked.
+    if (!FreePlan.canCreateGroup(
+      countedGroups: counted,
+      isPro: context.entitlement.isPro,
+    )) {
+      if (!await ensurePro(context, ProFeature.unlimitedGroups)) return;
+      if (!mounted) return;
+    }
     final id = await Navigator.of(context).push<String>(
       KentaModalRoute<String>(builder: (_) => const CreateGroupScreen()),
     );
-    if (id != null && mounted) _open(id);
+    if (id != null && mounted) await _open(id);
   }
 
-  void _open(String groupId) => Navigator.of(
-    context,
-  ).push(KentaPageRoute<void>(builder: (_) => GroupScreen(groupId: groupId)));
+  Future<void> _open(String groupId) async {
+    final s = KentaStrings.of(context);
+    final archived = await Navigator.of(context).push<bool>(
+      KentaPageRoute<bool>(builder: (_) => GroupScreen(groupId: groupId)),
+    );
+    if (archived == true && mounted) {
+      KentaToast.show(context, message: s.groupArchivedToast);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,9 +57,14 @@ class _HomeScreenState extends State<HomeScreen> {
     return StreamBuilder<List<GroupSummary>>(
       stream: _groups,
       builder: (context, snapshot) {
+        final all = snapshot.data ?? const <GroupSummary>[];
         final groups = [
-          for (final g in snapshot.data ?? const <GroupSummary>[])
+          for (final g in all)
             if (!g.isArchived) g,
+        ];
+        final archived = [
+          for (final g in all)
+            if (g.isArchived) g,
         ];
         return KentaScaffold(
           animateEntrance: true,
@@ -54,17 +78,33 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               if (groups.isNotEmpty) _Totals(groups: groups),
               const SizedBox(height: 28),
-              if (groups.isEmpty && snapshot.hasData)
+              if (all.isEmpty && snapshot.hasData)
                 EmptyState(title: s.homeEmptyTitle, hint: s.homeEmptyHint)
-              else if (groups.isNotEmpty) ...[
-                SectionHeader(s.yourGroups),
-                InsetList(
-                  dividerIndent: 78,
-                  children: [
-                    for (final g in groups)
-                      _GroupRow(summary: g, onTap: () => _open(g.group.id)),
-                  ],
-                ),
+              else ...[
+                if (groups.isNotEmpty) ...[
+                  SectionHeader(
+                    s.yourGroups,
+                    trailing: _PlanCounter(used: groups.length),
+                  ),
+                  InsetList(
+                    dividerIndent: 78,
+                    children: [
+                      for (final g in groups)
+                        _GroupRow(summary: g, onTap: () => _open(g.group.id)),
+                    ],
+                  ),
+                ],
+                if (archived.isNotEmpty) ...[
+                  if (groups.isNotEmpty) const SizedBox(height: 28),
+                  SectionHeader(s.archivedHeader),
+                  InsetList(
+                    dividerIndent: 78,
+                    children: [
+                      for (final g in archived)
+                        _GroupRow(summary: g, onTap: () => _open(g.group.id)),
+                    ],
+                  ),
+                ],
               ],
             ],
           ),
@@ -75,6 +115,31 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// "1 de 2 gratis" for the free plan, "Pro" once unlocked.
+class _PlanCounter extends StatelessWidget {
+  const _PlanCounter({required this.used});
+
+  final int used;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = KentaStrings.of(context);
+    final entitlement = context.entitlement;
+    return ListenableBuilder(
+      listenable: entitlement,
+      builder: (context, _) => Text(
+        entitlement.isPro
+            ? s.proBadge
+            : s.freeGroupsCounter(
+                used < kFreeGroupLimit ? used : kFreeGroupLimit,
+                kFreeGroupLimit,
+              ),
+        style: context.kenta.text.caption.copyWith(fontSize: 14),
+      ),
     );
   }
 }
@@ -225,6 +290,7 @@ class _GroupRow extends StatelessWidget {
         ),
       ),
       showChevron: true,
+      dimmed: summary.isArchived,
       onTap: onTap,
       semanticLabel:
           '${group.name}, $subtitle, $label${mine == 0 ? '' : ' $amount'}',
