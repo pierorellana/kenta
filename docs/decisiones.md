@@ -26,3 +26,18 @@ Formato: fecha · decisión · motivo.
 - Los grupos archivados **no** cuentan para el límite gratis de 2 grupos.
 - Paywall: subtítulo contextual según el origen (límite de grupos vs. función Pro vs. enlace "N de 2 gratis").
 - El Paywall muestra 3 beneficios (los del plan), no los 4 del prototipo.
+
+## 2026-12-22 · Hito 1 (`split_engine`)
+
+| # | Decisión | Motivo |
+| --- | --- | --- |
+| 14 | **Corrección de signos en la fórmula del saldo.** El plan escribe `saldo = pagado − parte + recibido − enviado`. Implementado: `saldo = pagado − parte + enviado − recibido`. | Con la fórmula literal, si A debe 10 a B (saldo −10) y le paga 10, el saldo de A baja a −20 en lugar de subir a 0: registrar un pago aumentaría la deuda. Con el signo corregido, quien envía dinero se acerca a 0 desde abajo y quien lo recibe, desde arriba. La suma sigue siendo 0. Hay un test (y una mutación probada) que lo cubre. **Avisado a Piero.** |
+| 15 | Porcentaje guardado en **puntos base** (1/100 de %): 33.33% = `3333`, 100% = `10000`. `weight` de `ExpenseShare` usa esa unidad en `percent` y el número de partes en `shares`; en `equal` vale 1; en `exact`, el monto tecleado en la moneda del gasto. | Enteros, sin `double`. Permite 33.33 / 33.33 / 33.34 exactos. |
+| 16 | Tasa de cambio como entero escalado por 1,000,000 (`kRateScale`): 1.0850 = `1085000`. Significa "unidades de moneda base por 1 unidad de la moneda del gasto". Redondeo half-up **una sola vez** sobre el valor exacto (con `BigInt` para que no desborde). | Regla del dinero del brief. |
+| 17 | Columnas derivadas por gasto: `amountBaseMinor` (monto convertido) y por pagador `paidBaseMinor`. Los pagos de cada pagador se convierten repartiendo `amountBaseMinor` por mayor resto, en proporción a lo que pagó. | Mantiene que la suma de pagos en base = monto en base, sin errores de redondeo por pagador. |
+| 18 | División **exacta** en otra moneda: lo tecleado suma `amountMinor` (moneda del gasto) y la parte en base se obtiene repartiendo `amountBaseMinor` en proporción a lo tecleado (mayor resto). En la misma moneda el resultado es exactamente lo tecleado. | Convertir cada parte por separado rompería la invariante 2. |
+| 19 | El motor devuelve `Outcome<T>` (`Valid` / `Invalid(reason, remaining)`) para lo que el usuario puede teclear, en vez de lanzar excepciones. `remaining` = objetivo − suma (positivo = falta, negativo = sobra) para mostrar "Faltan $X" en vivo. Solo se lanza `ArgumentError`/`InvariantViolation` ante errores de programación o datos corruptos. | Validación en vivo del selector de división. |
+| 20 | El orden de las listas que recibe el motor **es** el orden del grupo (desempata el mayor resto y la liquidación). Quien llama (repositorio) debe ordenar a los miembros por su posición en el grupo. `settle` acepta además `memberOrder` explícito. | Resultado siempre idéntico. |
+| 21 | La tabla de monedas (`Currency`, `kCurrencies`: 20 monedas, decimales según ISO 4217) y `MoneyFormatter` viven en `split_engine`, no en `core_ui`. Formato: `$1,234.56`, `−$13.75` (menos tipográfico, como el prototipo), separadores configurables en un solo lugar. | Son Dart puro y los necesitan el motor y el almacenamiento; así `core_storage` no depende de la UI. |
+| 22 | No hay análisis (parseo) de montos tecleados ni de tasas en este hito. | Se hará junto con la UI (Hitos 4 y 5), donde se decide el teclado. |
+| 23 | Un gasto cuyo monto convertido a la moneda base redondea a 0 es inválido (`invalidAmount`). | Evita gastos de 0 en la base. |

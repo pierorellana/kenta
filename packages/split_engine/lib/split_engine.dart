@@ -1,5 +1,16 @@
-/// Reparto, saldos y liquidación de gastos (Dart puro, sin Flutter).
+/// Split, balance and settlement engine for Kenta. Pure Dart, no Flutter.
+///
+/// All money is an `int` in the minor unit of its currency. Nothing here uses
+/// `double`.
 library;
 
-/// Versión del motor de cálculo. Se reemplazará por la API real en el Hito 1.
-const String splitEngineVersion = '0.0.1';
+export 'src/allocation.dart';
+export 'src/balances.dart';
+export 'src/expense.dart';
+export 'src/money/currency.dart';
+export 'src/money/money_formatter.dart';
+export 'src/money/rate.dart';
+export 'src/outcome.dart';
+export 'src/payers.dart';
+export 'src/settle.dart';
+export 'src/split.dart' hide ensureUniqueMembers;
