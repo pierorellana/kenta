@@ -35,9 +35,11 @@ class KentaPageRoute<T> extends PageRouteBuilder<T> {
       reverseCurve: Curves.easeInCubic,
     );
     return SlideTransition(
+      // The screen underneath drifts left a quarter of its width as the new
+      // one covers it (secondary goes 0 -> 1 while it is covered).
       position: Tween(
-        begin: const Offset(-0.25, 0),
-        end: Offset.zero,
+        begin: Offset.zero,
+        end: const Offset(-0.25, 0),
       ).animate(below),
       child: SlideTransition(
         position: Tween(

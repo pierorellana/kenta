@@ -346,4 +346,44 @@ void main() {
       expect(value.value, isTrue);
     });
   });
+
+  group('KentaPageRoute', () {
+    testWidgets('a page rests at 0; the one below drifts left while covered', (
+      tester,
+    ) async {
+      late BuildContext context;
+      await pumpKenta(
+        tester,
+        Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      );
+      final navigator = Navigator.of(context);
+      navigator.push(KentaPageRoute<void>(builder: (_) => const Text('first')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      // Settled: exactly at rest, not pushed aside.
+      expect(tester.getTopLeft(find.text('first')).dx, 0);
+
+      navigator.push(
+        KentaPageRoute<void>(builder: (_) => const Text('second')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      // Half-way: the new page comes in from the right while the one
+      // underneath has started to drift left.
+      expect(tester.getTopLeft(find.text('second')).dx, greaterThan(0));
+      expect(tester.getTopLeft(find.text('first')).dx, lessThan(0));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.getTopLeft(find.text('second')).dx, 0);
+
+      navigator.pop();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.getTopLeft(find.text('first')).dx, 0);
+    });
+  });
 }

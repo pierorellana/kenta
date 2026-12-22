@@ -24,7 +24,8 @@ import 'demo_screens.dart';
 
 /// True when the gallery may be shown: debug builds, or any build made with
 /// `--dart-define=KENTA_GALLERY=true`. Release builds without the flag drop
-/// the gallery (and its dummy data) at compile time.
+/// the gallery (and its dummy data) at compile time. The app only opens it
+/// when the flag is given (see decision #64).
 const bool kShowComponentGallery =
     kDebugMode || bool.fromEnvironment('KENTA_GALLERY');
 
