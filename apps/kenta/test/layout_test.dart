@@ -19,6 +19,8 @@ class Words {
     required this.more,
     required this.share,
     required this.people,
+    required this.settings,
+    required this.currencyRow,
   });
 
   final String balances;
@@ -34,6 +36,8 @@ class Words {
   final String more;
   final String share;
   final String people;
+  final String settings;
+  final String currencyRow;
 }
 
 const _es = Words(
@@ -50,6 +54,8 @@ const _es = Words(
   more: 'Más opciones',
   share: 'Compartir resumen',
   people: 'Personas y datos de pago',
+  settings: 'Ajustes',
+  currencyRow: 'Moneda por defecto',
 );
 
 const _en = Words(
@@ -66,6 +72,8 @@ const _en = Words(
   more: 'More options',
   share: 'Share summary',
   people: 'People and payment details',
+  settings: 'Settings',
+  currencyRow: 'Default currency',
 );
 
 /// Walks every screen of the core flow and fails on any layout exception
@@ -137,6 +145,31 @@ Future<void> walkShareAndPeople(WidgetTester tester, Words w) async {
   ok('person editor');
 }
 
+/// Ajustes, scrolled to the bottom, and its currency sheet.
+Future<void> walkSettings(WidgetTester tester, Words w) async {
+  void ok(String what) {
+    final error = tester.takeException();
+    expect(error, isNull, reason: 'layout of $what');
+  }
+
+  await tester.tap(find.bySemanticsLabel(w.settings).first);
+  await settle(tester);
+  ok('settings');
+  await tester.drag(
+    find.byType(SingleChildScrollView).first,
+    const Offset(0, -2000),
+  );
+  await settle(tester);
+  ok('settings / bottom');
+  await tester.drag(
+    find.byType(SingleChildScrollView).first,
+    const Offset(0, 2000),
+  );
+  await settle(tester);
+  await tapText(tester, w.currencyRow);
+  ok('currency sheet');
+}
+
 void main() {
   final variants = <(String, Words, Locale, String, double, Size, bool)>[
     (
@@ -198,6 +231,22 @@ void main() {
         reduceMotion: reduce,
       );
       await walkShareAndPeople(tester, words);
+    });
+
+    testWidgets('settings fit: $name', (tester) async {
+      final storage = memoryStorage();
+      addTearDown(() => tester.runAsync(storage.database.close));
+      await seedGroup(tester, storage);
+      await pumpKentaApp(
+        tester,
+        storage,
+        locale: locale,
+        themeMode: theme,
+        textScale: scale,
+        size: size,
+        reduceMotion: reduce,
+      );
+      await walkSettings(tester, words);
     });
   }
 

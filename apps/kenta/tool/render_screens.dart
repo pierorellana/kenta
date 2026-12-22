@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:split_engine/split_engine.dart' show usd;
@@ -137,6 +138,24 @@ void main() {
     await shot(tester, 'share-2-personas');
     await tapText(tester, 'Piero');
     await shot(tester, 'share-3-editar');
+    await tester.runAsync(storage.database.close);
+  });
+
+  testWidgets('settings', (tester) async {
+    await loadInter();
+    final storage = memoryStorage();
+    await seedGroup(tester, storage);
+    await pumpKentaApp(tester, storage);
+    await shot(tester, 'settings-0-grupos');
+    await tester.tap(find.bySemanticsLabel('Ajustes').first);
+    await settle(tester);
+    await shot(tester, 'settings-1');
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -2000),
+    );
+    await settle(tester);
+    await shot(tester, 'settings-2-abajo');
     await tester.runAsync(storage.database.close);
   });
 }

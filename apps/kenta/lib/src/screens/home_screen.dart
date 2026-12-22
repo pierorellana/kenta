@@ -10,6 +10,7 @@ import 'common.dart';
 import 'create_group_screen.dart';
 import 'group_screen.dart';
 import 'paywall_screen.dart';
+import 'settings_screen.dart';
 
 /// 2 · Grupos: the total balance and the list of groups.
 class HomeScreen extends StatefulWidget {
@@ -71,7 +72,21 @@ class _HomeScreenState extends State<HomeScreen> {
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 56),
+              SizedBox(
+                height: 56,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: GlassCircleButton(
+                    icon: KentaIcon.sliders,
+                    semanticLabel: s.menuSettings,
+                    onPressed: () => Navigator.of(context).push<void>(
+                      KentaPageRoute<void>(
+                        builder: (_) => const SettingsScreen(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: LargeTitle(s.groupsTitle),

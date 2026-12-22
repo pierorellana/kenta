@@ -606,5 +606,63 @@
   "nameRequired": "Escribe un nombre",
   "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
   "shareRemoveWatermark": "Quitar “Hecho con Kenta” con Pro",
-  "shareSectionTitle": "Compartir como"
+  "shareSectionTitle": "Compartir como",
+  "settingsTitle": "Ajustes",
+  "settingsLanguage": "Idioma",
+  "languageSystem": "Sistema",
+  "languageSpanish": "Español",
+  "@languageSpanish": {
+    "description": "Se escribe en su propio idioma"
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Se escribe en su propio idioma"
+  },
+  "settingsTheme": "Apariencia",
+  "themeSystem": "Sistema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "settingsDefaultCurrency": "Moneda por defecto",
+  "settingsDataHeader": "Tus datos",
+  "settingsDataNote": "Tus datos están solo en este teléfono. Haz un respaldo de vez en cuando: exportar y restaurar es gratis, siempre.",
+  "backupExport": "Exportar respaldo",
+  "backupRestore": "Restaurar respaldo",
+  "backupLast": "Último respaldo: {when}",
+  "@backupLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNever": "Aún no has hecho un respaldo",
+  "backupExportFailed": "No se pudo crear el respaldo. Inténtalo de nuevo.",
+  "backupInvalid": "Ese archivo no es un respaldo de Kenta válido.",
+  "backupRestoreTitle": "¿Restaurar un respaldo?",
+  "backupRestoreMessage": "Elegirás un archivo .kenta. Se combina con lo que ya tienes: no se borra nada, y si algo está en los dos gana lo más reciente.",
+  "backupRestoreConfirm": "Restaurar",
+  "backupRestoredSummary": "Listo. {groups, plural, =1{1 grupo} other{{groups} grupos}} y {expenses, plural, =1{1 gasto} other{{expenses} gastos}} añadidos o actualizados.",
+  "@backupRestoredSummary": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "expenses": {
+        "type": "int"
+      }
+    }
+  },
+  "backupNothingNew": "Ese respaldo no traía nada nuevo.",
+  "settingsProHeader": "Kenta Pro",
+  "settingsProActive": "Desbloqueado para siempre",
+  "settingsAboutHeader": "Acerca de",
+  "aboutVersion": "Versión {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutPrivacy": "Kenta no tiene cuentas, anuncios ni analítica. Todo se queda en tu teléfono y funciona sin internet."
 }

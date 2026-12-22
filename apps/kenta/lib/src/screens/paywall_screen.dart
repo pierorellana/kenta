@@ -10,7 +10,7 @@ import '../scope.dart';
 ///
 /// This is the only door to the Paywall: it appears when someone creates a
 /// third group or touches a Pro feature, never on its own.
-Future<bool> ensurePro(BuildContext context, ProFeature feature) async {
+Future<bool> ensurePro(BuildContext context, ProFeature? feature) async {
   final entitlement = context.entitlement;
   if (entitlement.isPro) return true;
   final s = KentaStrings.of(context);
@@ -24,12 +24,27 @@ Future<bool> ensurePro(BuildContext context, ProFeature feature) async {
   return isPro;
 }
 
+/// What to tell the person after a purchase or a restore that did not unlock
+/// anything. Empty when there is nothing to say (cancelled).
+String outcomeMessage(KentaStrings s, PurchaseOutcome outcome) =>
+    switch (outcome) {
+      PurchaseOutcome.pending => s.purchasePending,
+      PurchaseOutcome.storeUnavailable => s.purchaseStoreUnavailable,
+      PurchaseOutcome.productNotFound => s.purchaseProductNotFound,
+      PurchaseOutcome.nothingToRestore => s.restoreNothing,
+      PurchaseOutcome.failed => s.purchaseFailed,
+      PurchaseOutcome.alreadyUnlocked => s.purchaseAlready,
+      PurchaseOutcome.unlocked => s.purchaseDone,
+      PurchaseOutcome.cancelled => '',
+    };
+
 /// 10 · Desbloquear Pro: one screen with the benefits, the store's price and
 /// "Restaurar compra". No countdowns, no tricks.
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({required this.reason, super.key});
 
-  final ProFeature reason;
+  /// What the person tried to use; null when they came on their own (Ajustes).
+  final ProFeature? reason;
 
   @override
   State<PaywallScreen> createState() => _PaywallScreenState();
@@ -39,22 +54,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
   String? _message;
 
   String _reasonText(KentaStrings s) => switch (widget.reason) {
+    null => s.paywallReasonGeneric,
     ProFeature.unlimitedGroups => s.paywallLead(kFreeGroupLimit),
     ProFeature.pdfSummary => s.paywallReasonPdf,
     ProFeature.multiCurrency => s.paywallReasonCurrency,
     ProFeature.receiptPhotos => s.paywallReasonReceipts,
     ProFeature.noWatermark => s.paywallReasonWatermark,
   };
-
-  String _outcomeText(KentaStrings s, PurchaseOutcome outcome) =>
-      switch (outcome) {
-        PurchaseOutcome.pending => s.purchasePending,
-        PurchaseOutcome.storeUnavailable => s.purchaseStoreUnavailable,
-        PurchaseOutcome.productNotFound => s.purchaseProductNotFound,
-        PurchaseOutcome.nothingToRestore => s.restoreNothing,
-        PurchaseOutcome.failed => s.purchaseFailed,
-        _ => '',
-      };
 
   Future<void> _run(Future<PurchaseOutcome> Function() action) async {
     final s = KentaStrings.of(context);
@@ -67,7 +73,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       case PurchaseOutcome.cancelled:
         break;
       default:
-        setState(() => _message = _outcomeText(s, outcome));
+        setState(() => _message = outcomeMessage(s, outcome));
     }
   }
 
