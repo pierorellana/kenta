@@ -27,13 +27,16 @@ Future<void> pumpKenta(
         settings: settings,
         pageBuilder: (c, _, _) => builder(c),
       ),
-      builder: (context, _) => MediaQuery(
+      // The theme and text settings sit above the Navigator, like in the
+      // real app, so pushed routes and sheets get them too.
+      builder: (context, navigator) => MediaQuery(
         data: MediaQuery.of(context).copyWith(
           textScaler: TextScaler.linear(textScale),
           disableAnimations: disableAnimations,
         ),
-        child: KentaTheme(mode: mode, child: child),
+        child: KentaTheme(mode: mode, child: navigator!),
       ),
+      home: child,
     ),
   );
 }

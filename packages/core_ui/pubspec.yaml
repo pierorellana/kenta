@@ -12,6 +12,7 @@ dependencies:
   core_l10n: any
   flutter:
     sdk: flutter
+  intl: any
   path_drawing: ^1.0.1
 
 dev_dependencies:
