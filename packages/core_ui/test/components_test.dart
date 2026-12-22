@@ -377,6 +377,30 @@ void main() {
       expect(find.text('Hola'), findsOneWidget);
     });
 
+    testWidgets(
+      'keeps the child state when the parent rebuilds after the end',
+      (tester) async {
+        final notifier = ValueNotifier<int>(0);
+        await pumpKenta(
+          tester,
+          ValueListenableBuilder<int>(
+            valueListenable: notifier,
+            builder: (context, value, _) =>
+                ScreenEntrance(child: _Counter(rebuilds: value)),
+          ),
+        );
+        await tester.tap(find.byType(_Counter));
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.hasRunningAnimations, isFalse);
+        expect(find.text('taps: 1 / 0'), findsOneWidget);
+        // Once the entrance is over, a rebuild drops its wrappers; the child's
+        // state (text fields, scroll, streams) must not be thrown away.
+        notifier.value = 1;
+        await tester.pump();
+        expect(find.text('taps: 1 / 1'), findsOneWidget);
+      },
+    );
+
     testWidgets('does not replay when the parent rebuilds', (tester) async {
       final notifier = ValueNotifier<int>(0);
       await pumpKenta(
@@ -567,4 +591,29 @@ void main() {
       expect(seen, KentaPalette.dark);
     });
   });
+}
+
+/// Holds state so a test can tell whether it was thrown away.
+class _Counter extends StatefulWidget {
+  const _Counter({this.rebuilds = 0});
+
+  final int rebuilds;
+
+  @override
+  State<_Counter> createState() => _CounterState();
+}
+
+class _CounterState extends State<_Counter> {
+  int _taps = 0;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () => setState(() => _taps++),
+    child: SizedBox(
+      width: 200,
+      height: 100,
+      child: Text('taps: $_taps / ${widget.rebuilds}'),
+    ),
+  );
 }

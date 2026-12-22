@@ -32,6 +32,10 @@ abstract class _EntranceState<T extends _Entrance> extends State<T>
   AnimationController? _controller;
   bool _started = false;
 
+  /// Keeps the child's state (text fields, scroll position, streams) when the
+  /// animation ends and the wrappers around it go away.
+  final _childKey = GlobalKey();
+
   Duration get _total => widget.delay + widget.duration;
 
   /// Applies the animation at [t] (eased progress, 0 = from, 1 = final).
@@ -64,11 +68,12 @@ abstract class _EntranceState<T extends _Entrance> extends State<T>
 
   @override
   Widget build(BuildContext context) {
+    final child = KeyedSubtree(key: _childKey, child: widget.child);
     final controller = _controller;
-    if (controller == null || controller.isCompleted) return widget.child;
+    if (controller == null || controller.isCompleted) return child;
     return AnimatedBuilder(
       animation: controller,
-      child: widget.child,
+      child: child,
       builder: (context, child) => apply(_eased(controller.value), child!),
     );
   }
