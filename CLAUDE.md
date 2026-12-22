@@ -31,6 +31,15 @@ cd apps/kenta && fvm flutter run --release -d <id>
 - Multimoneda: tasa del usuario guardada como entero escalado (millonésimas); se redondea **una sola vez**.
 - Reparto: método del mayor resto; el empate lo gana quien aparece primero en el grupo (resultado determinista).
 
+## Datos (`core_storage`)
+
+- Drift sobre SQLite, Dart puro. Todo pasa por `KentaStorage` (repositorios): la UI nunca toca tablas.
+- Borrado lógico (`deletedAt` + `updatedAt`). Lo que se puede editar/borrar tiene `updatedAt` (la restauración fusiona por UUID y gana el más reciente).
+- Miembros siempre en orden del grupo (`position`, luego `id`): desempata reparto y liquidación.
+- Rutas de fotos **relativas** (`receipts/<id>.<ext>`). Respaldo `.kenta` = zip con `datos.json` + `recibos/`; se valida como entrada no confiable.
+- Cambiar una tabla = subir `schemaVersion`, `melos run schema:dump`, paso en `onUpgrade` y test de migración.
+- Tras `melos bootstrap` correr `melos run gen` (genera `*.g.dart` y `test/generated_migrations/`, ninguno se versiona).
+
 ## Negocio
 
 - `kFreeGroupLimit = 2`; archivados no cuentan. **Un grupo ya creado nunca se bloquea.** El Paywall solo al crear el 3.er grupo o tocar una función Pro.

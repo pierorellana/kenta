@@ -1,6 +1,14 @@
 import 'package:flutter/widgets.dart';
 
-void main() => runApp(const KentaApp());
+import 'src/storage_bootstrap.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Fails loudly at start-up if the database cannot be opened.
+  final storage = await openKentaStorage();
+  await storage.groups.countTowardFreeLimit();
+  runApp(const KentaApp());
+}
 
 /// Raíz de la app. En el Hito 4 se reemplaza por el router real.
 ///
