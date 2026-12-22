@@ -9,6 +9,7 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "**/l10n/generated/**"
+    - "**/test/generated_migrations/**"
     - "build/**"
     - ".fvm/**"
     - "docs/**"

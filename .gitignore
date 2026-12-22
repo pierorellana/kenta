@@ -29,6 +29,7 @@ coverage/
 *.freezed.dart
 *.drift.dart
 **/lib/l10n/generated/
+**/test/generated_migrations/
 **/.dart_tool/
 
 # Android

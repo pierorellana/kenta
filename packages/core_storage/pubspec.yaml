@@ -1,18 +1,22 @@
 name: core_storage
-description: Base de datos local, respaldo y restauración.
+description: Base de datos local (Drift), repositorios, respaldo y restauración.
 version: 0.0.1
 publish_to: none
 resolution: workspace
 
 environment:
   sdk: ^3.14.2
-  flutter: ">=3.50.0"
 
 dependencies:
-  flutter:
-    sdk: flutter
+  archive: ^4.7.1
+  drift: ^2.36.0
+  meta: ^1.19.0
+  path: ^1.9.1
+  split_engine: any
+  sqlite3: ^3.9.3
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
+  build_runner: ^2.17.2
+  drift_dev: ^2.36.0
   flutter_lints: ^6.0.0
+  test: ^1.32.0
