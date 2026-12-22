@@ -39,7 +39,7 @@ melos:
       run: |
         melos exec -c 1 --depends-on=build_runner -- "dart run build_runner build"
         melos exec -c 1 --depends-on=drift_dev --dir-exists=drift_schemas -- "dart run drift_dev schema generate drift_schemas test/generated_migrations"
-        melos exec -c 1 --depends-on=flutter_localizations --dir-exists=l10n.yaml -- "flutter gen-l10n"
+        melos exec -c 1 --depends-on=flutter_localizations --file-exists=l10n.yaml -- "flutter gen-l10n"
     schema:dump:
       description: Vuelca el esquema actual de Drift a drift_schemas/ (correr al subir schemaVersion).
       run: melos exec -c 1 --depends-on=drift_dev -- "dart run drift_dev schema dump lib/src/database/kenta_database.dart drift_schemas/"
