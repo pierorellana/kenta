@@ -59,6 +59,9 @@ class _KentaScaffoldState extends State<KentaScaffold> {
   Widget build(BuildContext context) {
     final palette = context.kenta.palette;
     final hasBottom = widget.bottom != null;
+    // With the keyboard up, the bar rides on top of it and the body gets the
+    // same extra room at its end so every field can be scrolled into view.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     if (hasBottom) {
       SchedulerBinding.instance.addPostFrameCallback((_) => _measure());
     }
@@ -70,7 +73,9 @@ class _KentaScaffoldState extends State<KentaScaffold> {
           child: SingleChildScrollView(
             controller: widget.controller,
             padding: widget.padding.add(
-              EdgeInsets.only(bottom: hasBottom ? _bottomHeight + 8 : 24),
+              EdgeInsets.only(
+                bottom: (hasBottom ? _bottomHeight + 8 : 24) + keyboard,
+              ),
             ),
             child: widget.body,
           ),
@@ -79,7 +84,7 @@ class _KentaScaffoldState extends State<KentaScaffold> {
           Positioned(
             left: 0,
             right: 0,
-            bottom: 0,
+            bottom: keyboard,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -91,6 +96,7 @@ class _KentaScaffoldState extends State<KentaScaffold> {
               ),
               child: SafeArea(
                 top: false,
+                bottom: keyboard == 0,
                 minimum: const EdgeInsets.only(bottom: 16),
                 child: Padding(
                   key: _bottomKey,

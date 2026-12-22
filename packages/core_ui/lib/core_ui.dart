@@ -24,6 +24,7 @@ export 'src/widgets/form_rows.dart';
 export 'src/widgets/nav_bar.dart';
 export 'src/widgets/scaffold.dart';
 export 'src/widgets/segmented_control.dart';
+export 'src/widgets/switch.dart';
 export 'src/widgets/text_field.dart';
 export 'src/widgets/text_widgets.dart';
 export 'src/widgets/toast.dart';
