@@ -1,4 +1,5 @@
 import 'package:core_ui/core_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -384,6 +385,80 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(tester.getTopLeft(find.text('first')).dx, 0);
+    });
+
+    group('swipe from the left edge to go back (iOS)', () {
+      Future<NavigatorState> pushTwo(WidgetTester tester) async {
+        late BuildContext context;
+        await pumpKenta(
+          tester,
+          Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        );
+        final navigator = Navigator.of(context);
+        navigator.push(
+          KentaPageRoute<void>(builder: (_) => const Text('first')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        navigator.push(
+          KentaPageRoute<void>(builder: (_) => const Text('second')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        return navigator;
+      }
+
+      testWidgets('a long drag from the edge goes back', (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        await pushTwo(tester);
+        await tester.dragFrom(const Offset(5, 300), const Offset(300, 0));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('second'), findsNothing);
+        expect(find.text('first'), findsOneWidget);
+        expect(tester.getTopLeft(find.text('first')).dx, 0);
+      });
+
+      testWidgets('a short drag springs back and stays', (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        await pushTwo(tester);
+        final gesture = await tester.startGesture(const Offset(5, 300));
+        await gesture.moveBy(const Offset(60, 0));
+        await tester.pump();
+        expect(tester.getTopLeft(find.text('second')).dx, greaterThan(0));
+        await gesture.up();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('second'), findsOneWidget);
+        expect(tester.getTopLeft(find.text('second')).dx, 0);
+      });
+
+      testWidgets('a drag that starts away from the edge does nothing', (
+        tester,
+      ) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        await pushTwo(tester);
+        await tester.dragFrom(const Offset(200, 300), const Offset(150, 0));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('second'), findsOneWidget);
+      });
+
+      testWidgets('not on Android: the system gesture does it', (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        await pushTwo(tester);
+        await tester.dragFrom(const Offset(5, 300), const Offset(300, 0));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('second'), findsOneWidget);
+      });
     });
   });
 }

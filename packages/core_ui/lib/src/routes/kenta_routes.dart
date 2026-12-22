@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../motion/pressable.dart';
@@ -16,6 +17,9 @@ class KentaPageRoute<T> extends PageRouteBuilder<T> {
         reverseTransitionDuration: KentaMotion.screen,
         transitionsBuilder: _slideFromRight,
       );
+
+  /// The animation the "swipe to go back" gesture drives by hand.
+  AnimationController? get swipeController => controller;
 
   static Widget _slideFromRight(
     BuildContext context,
@@ -46,7 +50,7 @@ class KentaPageRoute<T> extends PageRouteBuilder<T> {
           begin: const Offset(1, 0),
           end: Offset.zero,
         ).animate(curved),
-        child: child,
+        child: EdgeSwipeBack(child: child),
       ),
     );
   }
@@ -353,4 +357,122 @@ Future<bool> showKentaConfirm(
     ),
   );
   return result ?? false;
+}
+
+/// Width of the strip at the left edge that starts the "swipe to go back"
+/// gesture (iOS). Wide enough for a thumb, narrow enough not to steal taps.
+const double kEdgeSwipeWidth = 20;
+
+/// iOS "swipe from the left edge to go back" for a [KentaPageRoute]: the page
+/// follows the finger and, on release, either goes away or springs back. It
+/// only exists on iOS (Android has the system back gesture), only when the
+/// route can be popped, and never with a right-to-left language.
+class EdgeSwipeBack extends StatefulWidget {
+  const EdgeSwipeBack({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  State<EdgeSwipeBack> createState() => _EdgeSwipeBackState();
+}
+
+class _EdgeSwipeBackState extends State<EdgeSwipeBack> {
+  ModalRoute<dynamic>? _route;
+  NavigatorState? _navigator;
+  bool _active = false;
+
+  AnimationController? get _controller {
+    final route = _route;
+    return route is KentaPageRoute ? route.swipeController : null;
+  }
+
+  bool get _canStart {
+    final route = _route;
+    final navigator = _navigator;
+    if (route == null || navigator == null || _controller == null) return false;
+    return route.isCurrent &&
+        !route.isFirst &&
+        route.popDisposition != RoutePopDisposition.doNotPop &&
+        !navigator.userGestureInProgress &&
+        !_controller!.isAnimating;
+  }
+
+  void _start(DragStartDetails details) {
+    if (!_canStart) return;
+    _active = true;
+    _navigator!.didStartUserGesture();
+  }
+
+  void _update(DragUpdateDetails details) {
+    if (!_active) return;
+    final width = context.size?.width ?? 1;
+    _controller!.value -= details.primaryDelta! / width;
+  }
+
+  void _end(DragEndDetails details) {
+    if (!_active) return;
+    _active = false;
+    final controller = _controller!;
+    final navigator = _navigator!;
+    final width = context.size?.width ?? 1;
+    final velocity = details.velocity.pixelsPerSecond.dx / width;
+    final pop = velocity.abs() > 1 ? velocity > 0 : controller.value < 0.5;
+    const duration = Duration(milliseconds: 250);
+    if (pop) {
+      // Pop first so the route's own reverse animation takes over from where
+      // the finger left it.
+      navigator.pop();
+    } else {
+      controller.animateTo(1, duration: duration, curve: Curves.easeOut);
+    }
+    if (controller.isAnimating) {
+      void listener(AnimationStatus status) {
+        if (status == AnimationStatus.completed ||
+            status == AnimationStatus.dismissed) {
+          controller.removeStatusListener(listener);
+          navigator.didStopUserGesture();
+        }
+      }
+
+      controller.addStatusListener(listener);
+    } else {
+      navigator.didStopUserGesture();
+    }
+  }
+
+  void _cancel() => _end(DragEndDetails());
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+    _navigator = Navigator.maybeOf(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ltr = Directionality.of(context) == TextDirection.ltr;
+    if (defaultTargetPlatform != TargetPlatform.iOS || !ltr) {
+      return widget.child;
+    }
+    return Stack(
+      children: [
+        Positioned.fill(child: widget.child),
+        Positioned(
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: kEdgeSwipeWidth,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            excludeFromSemantics: true,
+            onHorizontalDragStart: _start,
+            onHorizontalDragUpdate: _update,
+            onHorizontalDragEnd: _end,
+            onHorizontalDragCancel: _cancel,
+          ),
+        ),
+      ],
+    );
+  }
 }
