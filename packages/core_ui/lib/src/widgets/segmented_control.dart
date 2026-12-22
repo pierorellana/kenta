@@ -70,7 +70,7 @@ class SegmentedControl extends StatelessWidget {
                       onTap: () => onChanged(i),
                       semanticLabel: labels[i],
                       selected: i == selectedIndex,
-                      minSize: 40,
+                      minSize: 44,
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 10),

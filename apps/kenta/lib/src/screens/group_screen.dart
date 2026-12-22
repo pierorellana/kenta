@@ -519,6 +519,10 @@ class _BalancesTab extends StatelessWidget {
       title: title,
       subtitle: checked ? s.statusDone : s.statusPending,
       dimmed: checked,
+      // The whole row does what the ring does, so it speaks as one control.
+      semanticLabel: checked
+          ? s.markAsNotPaid('$title, $amount')
+          : s.markAsPaid('$title, $amount'),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

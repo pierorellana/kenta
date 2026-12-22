@@ -63,9 +63,12 @@ class _PressableState extends State<Pressable> {
       selected: widget.selected,
       label: widget.semanticLabel,
       onTap: widget.onTap,
-      container: widget.semanticLabel != null,
+      container: true,
       excludeSemantics: widget.semanticLabel != null,
       child: GestureDetector(
+        // The Semantics above already carries the tap; a second node from the
+        // detector would split the label from the action.
+        excludeFromSemantics: true,
         behavior: widget.behavior,
         onTapDown: enabled ? (_) => _set(true) : null,
         onTapUp: enabled ? (_) => _set(false) : null,
