@@ -29,15 +29,28 @@ void main() {
     }
   });
 
-  test('placeholders of en match those of es', () {
+  test('every declared placeholder is used by both languages', () {
     final es = _arb('es');
     final en = _arb('en');
-    final re = RegExp(r'\{(\w+)[,}]');
     for (final key in _keys(es)) {
       if (key == '@@locale') continue;
-      final a = re.allMatches(es[key] as String).map((m) => m.group(1)).toSet();
-      final b = re.allMatches(en[key] as String).map((m) => m.group(1)).toSet();
-      expect(b, a, reason: key);
+      final meta = es['@$key'] as Map<String, dynamic>?;
+      final placeholders =
+          (meta?['placeholders'] as Map<String, dynamic>?)?.keys ?? const [];
+      for (final name in placeholders) {
+        // `{name}` in plain text, or `{name,` at the head of plural/select.
+        final used = RegExp('\\{$name[,}]');
+        expect(
+          used.hasMatch(es[key] as String),
+          isTrue,
+          reason: 'es/$key/$name',
+        );
+        expect(
+          used.hasMatch(en[key] as String),
+          isTrue,
+          reason: 'en/$key/$name',
+        );
+      }
     }
   });
 
@@ -68,6 +81,26 @@ void main() {
       expect(s.peopleCount(4), '4 people');
       expect(s.paymentsRemaining(3), '3 payments left');
     });
+  });
+
+  test(
+    'currency names are localised and unknown codes fall back to the code',
+    () {
+      final es = lookupKentaStrings(const Locale('es'));
+      final en = lookupKentaStrings(const Locale('en'));
+      expect(es.currencyName('USD'), 'Dólar estadounidense');
+      expect(en.currencyName('USD'), 'US dollar');
+      expect(es.currencyName('XYZ'), 'XYZ');
+    },
+  );
+
+  test('payment hints and plurals added for the expense form', () {
+    final s = lookupKentaStrings(const Locale('es'));
+    expect(s.splitSummaryEqual(1), '1 parte igual');
+    expect(s.splitSummaryEqual(4), '4 partes iguales');
+    expect(s.sharesUnit(3), '3 partes');
+    expect(s.remainingToAssign(r'$5.00'), r'Faltan $5.00');
+    expect(s.andList('Tú, Ana', 'Luis'), 'Tú, Ana y Luis');
   });
 
   test('both locales are supported', () {

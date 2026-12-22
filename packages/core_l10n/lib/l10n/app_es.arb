@@ -226,5 +226,248 @@
     }
   },
   "paywallNote": "Pago único. Tus grupos actuales nunca se bloquean.",
-  "restorePurchase": "Restaurar compra"
+  "restorePurchase": "Restaurar compra",
+  "done": "Listo",
+  "save": "Guardar",
+  "delete": "Borrar",
+  "edit": "Editar",
+  "undo": "Deshacer",
+  "yesterdayCapital": "Ayer",
+  "andList": "{head} y {last}",
+  "@andList": {
+    "description": "Une una lista de nombres: \"Tú, Ana y Luis\"",
+    "placeholders": {
+      "head": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "previousMonth": "Mes anterior",
+  "nextMonth": "Mes siguiente",
+  "personNameHint": "Nombre",
+  "removePerson": "Quitar a {name}",
+  "@removePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyPickerTitle": "Moneda del grupo",
+  "groupNameRequired": "Escribe un nombre para el grupo",
+  "duplicateName": "Hay dos personas con el mismo nombre",
+  "createGroupFailed": "No se pudo crear el grupo. Intenta de nuevo.",
+  "noExpensesTitle": "Aún no hay gastos",
+  "noExpensesHint": "Toca “Añadir gasto” para registrar el primero.",
+  "paidByMany": "Pagaron {count} personas",
+  "@paidByMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteExpenseTitle": "¿Borrar este gasto?",
+  "deleteExpenseMessage": "Podrás deshacerlo unos segundos.",
+  "expenseDeleted": "Gasto borrado",
+  "editExpense": "Editar gasto",
+  "expenseRowLabel": "{title}, {subtitle}, {amount}",
+  "@expenseRowLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "subtitle": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "nobodyOwesAnything": "Nadie le debe a nadie.",
+  "paymentsDoneHeader": "Pagos hechos",
+  "markAsPaid": "Marcar como pagado: {payment}",
+  "@markAsPaid": {
+    "placeholders": {
+      "payment": {
+        "type": "String"
+      }
+    }
+  },
+  "markAsNotPaid": "Desmarcar pago: {payment}",
+  "@markAsNotPaid": {
+    "placeholders": {
+      "payment": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryFood": "Comida",
+  "categoryTransport": "Transporte",
+  "categoryLodging": "Alojamiento",
+  "categoryShopping": "Compras",
+  "categoryLeisure": "Ocio",
+  "categoryOther": "Otros",
+  "category": "Categoría",
+  "note": "Nota",
+  "noteHint": "Opcional",
+  "amountHint": "0.00",
+  "@amountHint": {
+    "description": "Marcador del campo de monto; se muestra \"0\" o \"0.00\" según la moneda"
+  },
+  "splitSummaryEqual": "{count, plural, =1{1 parte igual} other{{count} partes iguales}}",
+  "@splitSummaryEqual": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitSummaryExact": "Montos exactos",
+  "splitSummaryPercent": "Porcentajes",
+  "splitSummaryShares": "Por partes",
+  "splitSummaryNone": "Elige personas",
+  "payersTitle": "¿Quién pagó?",
+  "payersHelp": "Marca a quien pagó. Si pagaron varios, escribe cuánto puso cada uno.",
+  "payersMany": "{count} personas",
+  "@payersMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitTitle": "Dividir gasto",
+  "splitTabEqual": "Igual",
+  "splitTabExact": "Montos",
+  "splitTabPercent": "%",
+  "splitTabShares": "Partes",
+  "splitHelpEqual": "Marca quiénes participan. El total se reparte por igual.",
+  "splitHelpExact": "Escribe cuánto le toca a cada persona.",
+  "splitHelpPercent": "Escribe el porcentaje de cada persona. Deben sumar 100%.",
+  "splitHelpShares": "Escribe cuántas partes le tocan a cada persona.",
+  "sharesUnit": "{count, plural, =1{1 parte} other{{count} partes}}",
+  "@sharesUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remainingToAssign": "Faltan {amount}",
+  "@remainingToAssign": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overAssigned": "Sobran {amount}",
+  "@overAssigned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remainingPercent": "Faltan {value}%",
+  "@remainingPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "overPercent": "Sobran {value}%",
+  "@overPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sumMatches": "La suma coincide",
+  "percentLabel": "Porcentaje de {name}",
+  "@percentLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "amountOfLabel": "Monto de {name}",
+  "@amountOfLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesOfLabel": "Partes de {name}",
+  "@sharesOfLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "includeInSplit": "Incluir a {name}",
+  "@includeInSplit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidAmountHint": "Escribe un monto mayor a cero",
+  "noPayersHint": "Elige quién pagó",
+  "payersMismatchHint": "Lo que pagaron no suma el monto",
+  "noParticipantsHint": "Elige al menos una persona para dividir",
+  "splitMismatchHint": "La división no suma el monto",
+  "noSharesHint": "Asigna al menos una parte",
+  "negativeValueHint": "No se permiten valores negativos",
+  "saveExpenseFailed": "No se pudo guardar el gasto. Intenta de nuevo.",
+  "currencyName": "{code, select, USD{Dólar estadounidense} EUR{Euro} GBP{Libra esterlina} MXN{Peso mexicano} COP{Peso colombiano} PEN{Sol peruano} ARS{Peso argentino} CLP{Peso chileno} BRL{Real brasileño} BOB{Boliviano} UYU{Peso uruguayo} PYG{Guaraní paraguayo} CRC{Colón costarricense} GTQ{Quetzal guatemalteco} DOP{Peso dominicano} CAD{Dólar canadiense} AUD{Dólar australiano} CHF{Franco suizo} JPY{Yen japonés} KRW{Won surcoreano} other{{code}}}",
+  "@currencyName": {
+    "description": "Nombre de una moneda a partir de su código ISO",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "descriptionRequiredHint": "Escribe un concepto",
+  "homeEmptyTitle": "Aún no tienes grupos",
+  "homeEmptyHint": "Crea uno para empezar a dividir gastos.",
+  "todayLower": "hoy",
+  "@todayLower": {
+    "description": "Minúscula: va dentro de una frase (\"3 personas · hoy\")"
+  },
+  "otherCurrencies": "Otras monedas",
+  "multiplePayers": "Varios pagadores",
+  "payerAmountLabel": "Lo que pagó {name}",
+  "amountFieldLabel": "Monto del gasto",
+  "descriptionFieldLabel": "Concepto del gasto",
+  "noteFieldLabel": "Nota del gasto",
+  "personFieldLabel": "Nombre de la persona {number}",
+  "groupNameFieldLabel": "Nombre del grupo",
+  "selected": "seleccionado",
+  "@payerAmountLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@personFieldLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
 }
