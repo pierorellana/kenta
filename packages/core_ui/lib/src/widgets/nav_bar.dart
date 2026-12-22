@@ -35,7 +35,19 @@ class KentaNavBar extends StatelessWidget {
                 ),
               ),
             ),
-          Row(children: [?leading, const Spacer(), ?trailing]),
+          // The back link gives way (with "…") instead of overflowing when the
+          // name of the previous screen is long.
+          Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: leading,
+                ),
+              ),
+              ?trailing,
+            ],
+          ),
         ],
       ),
     );
@@ -70,9 +82,13 @@ class BackLink extends StatelessWidget {
             size: 20,
           ),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: theme.text.body.copyWith(color: theme.palette.accentText),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.text.body.copyWith(color: theme.palette.accentText),
+            ),
           ),
         ],
       ),

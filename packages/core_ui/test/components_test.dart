@@ -7,6 +7,53 @@ import 'test_app.dart';
 Widget _box(Widget child) => Align(alignment: Alignment.topLeft, child: child);
 
 void main() {
+  testWidgets('a long back link shortens instead of overflowing', (
+    tester,
+  ) async {
+    await pumpKenta(
+      tester,
+      SizedBox(
+        width: 240,
+        child: KentaNavBar(
+          leading: BackLink(
+            label: 'Un nombre de grupo extremadamente largo para la barra',
+            onPressed: () {},
+          ),
+          trailing: GlassCircleButton(
+            icon: KentaIcon.more,
+            semanticLabel: 'Más',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the trailing button sits at the right edge of the bar', (
+    tester,
+  ) async {
+    await pumpKenta(
+      tester,
+      SizedBox(
+        width: 300,
+        child: KentaNavBar(
+          leading: BackLink(label: 'Grupos', onPressed: () {}),
+          trailing: GlassCircleButton(
+            icon: KentaIcon.more,
+            semanticLabel: 'Más',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+    final bar = tester.getRect(find.byType(KentaNavBar));
+    final button = tester.getRect(find.byType(GlassCircleButton));
+    expect(button.right, bar.right);
+    final back = tester.getRect(find.byType(BackLink));
+    expect(back.left, bar.left);
+  });
+
   testWidgets('every icon draws at its natural proportions', (tester) async {
     await pumpKenta(
       tester,
