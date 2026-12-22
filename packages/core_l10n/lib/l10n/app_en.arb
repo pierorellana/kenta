@@ -252,5 +252,15 @@
   "rateFieldLabel": "Exchange rate from {from} to {to}",
   "rateRequiredHint": "Enter the exchange rate",
   "rateConverted": "Recorded as {amount}",
-  "rateHelp": "You set the rate; Kenta never goes online."
+  "rateHelp": "You set the rate; Kenta never goes online.",
+  "receiptAdd": "Add a receipt photo",
+  "receiptSheetTitle": "Receipt photo",
+  "receiptTake": "Take a photo",
+  "receiptChoose": "Choose from gallery",
+  "receiptAttached": "Receipt photo",
+  "receiptView": "View",
+  "receiptViewLabel": "View the receipt photo",
+  "receiptRemove": "Remove",
+  "receiptRemoveLabel": "Remove the receipt photo",
+  "receiptFailed": "The expense was saved, but the photo could not be saved."
 }

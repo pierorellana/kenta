@@ -694,5 +694,15 @@
       }
     }
   },
-  "rateHelp": "Tú fijas la tasa; Kenta no consulta internet."
+  "rateHelp": "Tú fijas la tasa; Kenta no consulta internet.",
+  "receiptAdd": "Añadir foto del recibo",
+  "receiptSheetTitle": "Foto del recibo",
+  "receiptTake": "Tomar foto",
+  "receiptChoose": "Elegir de la galería",
+  "receiptAttached": "Foto del recibo",
+  "receiptView": "Ver",
+  "receiptViewLabel": "Ver la foto del recibo",
+  "receiptRemove": "Quitar",
+  "receiptRemoveLabel": "Quitar la foto del recibo",
+  "receiptFailed": "El gasto se guardó, pero no se pudo guardar la foto."
 }

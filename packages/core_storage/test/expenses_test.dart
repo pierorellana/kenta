@@ -379,4 +379,44 @@ void main() {
       expect(counts.last, 1);
     });
   });
+
+  group('setReceiptPath', () {
+    test('sets and clears the photo without touching the numbers', () async {
+      final env = TestEnv();
+      final g = await env.group();
+      final id = await env.equalExpense(g, payer: 'Tú', amountMinor: 6800);
+      final before = (await env.storage.expenses.get(id))!;
+      expect(before.expense.receiptPath, isNull);
+
+      env.clock.advance(const Duration(minutes: 5));
+      await env.storage.expenses.setReceiptPath(id, 'receipts/$id.jpg');
+      final withPhoto = (await env.storage.expenses.get(id))!;
+      expect(withPhoto.expense.receiptPath, 'receipts/$id.jpg');
+      expect(withPhoto.expense.amountMinor, 6800);
+      expect(withPhoto.shares.length, before.shares.length);
+      expect(
+        withPhoto.expense.updatedAt.isAfter(before.expense.updatedAt),
+        isTrue,
+        reason: 'a restore must be able to tell this edit is newer',
+      );
+
+      await env.storage.expenses.setReceiptPath(id, null);
+      expect((await env.storage.expenses.get(id))!.expense.receiptPath, isNull);
+    });
+
+    test('fails for an unknown or deleted expense', () async {
+      final env = TestEnv();
+      final g = await env.group();
+      final id = await env.equalExpense(g, payer: 'Tú', amountMinor: 100);
+      await expectLater(
+        env.storage.expenses.setReceiptPath('nope', 'receipts/x.jpg'),
+        throwsArgumentError,
+      );
+      await env.storage.expenses.delete(id);
+      await expectLater(
+        env.storage.expenses.setReceiptPath(id, 'receipts/x.jpg'),
+        throwsArgumentError,
+      );
+    });
+  });
 }

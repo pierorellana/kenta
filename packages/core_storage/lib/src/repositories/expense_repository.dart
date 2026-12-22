@@ -136,6 +136,24 @@ class ExpenseRepository {
     return id;
   }
 
+  /// Sets (or clears, with `null`) the receipt photo of an expense without
+  /// touching anything else. The path is the relative one `ReceiptStore`
+  /// returned.
+  Future<void> setReceiptPath(String id, String? path) async {
+    final updated =
+        await (_db.update(
+          _db.expenses,
+        )..where((e) => e.id.equals(id) & e.deletedAt.isNull())).write(
+          ExpensesCompanion(
+            receiptPath: Value(path),
+            updatedAt: Value(_clock()),
+          ),
+        );
+    if (updated == 0) {
+      throw ArgumentError.value(id, 'id', 'does not exist or is deleted');
+    }
+  }
+
   /// Soft delete. Undo it with [restore].
   Future<void> delete(String id) async {
     final now = _clock();

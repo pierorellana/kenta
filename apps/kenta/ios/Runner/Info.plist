@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Kenta usa la cámara solo para fotografiar recibos y guardarlos en tu teléfono. / Kenta uses the camera only to photograph receipts and keep them on your phone.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Kenta lee solo la foto que elijas como recibo. / Kenta reads only the photo you choose as a receipt.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

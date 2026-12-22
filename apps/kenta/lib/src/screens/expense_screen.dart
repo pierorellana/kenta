@@ -13,6 +13,7 @@ import 'common.dart';
 import 'currency_sheet.dart';
 import 'payers_screen.dart';
 import 'paywall_screen.dart';
+import 'receipt_field.dart';
 import 'split_screen.dart';
 
 /// 5 · Nuevo gasto / Editar gasto (modal).
@@ -52,6 +53,15 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
   bool _saving = false;
   String? _error;
 
+  /// Receipt photo: one picked in this session, not stored yet, with its file
+  /// extension; or the stored one (relative path) that the person removed.
+  Uint8List? _newPhoto;
+  String _newPhotoExtension = 'jpg';
+  bool _photoRemoved = false;
+
+  String? get _savedReceipt =>
+      _photoRemoved ? null : widget.editing?.expense.receiptPath;
+
   bool get _isEditing => widget.editing != null;
 
   @override
@@ -71,7 +81,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     final draft = _model.toDraft(
       widget.groupId,
       id: widget.editing?.expense.id,
-      receiptPath: widget.editing?.expense.receiptPath,
+      receiptPath: _savedReceipt,
     );
     if (draft == null || _saving) return;
     setState(() {
@@ -79,7 +89,11 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
       _error = null;
     });
     try {
-      await storage.expenses.save(draft);
+      final id = await storage.expenses.save(draft);
+      final photoSaved = await _storePhoto(storage, id);
+      if (!photoSaved && mounted) {
+        KentaToast.show(context, message: s.receiptFailed);
+      }
       if (mounted) navigator.pop();
     } on Object {
       if (mounted) {
@@ -90,6 +104,57 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
       }
     }
   }
+
+  /// Puts the receipt photo where the person left it: a new one is written
+  /// and linked, a removed one is deleted. The expense is already saved, so a
+  /// failure here only loses the photo. Returns false in that case.
+  Future<bool> _storePhoto(KentaStorage storage, String id) async {
+    final old = widget.editing?.expense.receiptPath;
+    try {
+      final photo = _newPhoto;
+      if (photo != null) {
+        final path = await storage.receipts.save(
+          id,
+          photo,
+          extension: _newPhotoExtension,
+        );
+        await storage.expenses.setReceiptPath(id, path);
+        if (old != null && old != path) await storage.receipts.delete(old);
+      } else if (_photoRemoved && old != null) {
+        await storage.expenses.setReceiptPath(id, null);
+        await storage.receipts.delete(old);
+      }
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<void> _addPhoto() async {
+    // Receipt photos are a Pro feature: the Paywall comes first.
+    if (!await ensurePro(context, ProFeature.receiptPhotos)) return;
+    if (!mounted) return;
+    final origin = await pickPhotoOrigin(context);
+    if (origin == null || !mounted) return;
+    final photo = await context.services.photos.pick(origin);
+    if (photo == null || !mounted) return;
+    setState(() {
+      _newPhoto = Uint8List.fromList(photo.bytes);
+      _newPhotoExtension = photo.extension;
+      _photoRemoved = false;
+    });
+  }
+
+  void _viewPhoto() => Navigator.of(context).push<void>(
+    KentaModalRoute<void>(
+      builder: (_) => ReceiptViewer(bytes: _newPhoto, path: _savedReceipt),
+    ),
+  );
+
+  void _removePhoto() => setState(() {
+    _newPhoto = null;
+    _photoRemoved = true;
+  });
 
   Future<void> _delete() async {
     final s = KentaStrings.of(context);
@@ -298,6 +363,14 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   maxLength: 200,
                   onChanged: _model.setNote,
                 ),
+              ),
+              const SizedBox(height: 14),
+              ReceiptField(
+                newPhoto: _newPhoto,
+                savedPath: _savedReceipt,
+                onAdd: _addPhoto,
+                onView: _viewPhoto,
+                onRemove: _removePhoto,
               ),
               const SizedBox(height: 22),
               SectionHeader(s.category),
