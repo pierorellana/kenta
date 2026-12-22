@@ -14,8 +14,11 @@ import '../widgets/buttons.dart';
 import '../widgets/cards.dart';
 import '../widgets/check_ring.dart';
 import '../widgets/chip.dart';
+import '../widgets/form_rows.dart';
 import '../widgets/nav_bar.dart';
 import '../widgets/segmented_control.dart';
+import '../widgets/switch.dart';
+import '../widgets/text_field.dart';
 import '../widgets/text_widgets.dart';
 import 'demo_screens.dart';
 
@@ -249,6 +252,14 @@ class _ComponentsState extends State<_Components> {
   bool _checkA = false;
   bool _checkB = true;
   bool _dimmed = false;
+  bool _switch = true;
+  final _field = TextEditingController();
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -526,6 +537,73 @@ class _ComponentsState extends State<_Components> {
                       checked: false,
                       onChanged: null,
                       semanticLabel: '—',
+                    ),
+                  ],
+                ),
+              ),
+              section(
+                'Formularios',
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    InputCard(
+                      label: s.concept,
+                      child: KentaTextField(
+                        controller: _field,
+                        semanticLabel: s.descriptionFieldLabel,
+                        hint: s.conceptHint,
+                        textAlign: TextAlign.end,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SelectCard(
+                            label: s.paidByLabel,
+                            value: s.you,
+                            onTap: () {},
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: SelectCard(
+                            label: s.date,
+                            value: s.today,
+                            onTap: () {},
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    InsetCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              s.multiplePayers,
+                              style: theme.text.body,
+                            ),
+                          ),
+                          KentaSwitch(
+                            value: _switch,
+                            onChanged: (v) => setState(() => _switch = v),
+                            semanticLabel: s.multiplePayers,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 24,
+                      children: [
+                        NavAction(label: s.cancel, onPressed: () {}),
+                        NavAction(label: s.done, onPressed: () {}, bold: true),
+                      ],
                     ),
                   ],
                 ),

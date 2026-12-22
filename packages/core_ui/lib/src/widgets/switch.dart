@@ -23,38 +23,45 @@ class KentaSwitch extends StatelessWidget {
     final palette = context.kenta.palette;
     final reduced = KentaMotion.reduced(context);
     final duration = reduced ? Duration.zero : KentaMotion.ring;
-    return Pressable(
-      onTap: onChanged == null ? null : () => onChanged!(!value),
-      semanticLabel: semanticLabel,
-      selected: value,
-      child: Center(
-        widthFactor: 1,
-        child: AnimatedContainer(
-          duration: duration,
-          width: 51,
-          height: 31,
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: value ? palette.brandMoss : palette.segmentTrack,
-          ),
-          child: AnimatedAlign(
+    final onTap = onChanged == null ? null : () => onChanged!(!value);
+    // A switch is announced as on / off, not as "selected".
+    return Semantics(
+      label: semanticLabel,
+      toggled: value,
+      enabled: onTap != null,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onTap,
+        child: Center(
+          widthFactor: 1,
+          child: AnimatedContainer(
             duration: duration,
-            curve: Curves.easeOut,
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            child: const SizedBox.square(
-              dimension: 27,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0xFFFFFFFF),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x33000000),
-                      blurRadius: 3,
-                      offset: Offset(0, 1),
-                    ),
-                  ],
+            width: 51,
+            height: 31,
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: value ? palette.brandMoss : palette.segmentTrack,
+            ),
+            child: AnimatedAlign(
+              duration: duration,
+              curve: Curves.easeOut,
+              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+              child: const SizedBox.square(
+                dimension: 27,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0xFFFFFFFF),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        blurRadius: 3,
+                        offset: Offset(0, 1),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

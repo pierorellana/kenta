@@ -283,4 +283,67 @@ void main() {
       handle.dispose();
     });
   });
+
+  group('KentaSwitch', () {
+    Future<void> pumpSwitch(
+      WidgetTester tester, {
+      required ValueNotifier<bool> value,
+      bool reduce = false,
+    }) => pumpKenta(
+      tester,
+      Center(
+        child: ValueListenableBuilder<bool>(
+          valueListenable: value,
+          builder: (context, on, _) => KentaSwitch(
+            value: on,
+            onChanged: (v) => value.value = v,
+            semanticLabel: 'Varios pagadores',
+          ),
+        ),
+      ),
+      disableAnimations: reduce,
+    );
+
+    testWidgets('toggles when tapped and says its state', (tester) async {
+      final handle = tester.ensureSemantics();
+      final value = ValueNotifier(false);
+      await pumpSwitch(tester, value: value);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Varios pagadores')),
+        isSemantics(
+          label: 'Varios pagadores',
+          hasToggledState: true,
+          isToggled: false,
+        ),
+      );
+      await tester.tap(find.byType(KentaSwitch));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(value.value, isTrue);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Varios pagadores')),
+        isSemantics(
+          label: 'Varios pagadores',
+          hasToggledState: true,
+          isToggled: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('has a touch target of at least 44 px', (tester) async {
+      await pumpSwitch(tester, value: ValueNotifier(false));
+      final size = tester.getSize(find.byType(KentaSwitch));
+      expect(size.height, greaterThanOrEqualTo(44));
+      expect(size.width, greaterThanOrEqualTo(44));
+    });
+
+    testWidgets('with reduce motion it changes at once', (tester) async {
+      final value = ValueNotifier(false);
+      await pumpSwitch(tester, value: value, reduce: true);
+      await tester.tap(find.byType(KentaSwitch));
+      await tester.pump();
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(value.value, isTrue);
+    });
+  });
 }

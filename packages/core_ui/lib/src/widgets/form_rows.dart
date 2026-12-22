@@ -63,7 +63,12 @@ class SelectCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(label, style: theme.text.caption),
+                  Text(
+                    label,
+                    style: theme.text.caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   Text(
                     value,
                     style: theme.text.rowTitle.copyWith(fontSize: 17),
