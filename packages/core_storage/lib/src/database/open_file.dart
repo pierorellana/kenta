@@ -12,3 +12,7 @@ QueryExecutor openKentaDatabaseFile(File file) {
   file.parent.createSync(recursive: true);
   return NativeDatabase.createInBackground(file);
 }
+
+/// An empty database that lives only in memory. For tests and previews: the
+/// app itself always uses [openKentaDatabaseFile].
+QueryExecutor openKentaMemoryDatabase() => NativeDatabase.memory();
