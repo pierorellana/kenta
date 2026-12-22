@@ -29,7 +29,24 @@ class _PayersScreenState extends State<PayersScreen> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    _model.addListener(_syncFields);
+  }
+
+  /// The model forgets what each payer put in when only one is left; the
+  /// boxes must forget it too, or they would show an amount that no longer
+  /// counts.
+  void _syncFields() {
+    _controllers.forEach((id, controller) {
+      final text = _model.payerAmountText[id] ?? '';
+      if (controller.text != text) controller.text = text;
+    });
+  }
+
+  @override
   void dispose() {
+    _model.removeListener(_syncFields);
     for (final c in _controllers.values) {
       c.dispose();
     }

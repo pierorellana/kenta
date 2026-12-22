@@ -1,9 +1,12 @@
 import 'package:core_paywall/core_paywall.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:kenta/src/screens/create_group_screen.dart';
 import 'package:kenta/src/screens/group_screen.dart';
+
+import 'package:split_engine/split_engine.dart' show usd;
 
 import 'harness.dart';
 
@@ -261,6 +264,102 @@ void main() {
       await tapText(tester, 'Libra esterlina');
       final rate = tester.widget<EditableText>(find.byType(EditableText).at(2));
       expect(rate.controller.text, isEmpty);
+    });
+  });
+
+  group('payers', () {
+    testWidgets('going back to one payer clears the amounts in the boxes', (
+      tester,
+    ) async {
+      final storage = memoryStorage();
+      addTearDown(() => tester.runAsync(storage.database.close));
+      await seedGroup(tester, storage);
+      await pumpKentaApp(tester, storage);
+      await tapText(tester, 'Viaje a Cuenca');
+      await tapText(tester, 'Añadir gasto');
+      await typeInto(tester, 0, '100');
+      await tapText(tester, 'Pagó');
+      await tester.tap(find.byType(KentaSwitch));
+      await settle(tester);
+      await tapText(tester, 'Ana');
+      // Two boxes now (Tú and Ana): type what Ana put in.
+      await typeInto(tester, 0, '40');
+      expect(find.text('40'), findsOneWidget);
+      // Untick Ana (the ring): only one payer is left, the boxes go away;
+      // tick her again.
+      Future<void> ring() async {
+        await tester.tap(find.byType(CheckRing).at(1));
+        await settle(tester);
+      }
+
+      await ring();
+      await ring();
+      final boxes = find.byType(EditableText);
+      for (var i = 0; i < boxes.evaluate().length; i++) {
+        expect(
+          tester.widget<EditableText>(boxes.at(i)).controller.text,
+          isEmpty,
+          reason: 'box $i shows a forgotten amount',
+        );
+      }
+    });
+  });
+
+  group('sharing odd groups', () {
+    Future<void> share(WidgetTester tester, TestServices services) async {
+      await tapText(tester, 'Saldos');
+      await tapText(tester, 'Compartir resumen');
+      await tapText(tester, 'Compartir como texto');
+      await tapText(tester, 'Compartir como imagen');
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await settle(tester);
+      await tapText(tester, 'Compartir como PDF');
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 500)),
+      );
+      await settle(tester);
+    }
+
+    testWidgets('a group with no expenses at all', (tester) async {
+      final storage = memoryStorage();
+      addTearDown(() => tester.runAsync(storage.database.close));
+      await tester.runAsync(
+        () => storage.groups.createGroup(
+          name: 'Vacío',
+          icon: 'initial',
+          baseCurrency: usd,
+          myName: 'Tú',
+          otherNames: ['Ana'],
+        ),
+      );
+      final services = TestServices(store: FakeEntitlementService(pro: true));
+      await pumpKentaApp(tester, storage, services: services);
+      await tapText(tester, 'Vacío');
+      await share(tester, services);
+      expect(tester.takeException(), isNull);
+      expect(services.share.texts, hasLength(1));
+      expect(services.share.files, hasLength(2));
+    });
+
+    testWidgets('a group where everything is already settled', (tester) async {
+      final storage = memoryStorage();
+      addTearDown(() => tester.runAsync(storage.database.close));
+      await seedGroup(tester, storage);
+      await pumpKentaApp(tester, storage);
+      await tapText(tester, 'Viaje a Cuenca');
+      await tapText(tester, 'Saldos');
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.byType(CheckRing).first);
+        await settle(tester);
+      }
+      expect(find.text('Nadie le debe a nadie.'), findsOneWidget);
+      final services = TestServices(store: FakeEntitlementService(pro: true));
+      await pumpKentaApp(tester, storage, services: services);
+      await tapText(tester, 'Viaje a Cuenca');
+      await share(tester, services);
+      expect(tester.takeException(), isNull);
     });
   });
 }
