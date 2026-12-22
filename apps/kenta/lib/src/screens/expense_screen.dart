@@ -193,19 +193,6 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final c in ExpenseCategory.values)
-                    ChoicePill(
-                      label: categoryName(s, c),
-                      selected: _model.category == c,
-                      onTap: () => _model.setCategory(c),
-                    ),
-                ],
-              ),
               const SizedBox(height: 22),
               SectionHeader(
                 s.splitBetween,
@@ -238,6 +225,20 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   maxLength: 200,
                   onChanged: _model.setNote,
                 ),
+              ),
+              const SizedBox(height: 22),
+              SectionHeader(s.category),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final c in ExpenseCategory.values)
+                    ChoicePill(
+                      label: categoryName(s, c),
+                      selected: _model.category == c,
+                      onTap: () => _model.setCategory(c),
+                    ),
+                ],
               ),
               if (_error != null || (problem != null && touched))
                 Padding(
@@ -279,30 +280,49 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
 
   Widget _amountField(KentaThemeData theme, KentaStrings s, Currency currency) {
     final style = theme.text.amountHero;
+    final hint = minorToPlainText(0, currency.decimals);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(currency.symbol, style: style),
         const SizedBox(width: 2),
         Flexible(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 96),
-            child: IntrinsicWidth(
-              child: KentaTextField(
-                controller: _amount,
-                semanticLabel: s.amountFieldLabel,
-                hint: minorToPlainText(0, currency.decimals),
-                style: style,
-                hintStyle: style.copyWith(color: theme.palette.placeholder),
-                keyboardType: TextInputType.numberWithOptions(
-                  decimal: currency.decimals > 0,
+          // The field is as wide as what is typed (or the hint), so symbol and
+          // digits stay centred together, like "$68.00" in the prototype.
+          child: ListenableBuilder(
+            listenable: _amount,
+            builder: (context, _) => Stack(
+              alignment: Alignment.center,
+              children: [
+                ExcludeSemantics(
+                  child: Opacity(
+                    opacity: 0,
+                    child: Text(
+                      '${_amount.text.isEmpty ? hint : _amount.text}\u200A',
+                      style: style,
+                      maxLines: 1,
+                    ),
+                  ),
                 ),
-                inputFormatters: [
-                  DecimalTextInputFormatter(decimals: currency.decimals),
-                ],
-                autofocus: !_isEditing,
-                onChanged: _model.setAmountText,
-              ),
+                Positioned.fill(
+                  child: KentaTextField(
+                    controller: _amount,
+                    semanticLabel: s.amountFieldLabel,
+                    hint: hint,
+                    style: style,
+                    hintStyle: style.copyWith(color: theme.palette.placeholder),
+                    textAlign: TextAlign.center,
+                    keyboardType: TextInputType.numberWithOptions(
+                      decimal: currency.decimals > 0,
+                    ),
+                    inputFormatters: [
+                      DecimalTextInputFormatter(decimals: currency.decimals),
+                    ],
+                    autofocus: !_isEditing,
+                    onChanged: _model.setAmountText,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

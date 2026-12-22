@@ -1,0 +1,103 @@
+// Draws the real screens with the real Inter font and saves them as PNGs, to
+// compare with docs/diseno/capturas without a phone or a simulator.
+//
+//   KENTA_SHOTS=/some/folder fvm flutter test tool/render_screens.dart
+//
+// Not part of the test suite (no `_test` suffix): it only produces pictures.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../test/harness.dart';
+
+Future<void> loadInter() async {
+  final loader = FontLoader('packages/core_ui/Inter');
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    final bytes = File('../../packages/core_ui/assets/fonts/Inter-$weight.ttf')
+        .readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
+Future<void> shot(WidgetTester tester, String name) async {
+  final dir = Directory(
+    Platform.environment['KENTA_SHOTS'] ?? '/tmp/kenta_shots',
+  )..createSync(recursive: true);
+  await settle(tester, rounds: 6);
+  final boundary =
+      shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 2);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    File('${dir.path}/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
+  });
+}
+
+Future<void> tapText(WidgetTester tester, String text) async {
+  await tester.ensureVisible(find.text(text).first);
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.tap(find.text(text).hitTestable().first);
+  await settle(tester);
+}
+
+Future<void> typeInto(WidgetTester tester, int i, String text) async {
+  await tester.enterText(find.byType(EditableText).at(i), text);
+  await tester.pump(const Duration(milliseconds: 50));
+}
+
+void main() {
+  for (final variant in const [
+    ('light', 1.0, false),
+    ('dark', 1.0, false),
+    ('light130', 1.3, true),
+  ]) {
+    final (theme, scale, _) = variant;
+    testWidgets('screens $theme', (tester) async {
+      await loadInter();
+      // The first launch.
+      var storage = memoryStorage();
+      await pumpKentaApp(
+        tester,
+        storage,
+        themeMode: theme.startsWith('dark') ? 'dark' : 'light',
+        textScale: scale,
+      );
+      await shot(tester, '$theme-1-bienvenida');
+      await tapText(tester, 'Crear mi primer grupo');
+      await typeInto(tester, 0, 'Viaje a Cuenca');
+      await tapText(tester, 'Añadir persona');
+      await typeInto(tester, 1, 'Ana');
+      await shot(tester, '$theme-6-nuevo-grupo');
+      await tester.runAsync(storage.database.close);
+
+      // A group with some history.
+      storage = memoryStorage();
+      await seedGroup(tester, storage);
+      await pumpKentaApp(
+        tester,
+        storage,
+        themeMode: theme.startsWith('dark') ? 'dark' : 'light',
+        textScale: scale,
+      );
+      await shot(tester, '$theme-2-grupos');
+      await tapText(tester, 'Viaje a Cuenca');
+      await shot(tester, '$theme-3-gastos');
+      await tapText(tester, 'Saldos');
+      await tapText(tester, 'Ana te paga a ti');
+      await shot(tester, '$theme-4-saldos');
+      await tapText(tester, 'Gastos');
+      await tapText(tester, 'Añadir gasto');
+      await typeInto(tester, 0, '68');
+      await typeInto(tester, 1, 'Cena en Olón');
+      await shot(tester, '$theme-5-nuevo-gasto');
+      await tapText(tester, 'Pagó');
+      await shot(tester, '$theme-7-pagadores');
+      await tester.runAsync(storage.database.close);
+    });
+  }
+}

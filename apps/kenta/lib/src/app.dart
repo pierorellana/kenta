@@ -7,6 +7,8 @@ import 'gallery_host.dart';
 import 'scope.dart';
 import 'screens/root_screen.dart';
 
+const bool _galleryFlag = bool.fromEnvironment('KENTA_GALLERY');
+
 /// Root of the app.
 ///
 /// Uses `WidgetsApp` (no Material, no Cupertino): every visual component is
@@ -14,12 +16,13 @@ import 'screens/root_screen.dart';
 /// stored on the phone, and change live when the user changes them.
 ///
 /// [showGallery] shows the component gallery (a development tool) instead of
-/// the app. By default only in debug, or in any build made with
-/// `--dart-define=KENTA_GALLERY=true`.
+/// the app. By default only in builds made with
+/// `--dart-define=KENTA_GALLERY=true`; release builds without the flag drop
+/// the gallery at compile time.
 class KentaApp extends StatefulWidget {
   const KentaApp({
     required this.storage,
-    this.showGallery = kShowComponentGallery,
+    this.showGallery = _galleryFlag,
     super.key,
   });
 
@@ -77,7 +80,7 @@ class _KentaAppState extends State<KentaApp> {
                 KentaPageRoute<T>(builder: builder, settings: settings),
             builder: (context, child) =>
                 KentaTheme(mode: _modeOf(theme.data), child: child!),
-            home: widget.showGallery
+            home: kShowComponentGallery && widget.showGallery
                 ? const RemoteGallery()
                 : const RootScreen(),
           ),

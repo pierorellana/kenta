@@ -12,6 +12,9 @@ KentaStorage memoryStorage() => KentaStorage(
   documentsDirectory: Directory.systemTemp.createTempSync('kenta_test_'),
 );
 
+/// Wraps the app so a test can take a picture of it (see tool/render_screens).
+final shotKey = GlobalKey();
+
 /// Lets database work (real async) and animations finish.
 Future<void> settle(WidgetTester tester, {int rounds = 8}) async {
   for (var i = 0; i < rounds; i++) {
@@ -73,15 +76,20 @@ Future<void> pumpKentaApp(
     await storage.settings.set('language', locale.languageCode);
     await storage.settings.set('theme_mode', themeMode);
   });
+  // A fresh app every time, even if a previous one is still mounted.
+  await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(
-    MediaQuery(
-      data: MediaQueryData(
-        size: size,
-        devicePixelRatio: 2,
-        textScaler: TextScaler.linear(textScale),
-        disableAnimations: reduceMotion,
+    RepaintBoundary(
+      key: shotKey,
+      child: MediaQuery(
+        data: MediaQueryData(
+          size: size,
+          devicePixelRatio: 2,
+          textScaler: TextScaler.linear(textScale),
+          disableAnimations: reduceMotion,
+        ),
+        child: KentaApp(storage: storage, showGallery: false),
       ),
-      child: KentaApp(storage: storage, showGallery: false),
     ),
   );
   await settle(tester);

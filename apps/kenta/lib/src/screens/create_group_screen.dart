@@ -169,16 +169,28 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
           SectionHeader(s.people),
           InsetList(
             children: [
-              ListRow(
-                leading: const Avatar(initial: 'T', tone: AvatarTone.me),
-                title: s.you,
+              _PlainRow(
+                leading: const Avatar(
+                  initial: 'T',
+                  tone: AvatarTone.me,
+                  size: 36,
+                ),
+                child: Text(
+                  s.you,
+                  style: theme.text.rowLabel.copyWith(fontSize: 17),
+                ),
               ),
               for (var i = 0; i < _people.length; i++) _personRow(i, theme, s),
-              ListRow(
+              _PlainRow(
                 leading: _PlusBadge(color: theme.palette.accentText),
-                title: s.addPerson,
                 onTap: _addPerson,
                 semanticLabel: s.addPerson,
+                child: Text(
+                  s.addPerson,
+                  style: theme.text.body.copyWith(
+                    color: theme.palette.placeholder,
+                  ),
+                ),
               ),
             ],
           ),
@@ -194,13 +206,29 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
           InsetList(
             dividerIndent: 18,
             children: [
-              ListRow(
-                title: s.currencyName(_currency.code),
-                trailing: Text(_currency.code, style: theme.text.caption),
-                showChevron: true,
+              _PlainRow(
                 onTap: _pickCurrency,
                 semanticLabel:
                     '${s.currency}: ${s.currencyName(_currency.code)}',
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _currency.code,
+                      style: theme.text.caption.copyWith(fontSize: 16),
+                    ),
+                    const SizedBox(width: 10),
+                    KentaIconView(
+                      KentaIcon.chevronRight,
+                      color: theme.palette.chevron,
+                      size: 14,
+                    ),
+                  ],
+                ),
+                child: Text(
+                  s.currencyName(_currency.code),
+                  style: theme.text.body,
+                ),
               ),
             ],
           ),
@@ -238,6 +266,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
           return Avatar(
             initial: text.isEmpty ? '?' : text,
             tone: AvatarTone.values[1 + index % 3],
+            size: 36,
           );
         },
       ),
@@ -274,6 +303,40 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   }
 }
 
+/// A plain row of a form list: regular text (not a bold title), like the
+/// prototype's "Tú", "Añadir persona" and currency rows.
+class _PlainRow extends StatelessWidget {
+  const _PlainRow({
+    required this.child,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.semanticLabel,
+  });
+
+  final Widget child;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Center(
+        child: FieldRowShell(
+          leading: leading,
+          trailing: trailing,
+          child: child,
+        ),
+      ),
+    );
+    if (onTap == null) return row;
+    return Pressable(onTap: onTap, semanticLabel: semanticLabel, child: row);
+  }
+}
+
 class _PlusBadge extends StatelessWidget {
   const _PlusBadge({required this.color});
 
@@ -282,8 +345,8 @@ class _PlusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 40,
-      height: 40,
+      width: 36,
+      height: 36,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: context.kenta.palette.chipPositiveBackground,

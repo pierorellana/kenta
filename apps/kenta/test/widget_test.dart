@@ -13,11 +13,11 @@ void main() {
     expect(find.byType(ComponentGalleryScreen), findsNothing);
   });
 
-  testWidgets('in debug the component gallery is available', (tester) async {
+  testWidgets('the component gallery opens when asked for', (tester) async {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
     expect(kShowComponentGallery, isTrue);
-    await tester.pumpWidget(KentaApp(storage: storage));
+    await tester.pumpWidget(KentaApp(storage: storage, showGallery: true));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(ComponentGalleryScreen), findsOneWidget);
     expect(find.text('Componentes'), findsOneWidget);
