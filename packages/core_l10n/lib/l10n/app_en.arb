@@ -266,5 +266,9 @@
   "backupReminderTitle": "Back up your data",
   "backupReminderBody": "If you change or lose your phone there is no other copy. Exporting is free.",
   "backupReminderAction": "Back up now",
-  "backupReminderLater": "Later"
+  "backupReminderLater": "Later",
+  "discardTitle": "Discard what you typed?",
+  "discardMessage": "If you leave now, it will be lost.",
+  "discardConfirm": "Discard",
+  "discardKeep": "Keep editing"
 }

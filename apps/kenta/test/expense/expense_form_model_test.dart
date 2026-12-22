@@ -443,6 +443,29 @@ void main() {
       expect(m.problem, isNull);
     });
 
+    test('a rate that makes the amount absurd is refused as a typo', () {
+      final m = newModel()
+        ..setCurrency(eur)
+        ..setAmountText('999999999.99')
+        ..setDescription('Hotel')
+        ..setRateText('9999999');
+      expect(m.problem, FormProblem.rate);
+      m.setRateText('1.1');
+      expect(m.problem, isNull);
+    });
+
+    test('switching currency never keeps the previous rate', () {
+      final m = newModel()
+        ..setCurrency(eur)
+        ..setRateText('1.1')
+        ..setCurrency(jpy);
+      expect(m.rateText, isEmpty);
+      m
+        ..setRateText('0.0067')
+        ..setCurrency(usd);
+      expect(m.rateText, isEmpty);
+    });
+
     test('converts once, with integers: 100.00 EUR at 1.085 is 108.50 USD', () {
       final m = newModel()
         ..setCurrency(eur)

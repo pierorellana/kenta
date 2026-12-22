@@ -711,5 +711,12 @@
   },
   "backupReminderBody": "Si cambias o pierdes el teléfono no hay otra copia. Exportar es gratis.",
   "backupReminderAction": "Hacer respaldo",
-  "backupReminderLater": "Más tarde"
+  "backupReminderLater": "Más tarde",
+  "discardTitle": "¿Descartar lo que escribiste?",
+  "@discardTitle": {
+    "description": "Confirm when closing a new form with data in it"
+  },
+  "discardMessage": "Si sales ahora, se perderá.",
+  "discardConfirm": "Descartar",
+  "discardKeep": "Seguir editando"
 }

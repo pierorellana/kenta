@@ -144,6 +144,11 @@ class _SplitScreenState extends State<SplitScreen> {
         controller: controller,
         semanticLabel: label,
         decimals: decimals,
+        maxWholeDigits: switch (type) {
+          SplitType.percent => 3,
+          SplitType.shares => 6,
+          _ => kMaxAmountDigits,
+        },
         suffix: switch (type) {
           SplitType.exact => _model.currency.symbol,
           SplitType.percent => '%',

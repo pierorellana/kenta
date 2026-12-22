@@ -16,6 +16,10 @@ enum FormProblem {
   negative,
 }
 
+/// The biggest amount (in the group's minor units) an expense can have once
+/// converted: 10 billion. Anything above is a mistyped rate.
+const int kMaxBaseMinor = 1000000000000;
+
 /// The state of the "Nuevo gasto" form, with no widgets.
 ///
 /// It holds what the user typed as text, turns it into integers with
@@ -126,7 +130,8 @@ class ExpenseFormModel extends ChangeNotifier {
   void setCurrency(Currency value) {
     if (value.code == currency.code) return;
     currency = value;
-    if (!isForeign) rateText = '';
+    // A rate belongs to one currency: never carry it over to another.
+    rateText = '';
     final dot = amountText.indexOf(RegExp('[.,]'));
     if (dot >= 0) {
       final end = dot + 1 + currency.decimals;
@@ -362,6 +367,10 @@ class ExpenseFormModel extends ChangeNotifier {
     final total = amountMinor;
     if (total == null || total <= 0) return FormProblem.amount;
     if (isForeign && (rateScaled ?? 0) <= 0) return FormProblem.rate;
+    // A rate that turns the amount into something absurd is a typo.
+    if (isForeign && (amountBaseMinor ?? 0) > kMaxBaseMinor) {
+      return FormProblem.rate;
+    }
     if (description.trim().isEmpty) return FormProblem.description;
     final result = outcome;
     if (result is Valid<ExpenseBreakdown>) return null;

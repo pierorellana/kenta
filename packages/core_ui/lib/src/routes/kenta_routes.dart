@@ -27,7 +27,9 @@ class KentaPageRoute<T> extends PageRouteBuilder<T> {
     Animation<double> secondary,
     Widget child,
   ) {
-    if (KentaMotion.reduced(context)) return child;
+    if (KentaMotion.reduced(context)) {
+      return _IgnoreWhenCovered(secondary: secondary, child: child);
+    }
     final curved = CurvedAnimation(
       parent: animation,
       curve: KentaMotion.screenCurve,
@@ -50,8 +52,34 @@ class KentaPageRoute<T> extends PageRouteBuilder<T> {
           begin: const Offset(1, 0),
           end: Offset.zero,
         ).animate(curved),
-        child: EdgeSwipeBack(child: child),
+        child: _IgnoreWhenCovered(
+          secondary: secondary,
+          child: EdgeSwipeBack(child: child),
+        ),
       ),
+    );
+  }
+}
+
+/// A screen does not react to touches while another one is on top of it or
+/// moving over it. Without this, a quick double tap on a row would open the
+/// same screen twice (the second tap lands on the part of the page the new
+/// one has not covered yet).
+class _IgnoreWhenCovered extends StatelessWidget {
+  const _IgnoreWhenCovered({required this.secondary, required this.child});
+
+  final Animation<double> secondary;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: secondary,
+      builder: (context, child) => IgnorePointer(
+        ignoring: secondary.status != AnimationStatus.dismissed,
+        child: child,
+      ),
+      child: child,
     );
   }
 }
@@ -74,7 +102,9 @@ class KentaModalRoute<T> extends PageRouteBuilder<T> {
     Animation<double> secondary,
     Widget child,
   ) {
-    if (KentaMotion.reduced(context)) return child;
+    if (KentaMotion.reduced(context)) {
+      return _IgnoreWhenCovered(secondary: secondary, child: child);
+    }
     final curved = CurvedAnimation(
       parent: animation,
       curve: KentaMotion.screenCurve,
@@ -85,7 +115,7 @@ class KentaModalRoute<T> extends PageRouteBuilder<T> {
         begin: const Offset(0, 1),
         end: Offset.zero,
       ).animate(curved),
-      child: child,
+      child: _IgnoreWhenCovered(secondary: secondary, child: child),
     );
   }
 }

@@ -142,7 +142,20 @@ class ListRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              // Shrinks instead of overflowing when a huge amount meets a long
+              // title, and wins the space over the title (an amount cut short
+              // is worse than a title cut short).
+              Flexible(
+                flex: 2,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: trailing,
+                ),
+              ),
+            ],
             if (showChevron) ...[
               const SizedBox(width: 10),
               KentaIconView(

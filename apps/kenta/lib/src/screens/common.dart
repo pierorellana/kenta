@@ -1,3 +1,4 @@
+import 'package:core_l10n/core_l10n.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -102,6 +103,10 @@ class ScreenHeader extends StatelessWidget {
   }
 }
 
+/// The most whole digits an amount can have (999,999,999.99 at most): more
+/// than any shared expense, and still readable in a list row.
+const int kMaxAmountDigits = 9;
+
 /// Small boxed numeric field for rows ("what Ana paid", "% for Luis").
 class BoxField extends StatelessWidget {
   const BoxField({
@@ -109,6 +114,7 @@ class BoxField extends StatelessWidget {
     required this.semanticLabel,
     required this.decimals,
     required this.onChanged,
+    this.maxWholeDigits = kMaxAmountDigits,
     this.suffix,
     this.hint = '',
     this.width = 112,
@@ -118,6 +124,7 @@ class BoxField extends StatelessWidget {
   final TextEditingController controller;
   final String semanticLabel;
   final int decimals;
+  final int maxWholeDigits;
   final ValueChanged<String> onChanged;
   final String? suffix;
   final String hint;
@@ -147,7 +154,10 @@ class BoxField extends StatelessWidget {
                     decimal: decimals > 0,
                   ),
                   inputFormatters: [
-                    DecimalTextInputFormatter(decimals: decimals),
+                    DecimalTextInputFormatter(
+                      decimals: decimals,
+                      maxWholeDigits: maxWholeDigits,
+                    ),
                   ],
                   style: theme.text.rowTitle.copyWith(fontSize: 17),
                   onChanged: onChanged,
@@ -208,6 +218,51 @@ class ChoicePill extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Asks before a form that has something typed in it is closed (the Cancel
+/// button and the system back gesture alike). With [dirty] false it does not
+/// get in the way. Close with `Navigator.maybePop`, not `pop`.
+class DiscardGuard extends StatefulWidget {
+  const DiscardGuard({required this.dirty, required this.child, super.key});
+
+  final bool dirty;
+  final Widget child;
+
+  @override
+  State<DiscardGuard> createState() => _DiscardGuardState();
+}
+
+class _DiscardGuardState extends State<DiscardGuard> {
+  bool _confirmed = false;
+
+  Future<void> _asked(bool didPop) async {
+    if (didPop) return;
+    final s = KentaStrings.of(context);
+    final navigator = Navigator.of(context);
+    final discard = await showKentaConfirm(
+      context,
+      title: s.discardTitle,
+      message: s.discardMessage,
+      confirmLabel: s.discardConfirm,
+      cancelLabel: s.discardKeep,
+      destructive: true,
+    );
+    if (!discard || !mounted) return;
+    setState(() => _confirmed = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) navigator.pop();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: _confirmed || !widget.dirty,
+      onPopInvokedWithResult: (didPop, _) => _asked(didPop),
+      child: widget.child,
     );
   }
 }

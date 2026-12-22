@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:split_engine/split_engine.dart';
 
 import '../scope.dart';
+import 'common.dart';
 import 'currency_sheet.dart';
 
 /// 6 · Nuevo grupo (modal). Pops with the id of the group it created, or null
@@ -157,120 +158,127 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   Widget build(BuildContext context) {
     final theme = context.kenta;
     final s = KentaStrings.of(context);
-    return KentaScaffold(
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          KentaNavBar(
-            leading: NavAction(
-              label: s.cancel,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            title: s.newGroup,
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: LargeTitle(s.whoDoYouShareWith),
-          ),
-          const SizedBox(height: 16),
-          SectionHeader(s.groupName),
-          InputCard(
-            child: KentaTextField(
-              controller: _name,
-              semanticLabel: s.groupNameFieldLabel,
-              hint: s.groupNameHint,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.next,
-              maxLength: 80,
-            ),
-          ),
-          const SizedBox(height: 22),
-          SectionHeader(s.people),
-          InsetList(
-            children: [
-              _PlainRow(
-                leading: const Avatar(
-                  initial: 'T',
-                  tone: AvatarTone.me,
-                  size: 36,
-                ),
-                child: Text(
-                  s.you,
-                  style: theme.text.rowLabel.copyWith(fontSize: 17),
-                ),
+    return DiscardGuard(
+      dirty:
+          !_saving &&
+          (_name.text.trim().isNotEmpty ||
+              _people.any((p) => p.controller.text.trim().isNotEmpty)),
+      child: KentaScaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KentaNavBar(
+              leading: NavAction(
+                label: s.cancel,
+                onPressed: () => Navigator.of(context).maybePop(),
               ),
-              for (var i = 0; i < _people.length; i++) _personRow(i, theme, s),
-              _PlainRow(
-                leading: _PlusBadge(color: theme.palette.accentText),
-                onTap: _addPerson,
-                semanticLabel: s.addPerson,
-                child: Text(
-                  s.addPerson,
-                  style: theme.text.body.copyWith(
-                    color: theme.palette.placeholder,
+              title: s.newGroup,
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LargeTitle(s.whoDoYouShareWith),
+            ),
+            const SizedBox(height: 16),
+            SectionHeader(s.groupName),
+            InputCard(
+              child: KentaTextField(
+                controller: _name,
+                semanticLabel: s.groupNameFieldLabel,
+                hint: s.groupNameHint,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.next,
+                maxLength: 80,
+              ),
+            ),
+            const SizedBox(height: 22),
+            SectionHeader(s.people),
+            InsetList(
+              children: [
+                _PlainRow(
+                  leading: const Avatar(
+                    initial: 'T',
+                    tone: AvatarTone.me,
+                    size: 36,
+                  ),
+                  child: Text(
+                    s.you,
+                    style: theme.text.rowLabel.copyWith(fontSize: 17),
                   ),
                 ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
-            child: Text(
-              s.peopleHelp,
-              style: theme.text.caption.copyWith(fontSize: 14),
+                for (var i = 0; i < _people.length; i++)
+                  _personRow(i, theme, s),
+                _PlainRow(
+                  leading: _PlusBadge(color: theme.palette.accentText),
+                  onTap: _addPerson,
+                  semanticLabel: s.addPerson,
+                  child: Text(
+                    s.addPerson,
+                    style: theme.text.body.copyWith(
+                      color: theme.palette.placeholder,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 22),
-          SectionHeader(s.currency),
-          InsetList(
-            dividerIndent: 18,
-            children: [
-              _PlainRow(
-                onTap: _pickCurrency,
-                semanticLabel:
-                    '${s.currency}: ${s.currencyName(_currency.code)}',
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _currency.code,
-                      style: theme.text.caption.copyWith(fontSize: 16),
-                    ),
-                    const SizedBox(width: 10),
-                    KentaIconView(
-                      KentaIcon.chevronRight,
-                      color: theme.palette.chevron,
-                      size: 14,
-                    ),
-                  ],
-                ),
-                child: Text(
-                  s.currencyName(_currency.code),
-                  style: theme.text.body,
-                ),
-              ),
-            ],
-          ),
-          if (_error != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 14, 8, 0),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  _error!,
-                  style: theme.text.caption.copyWith(
-                    fontSize: 14,
-                    color: theme.palette.negative,
+              padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
+              child: Text(
+                s.peopleHelp,
+                style: theme.text.caption.copyWith(fontSize: 14),
+              ),
+            ),
+            const SizedBox(height: 22),
+            SectionHeader(s.currency),
+            InsetList(
+              dividerIndent: 18,
+              children: [
+                _PlainRow(
+                  onTap: _pickCurrency,
+                  semanticLabel:
+                      '${s.currency}: ${s.currencyName(_currency.code)}',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _currency.code,
+                        style: theme.text.caption.copyWith(fontSize: 16),
+                      ),
+                      const SizedBox(width: 10),
+                      KentaIconView(
+                        KentaIcon.chevronRight,
+                        color: theme.palette.chevron,
+                        size: 14,
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    s.currencyName(_currency.code),
+                    style: theme.text.body,
+                  ),
+                ),
+              ],
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 14, 8, 0),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _error!,
+                    style: theme.text.caption.copyWith(
+                      fontSize: 14,
+                      color: theme.palette.negative,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
-      ),
-      bottom: PrimaryButton(
-        label: s.createGroup,
-        onPressed: _saving || _name.text.trim().isEmpty ? null : _create,
+          ],
+        ),
+        bottom: PrimaryButton(
+          label: s.createGroup,
+          onPressed: _saving || _name.text.trim().isEmpty ? null : _create,
+        ),
       ),
     );
   }
@@ -317,6 +325,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
         textCapitalization: TextCapitalization.words,
         textInputAction: TextInputAction.done,
         maxLength: 40,
+        onChanged: (_) => setState(() => _error = null),
         onSubmitted: (_) => _submitPerson(field),
       ),
     );

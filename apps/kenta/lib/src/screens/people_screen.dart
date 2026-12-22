@@ -157,57 +157,65 @@ class _PersonEditorState extends State<PersonEditor> {
     final theme = context.kenta;
     final s = KentaStrings.of(context);
     final member = widget.member;
-    return KentaScaffold(
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          KentaNavBar(
-            leading: NavAction(
-              label: s.cancel,
-              onPressed: () => Navigator.of(context).pop(),
+    return DiscardGuard(
+      dirty:
+          member == null &&
+          !_saving &&
+          (_name.text.trim().isNotEmpty || _info.text.trim().isNotEmpty),
+      child: KentaScaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KentaNavBar(
+              leading: NavAction(
+                label: s.cancel,
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              title: member == null ? s.newPersonTitle : s.editPersonTitle,
             ),
-            title: member == null ? s.newPersonTitle : s.editPersonTitle,
-          ),
-          const SizedBox(height: 16),
-          SectionHeader(s.groupName),
-          InputCard(
-            child: KentaTextField(
-              controller: _name,
-              semanticLabel: s.personNameHint,
-              hint: s.personNameHint,
-              autofocus: member == null,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              maxLength: 60,
-            ),
-          ),
-          const SizedBox(height: 22),
-          SectionHeader(s.paymentInfoLabel),
-          InputCard(
-            child: KentaTextField(
-              controller: _info,
-              semanticLabel: s.paymentInfoFieldLabel(member?.name ?? ''),
-              hint: s.paymentInfoHint,
-              textInputAction: TextInputAction.done,
-              maxLength: 120,
-            ),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 14),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                _error!,
-                style: theme.text.caption.copyWith(
-                  fontSize: 15,
-                  color: theme.palette.negative,
-                ),
+            const SizedBox(height: 16),
+            SectionHeader(s.groupName),
+            InputCard(
+              child: KentaTextField(
+                controller: _name,
+                semanticLabel: s.personNameHint,
+                hint: s.personNameHint,
+                autofocus: member == null,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                maxLength: 60,
+                onChanged: (_) => setState(() => _error = null),
               ),
             ),
+            const SizedBox(height: 22),
+            SectionHeader(s.paymentInfoLabel),
+            InputCard(
+              child: KentaTextField(
+                controller: _info,
+                semanticLabel: s.paymentInfoFieldLabel(member?.name ?? ''),
+                hint: s.paymentInfoHint,
+                textInputAction: TextInputAction.done,
+                maxLength: 120,
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 14),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _error!,
+                  style: theme.text.caption.copyWith(
+                    fontSize: 15,
+                    color: theme.palette.negative,
+                  ),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
+        bottom: PrimaryButton(label: s.save, onPressed: _saving ? null : _save),
       ),
-      bottom: PrimaryButton(label: s.save, onPressed: _saving ? null : _save),
     );
   }
 }

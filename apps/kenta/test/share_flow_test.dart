@@ -172,6 +172,8 @@ void main() {
       findsOneWidget,
     );
     await tapText(tester, 'Cancelar');
+    // Something was typed, so closing asks first.
+    await tapText(tester, 'Descartar');
 
     // Back to the group, then share.
     await tester.tap(find.bySemanticsLabel(RegExp('Viaje a Cuenca')).first);

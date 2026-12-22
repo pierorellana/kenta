@@ -25,7 +25,20 @@ class _HomeScreenState extends State<HomeScreen> {
   late final Stream<List<GroupSummary>> _groups = context.storage.groups
       .watchSummaries();
 
+  bool _opening = false;
+
   Future<void> _newGroup() async {
+    // One tap, one screen: the limit check below takes a moment.
+    if (_opening) return;
+    _opening = true;
+    try {
+      await _startNewGroup();
+    } finally {
+      _opening = false;
+    }
+  }
+
+  Future<void> _startNewGroup() async {
     final counted = await context.storage.groups.countTowardFreeLimit();
     if (!mounted) return;
     // The only moment the limit applies: creating the next group. A group

@@ -201,6 +201,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     _model.setCurrency(picked);
     // The amount field keeps what the model kept (cut to the new decimals).
     _amount.text = _model.amountText;
+    _rate.text = _model.rateText;
   }
 
   String _currencyText(KentaStrings s) {
@@ -231,7 +232,9 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    inputFormatters: [DecimalTextInputFormatter(decimals: 6)],
+                    inputFormatters: [
+                      DecimalTextInputFormatter(decimals: 6, maxWholeDigits: 7),
+                    ],
                     onChanged: _model.setRateText,
                   ),
                 ),
@@ -265,160 +268,173 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     final theme = context.kenta;
     final s = KentaStrings.of(context);
     final locale = Localizations.localeOf(context);
-    return KentaScaffold(
-      body: ListenableBuilder(
-        listenable: _model,
-        builder: (context, _) {
-          final problem = _model.problem;
-          final touched =
-              _model.amountText.isNotEmpty || _model.description.isNotEmpty;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              KentaNavBar(
-                leading: NavAction(
-                  label: s.cancel,
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-                title: _isEditing ? s.editExpense : s.newExpense,
-              ),
-              const SizedBox(height: 18),
-              Center(
-                child: Text(
-                  s.amount,
-                  style: theme.text.caption.copyWith(fontSize: 15),
-                ),
-              ),
-              _amountField(theme, s, _model.currency),
-              const SizedBox(height: 14),
-              InputCard(
-                label: s.concept,
-                child: KentaTextField(
-                  controller: _description,
-                  semanticLabel: s.descriptionFieldLabel,
-                  hint: s.conceptHint,
-                  textAlign: TextAlign.end,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.done,
-                  maxLength: 80,
-                  onChanged: _model.setDescription,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: SelectCard(
-                      label: s.paidByLabel,
-                      value: _payersText(s),
-                      onTap: _openPayers,
-                    ),
+    return ListenableBuilder(
+      listenable: _model,
+      builder: (context, scaffold) => DiscardGuard(
+        // Only a new expense: an edit is already saved, nothing is lost.
+        dirty:
+            !_isEditing &&
+            !_saving &&
+            (_model.amountText.isNotEmpty ||
+                _model.description.trim().isNotEmpty ||
+                _model.note.trim().isNotEmpty),
+        child: scaffold!,
+      ),
+      child: KentaScaffold(
+        body: ListenableBuilder(
+          listenable: _model,
+          builder: (context, _) {
+            final problem = _model.problem;
+            final touched =
+                _model.amountText.isNotEmpty || _model.description.isNotEmpty;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                KentaNavBar(
+                  leading: NavAction(
+                    label: s.cancel,
+                    onPressed: () => Navigator.of(context).maybePop(),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: SelectCard(
-                      label: s.date,
-                      value: dayLabel(s, locale, _model.date),
-                      onTap: _pickDate,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              SelectCard(
-                label: s.currencyLabel,
-                value: _currencyText(s),
-                onTap: _pickCurrency,
-              ),
-              if (_model.isForeign) ..._rateSection(theme, s),
-              const SizedBox(height: 22),
-              SectionHeader(
-                s.splitBetween,
-                trailing: Pressable(
-                  onTap: _openSplit,
-                  semanticLabel: '${s.splitBetween}: ${_splitText(s)}',
-                  child: Center(
-                    widthFactor: 1,
-                    child: Text(
-                      _splitText(s),
-                      style: theme.text.link.copyWith(fontSize: 14),
-                    ),
+                  title: _isEditing ? s.editExpense : s.newExpense,
+                ),
+                const SizedBox(height: 18),
+                Center(
+                  child: Text(
+                    s.amount,
+                    style: theme.text.caption.copyWith(fontSize: 15),
                   ),
                 ),
-              ),
-              InsetList(
-                children: [
-                  for (final m in _model.members) _participant(theme, s, m),
-                ],
-              ),
-              const SizedBox(height: 18),
-              InputCard(
-                label: s.note,
-                child: KentaTextField(
-                  controller: _note,
-                  semanticLabel: s.noteFieldLabel,
-                  hint: s.noteHint,
-                  textAlign: TextAlign.end,
-                  textCapitalization: TextCapitalization.sentences,
-                  maxLength: 200,
-                  onChanged: _model.setNote,
+                _amountField(theme, s, _model.currency),
+                const SizedBox(height: 14),
+                InputCard(
+                  label: s.concept,
+                  child: KentaTextField(
+                    controller: _description,
+                    semanticLabel: s.descriptionFieldLabel,
+                    hint: s.conceptHint,
+                    textAlign: TextAlign.end,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.done,
+                    maxLength: 80,
+                    onChanged: _model.setDescription,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              ReceiptField(
-                newPhoto: _newPhoto,
-                savedPath: _savedReceipt,
-                onAdd: _addPhoto,
-                onView: _viewPhoto,
-                onRemove: _removePhoto,
-              ),
-              const SizedBox(height: 22),
-              SectionHeader(s.category),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final c in ExpenseCategory.values)
-                    ChoicePill(
-                      label: categoryName(s, c),
-                      selected: _model.category == c,
-                      onTap: () => _model.setCategory(c),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SelectCard(
+                        label: s.paidByLabel,
+                        value: _payersText(s),
+                        onTap: _openPayers,
+                      ),
                     ),
-                ],
-              ),
-              if (_error != null || (problem != null && touched))
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 14, 8, 0),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _error ?? problemText(s, problem!),
-                      style: theme.text.caption.copyWith(
-                        fontSize: 14,
-                        color: theme.palette.negative,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: SelectCard(
+                        label: s.date,
+                        value: dayLabel(s, locale, _model.date),
+                        onTap: _pickDate,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                SelectCard(
+                  label: s.currencyLabel,
+                  value: _currencyText(s),
+                  onTap: _pickCurrency,
+                ),
+                if (_model.isForeign) ..._rateSection(theme, s),
+                const SizedBox(height: 22),
+                SectionHeader(
+                  s.splitBetween,
+                  trailing: Pressable(
+                    onTap: _openSplit,
+                    semanticLabel: '${s.splitBetween}: ${_splitText(s)}',
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        _splitText(s),
+                        style: theme.text.link.copyWith(fontSize: 14),
                       ),
                     ),
                   ),
                 ),
-              if (_isEditing) ...[
+                InsetList(
+                  children: [
+                    for (final m in _model.members) _participant(theme, s, m),
+                  ],
+                ),
                 const SizedBox(height: 18),
-                Center(
-                  child: TextLinkButton(
-                    label: s.delete,
-                    color: theme.palette.negative,
-                    onPressed: _delete,
+                InputCard(
+                  label: s.note,
+                  child: KentaTextField(
+                    controller: _note,
+                    semanticLabel: s.noteFieldLabel,
+                    hint: s.noteHint,
+                    textAlign: TextAlign.end,
+                    textCapitalization: TextCapitalization.sentences,
+                    maxLength: 200,
+                    onChanged: _model.setNote,
                   ),
                 ),
+                const SizedBox(height: 14),
+                ReceiptField(
+                  newPhoto: _newPhoto,
+                  savedPath: _savedReceipt,
+                  onAdd: _addPhoto,
+                  onView: _viewPhoto,
+                  onRemove: _removePhoto,
+                ),
+                const SizedBox(height: 22),
+                SectionHeader(s.category),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final c in ExpenseCategory.values)
+                      ChoicePill(
+                        label: categoryName(s, c),
+                        selected: _model.category == c,
+                        onTap: () => _model.setCategory(c),
+                      ),
+                  ],
+                ),
+                if (_error != null || (problem != null && touched))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 14, 8, 0),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _error ?? problemText(s, problem!),
+                        style: theme.text.caption.copyWith(
+                          fontSize: 14,
+                          color: theme.palette.negative,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (_isEditing) ...[
+                  const SizedBox(height: 18),
+                  Center(
+                    child: TextLinkButton(
+                      label: s.delete,
+                      color: theme.palette.negative,
+                      onPressed: _delete,
+                    ),
+                  ),
+                ],
               ],
-            ],
-          );
-        },
-      ),
-      bottom: ListenableBuilder(
-        listenable: _model,
-        builder: (context, _) => PrimaryButton(
-          label: s.saveExpense,
-          onPressed: _model.canSave && !_saving ? _save : null,
+            );
+          },
+        ),
+        bottom: ListenableBuilder(
+          listenable: _model,
+          builder: (context, _) => PrimaryButton(
+            label: s.saveExpense,
+            onPressed: _model.canSave && !_saving ? _save : null,
+          ),
         ),
       ),
     );
@@ -462,7 +478,10 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                       decimal: currency.decimals > 0,
                     ),
                     inputFormatters: [
-                      DecimalTextInputFormatter(decimals: currency.decimals),
+                      DecimalTextInputFormatter(
+                        decimals: currency.decimals,
+                        maxWholeDigits: kMaxAmountDigits,
+                      ),
                     ],
                     autofocus: !_isEditing,
                     onChanged: _model.setAmountText,
