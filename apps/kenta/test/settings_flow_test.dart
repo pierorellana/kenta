@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:core_paywall/core_paywall.dart';
 import 'package:core_storage/core_storage.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenta/src/version.dart';
 
@@ -15,9 +14,9 @@ Future<void> openSettings(WidgetTester tester) async {
   expect(find.text('IDIOMA'), findsOneWidget);
 }
 
-Future<void> markWelcomeSeen(WidgetTester tester, KentaStorage storage) =>
-    tester.runAsync(() => storage.settings.set('welcome_seen', 'true'))
-        as Future<void>;
+Future<void> markWelcomeSeen(WidgetTester tester, KentaStorage storage) async {
+  await tester.runAsync(() => storage.settings.set('welcome_seen', 'true'));
+}
 
 void main() {
   test('the version in Ajustes is the one in pubspec.yaml', () {
