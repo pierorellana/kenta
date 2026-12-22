@@ -1,5 +1,5 @@
 name: core_l10n
-description: Textos compartidos (español e inglés).
+description: Textos compartidos de Kenta (español e inglés) con ARB e intl.
 version: 0.0.1
 publish_to: none
 resolution: workspace
@@ -11,8 +11,14 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
 dev_dependencies:
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
-  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true

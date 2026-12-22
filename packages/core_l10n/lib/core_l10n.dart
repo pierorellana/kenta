@@ -1,5 +1,4 @@
-/// Textos compartidos (español e inglés).
+/// Texts of Kenta in Spanish and English (generated from the ARB files).
 library;
 
-/// Marca de que el paquete compila. Se reemplazará por la API real en su hito.
-const String coreL10nVersion = '0.0.1';
+export 'l10n/generated/kenta_strings.dart';

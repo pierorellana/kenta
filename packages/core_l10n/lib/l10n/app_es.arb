@@ -1,0 +1,230 @@
+{
+  "@@locale": "es",
+  "appName": "Kenta",
+  "back": "Atrás",
+  "@back": {
+    "description": "Etiqueta accesible del botón de volver"
+  },
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "@close": {
+    "description": "Etiqueta accesible del botón de cerrar"
+  },
+  "you": "Tú",
+  "today": "Hoy",
+  "yesterday": "ayer",
+  "@yesterday": {
+    "description": "Minúscula: va dentro de una frase (\"3 personas · ayer\")"
+  },
+  "daysAgo": "{count, plural, =1{hace 1 día} other{hace {count} días}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeTitle": "Divide gastos sin complicarte",
+  "welcomeLead": "Anota quién pagó qué. Kenta te dice quién le debe a quién.",
+  "featureOffline": "Funciona sin internet",
+  "featureNoAccount": "Sin cuentas ni registros",
+  "featureOneTime": "Pago único, sin suscripción",
+  "createFirstGroup": "Crear mi primer grupo",
+  "groupsTitle": "Grupos",
+  "totalBalance": "Balance total",
+  "chipOwedToYou": "Te deben {amount}",
+  "@chipOwedToYou": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chipYouOwe": "Debes {amount}",
+  "@chipYouOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "yourGroups": "Tus grupos",
+  "groupsUsage": "{used} de {limit} gratis · Pro",
+  "@groupsUsage": {
+    "description": "Contador de grupos gratis; \"Pro\" invita a desbloquear",
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "newGroup": "Nuevo grupo",
+  "peopleCount": "{count, plural, =1{1 persona} other{{count} personas}}",
+  "@peopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "owedToYouLabel": "Te deben",
+  "@owedToYouLabel": {
+    "description": "Etiqueta pequeña sobre el monto en la lista de grupos"
+  },
+  "youOweLabel": "Debes",
+  "settledLabel": "Al día",
+  "tabExpenses": "Gastos",
+  "tabBalances": "Saldos",
+  "groupTotal": "Total del grupo",
+  "yourBalance": "Tu saldo",
+  "expensesHeader": "Gastos",
+  "expenseCount": "{count, plural, =1{1 gasto} other{{count} gastos}}",
+  "@expenseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paidByName": "Pagó {name}",
+  "@paidByName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paidByYou": "Pagaste tú",
+  "addExpense": "Añadir gasto",
+  "balanceOwedToYou": "Te deben {amount}",
+  "@balanceOwedToYou": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceYouOwe": "Debes {amount}",
+  "@balanceYouOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceSettled": "Estás al día",
+  "nameOwesYou": "{name} te debe {amount}",
+  "@nameOwesYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "youOweName": "Le debes {amount} a {name}",
+  "@youOweName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settleHeader": "Para dejar todo en cero",
+  "paymentsRemaining": "{count, plural, =0{Todo pagado} =1{Falta 1 pago} other{Faltan {count} pagos}}",
+  "@paymentsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "namePaysName": "{from} paga a {to}",
+  "@namePaysName": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "namePaysYou": "{from} te paga a ti",
+  "@namePaysYou": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "youPayName": "Pagas a {to}",
+  "@youPayName": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "statusPending": "Pendiente",
+  "statusDone": "Hecho",
+  "tapToMark": "Toca un pago para marcarlo como hecho.",
+  "shareSummary": "Compartir resumen",
+  "newExpense": "Nuevo gasto",
+  "amount": "Monto",
+  "concept": "Concepto",
+  "conceptHint": "Ej. Cena en Olón",
+  "paidByLabel": "Pagó",
+  "date": "Fecha",
+  "splitBetween": "Dividir entre",
+  "saveExpense": "Guardar gasto",
+  "whoDoYouShareWith": "¿Con quién compartes?",
+  "groupName": "Nombre",
+  "groupNameHint": "Ej. Viaje a Cuenca",
+  "people": "Personas",
+  "addPerson": "Añadir persona",
+  "peopleHelp": "Escribe solo un nombre. Nadie necesita cuenta ni instalar la app.",
+  "currency": "Moneda",
+  "createGroup": "Crear grupo",
+  "freePlanLimit": "Plan gratis: hasta {limit} grupos",
+  "@freePlanLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "proTitle": "Kenta Pro",
+  "paywallLead": "Ya usaste tus {limit} grupos gratis. Desbloquea los que quieras con un solo pago.",
+  "@paywallLead": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "oneTimePayment": "pago único",
+  "noSubscription": "sin suscripción",
+  "proBenefitGroups": "Grupos ilimitados",
+  "proBenefitPdf": "Resumen en PDF sin marca de agua",
+  "proBenefitMore": "Varias monedas y fotos de recibos",
+  "unlockFor": "Desbloquear por {price}",
+  "@unlockFor": {
+    "description": "El precio siempre viene de la tienda",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallNote": "Pago único. Tus grupos actuales nunca se bloquean.",
+  "restorePurchase": "Restaurar compra"
+}
