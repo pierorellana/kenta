@@ -18,6 +18,10 @@ dependencies:
   core_l10n: any
   intl: any
   path_provider: ^2.1.7
+  share_plus: ^13.3.1
+  pdf: ^3.14.0
+  image_picker: ^1.2.4
+  file_picker: ^13.6.3
 
 dev_dependencies:
   flutter_test:
