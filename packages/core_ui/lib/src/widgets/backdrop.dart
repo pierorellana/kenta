@@ -6,15 +6,15 @@ import '../tokens/metrics.dart';
 
 /// Which header gradient to paint.
 enum KentaBackdropStyle {
-  /// Normal screens: stops at 0, 150 and 330 px.
+  /// Normal screens: a band of about 18 % of the height.
   standard,
 
-  /// Welcome and Paywall: stops at 0, 240 and 430 px.
+  /// Welcome and Paywall: a band of about 24 % of the height.
   hero,
 }
 
-/// The green gradient that fades into the background, with a soft glow that
-/// drifts at the top right. Fills its parent and ignores touches.
+/// The light gradient band at the top that fades into the background, with a
+/// faint glow that drifts at the top right. Fills its parent and ignores touches.
 class KentaBackdrop extends StatelessWidget {
   const KentaBackdrop({this.style = KentaBackdropStyle.standard, super.key});
 
@@ -32,13 +32,7 @@ class KentaBackdrop extends StatelessWidget {
       child: ExcludeSemantics(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final height = constraints.maxHeight.isFinite
-                ? constraints.maxHeight
-                : stops.last;
-            // Stops are in pixels in the prototype; convert to fractions.
-            final fractions = [
-              for (final s in stops) (s / height).clamp(0.0, 1.0),
-            ];
+            final fractions = stops;
             return Stack(
               clipBehavior: Clip.hardEdge,
               fit: StackFit.expand,
@@ -55,7 +49,7 @@ class KentaBackdrop extends StatelessWidget {
                   ),
                 ),
                 Positioned(
-                  top: -90,
+                  top: -110,
                   right: -70,
                   width: KentaMetrics.glowSize,
                   height: KentaMetrics.glowSize,

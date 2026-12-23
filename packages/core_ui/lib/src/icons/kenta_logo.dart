@@ -1,12 +1,30 @@
 import 'package:flutter/widgets.dart';
 
+/// Shape of the plum tile behind the "K".
+enum KentaLogoTile {
+  /// Rounded tile (the app's own logo and the classic Android icon).
+  rounded,
+
+  /// Full square with no rounded corners (iOS icon: the system rounds it).
+  square,
+
+  /// No tile: only the "K" (foreground layer of the Android adaptive icon).
+  none,
+}
+
 /// The Kenta mark, drawn like the prototype's SVG (200 x 200 viewBox): a
 /// rounded plum tile with a titanium "K" made of a stem, two branches and two
 /// dots. Decorative unless [semanticLabel] is given.
 class KentaLogo extends StatelessWidget {
-  const KentaLogo({this.size = 112, this.semanticLabel, super.key});
+  const KentaLogo({
+    this.size = 112,
+    this.semanticLabel,
+    this.tile = KentaLogoTile.rounded,
+    super.key,
+  });
 
   final double size;
+  final KentaLogoTile tile;
   final String? semanticLabel;
 
   @override
@@ -14,7 +32,7 @@ class KentaLogo extends StatelessWidget {
     final painted = RepaintBoundary(
       child: SizedBox.square(
         dimension: size,
-        child: CustomPaint(painter: _LogoPainter()),
+        child: CustomPaint(painter: KentaLogoPainter(tile)),
       ),
     );
     if (semanticLabel == null) return ExcludeSemantics(child: painted);
@@ -22,24 +40,34 @@ class KentaLogo extends StatelessWidget {
   }
 }
 
-class _LogoPainter extends CustomPainter {
+/// Paints the mark on a 200 x 200 viewBox scaled to the canvas. Public so the
+/// launcher icons can be drawn from the same geometry (`tool/render_icons.dart`).
+class KentaLogoPainter extends CustomPainter {
+  const KentaLogoPainter([this.tile = KentaLogoTile.rounded]);
+
+  final KentaLogoTile tile;
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 200, size.height / 200);
     // Tile.
-    final tile = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(0, 0, 200, 200),
-      const Radius.circular(45),
-    );
-    canvas.drawRRect(
-      tile,
-      Paint()
+    if (tile != KentaLogoTile.none) {
+      const bounds = Rect.fromLTWH(0, 0, 200, 200);
+      final paint = Paint()
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [Color(0xFF3E2A4A), Color(0xFF2B1C33)],
-        ).createShader(const Rect.fromLTWH(0, 0, 200, 200)),
-    );
+        ).createShader(bounds);
+      if (tile == KentaLogoTile.rounded) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(bounds, const Radius.circular(45)),
+          paint,
+        );
+      } else {
+        canvas.drawRect(bounds, paint);
+      }
+    }
     // Content group: translate(100 100) scale(.66) translate(-101 -100).
     canvas.translate(100, 100);
     canvas.scale(.66);

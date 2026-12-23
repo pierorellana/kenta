@@ -20,7 +20,8 @@ void main() {
     const titanium = Color(0xFFD9D3CC);
     const indigo = Color(0xFF1E1830);
     const d = KentaPalette.dark;
-    expect(d.background, plum);
+    expect(d.background, indigo);
+    expect(d.card, plum);
     expect(d.text, titanium);
     expect(d.brandMoss, titanium);
     expect(d.brandDeep, indigo);

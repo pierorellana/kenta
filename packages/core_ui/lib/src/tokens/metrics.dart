@@ -18,11 +18,12 @@ abstract final class KentaMetrics {
   static const double circleButton = 44;
   static const double screenPadding = 20;
 
-  /// Gradient stops, in logical pixels from the top of the screen.
-  static const List<double> gradientStops = [0, 150, 330];
-  static const List<double> gradientHeroStops = [0, 240, 430];
+  /// Gradient stops, as a fraction of the screen height: a light band at the
+  /// top (about 18 %; 24 % on Welcome and Paywall).
+  static const List<double> gradientStops = [0, 0.06, 0.18];
+  static const List<double> gradientHeroStops = [0, 0.08, 0.24];
 
-  static const double glowSize = 300;
+  static const double glowSize = 240;
 
   /// Soft two-layer shadow of cards.
   static List<BoxShadow> cardShadows(KentaPalette palette) => [
