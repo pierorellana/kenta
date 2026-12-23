@@ -269,5 +269,11 @@
   "discardKeep": "Keep editing",
   "archivedReadOnlyHint": "Archived group: read only. Reopen it to add or change expenses and payments.",
   "fewerOptions": "Fewer options",
-  "splitEachSuffix": "{amount} each"
+  "splitEachSuffix": "{amount} each",
+  "expenseSavedToast": "Expense saved on your phone",
+  "expenseUpdatedToast": "Changes saved",
+  "paymentMarkedToast": "Payment marked as done",
+  "remindAction": "Remind {name}",
+  "reminderText": "Hi {name}, a reminder about the {amount} from “{group}”. Thanks!",
+  "reminderPayInfo": "My payment details: {info}"
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_paywall/core_paywall.dart';
 import 'package:core_storage/core_storage.dart';
@@ -16,10 +18,29 @@ import 'paywall_screen.dart';
 import 'receipt_field.dart';
 import 'split_screen.dart';
 
+/// What the expense form tells the screen that opened it.
+sealed class ExpenseOutcome {
+  const ExpenseOutcome(this.id);
+
+  /// The expense it is about.
+  final String id;
+}
+
+/// Saved: [isNew] is false when an existing expense was edited.
+final class ExpenseSaved extends ExpenseOutcome {
+  const ExpenseSaved(super.id, {required this.isNew});
+
+  final bool isNew;
+}
+
+/// Deleted (the caller offers to undo it).
+final class ExpenseDeleted extends ExpenseOutcome {
+  const ExpenseDeleted(super.id);
+}
+
 /// 5 · Nuevo gasto / Editar gasto (modal).
 ///
-/// Pops with the id of the expense if the user deleted it (so the caller can
-/// offer to undo it), and with null otherwise.
+/// Pops with an [ExpenseOutcome], or with null if the person just closed it.
 class ExpenseScreen extends StatefulWidget {
   const ExpenseScreen({
     required this.groupId,
@@ -104,7 +125,10 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
       if (!photoSaved && mounted) {
         KentaToast.show(context, message: s.receiptFailed);
       }
-      if (mounted) navigator.pop();
+      if (mounted) {
+        unawaited(HapticFeedback.lightImpact());
+        navigator.pop(ExpenseSaved(id, isNew: !_isEditing));
+      }
     } on Object {
       if (mounted) {
         setState(() {
@@ -181,7 +205,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     );
     if (!sure || !mounted) return;
     await storage.expenses.delete(id);
-    if (mounted) navigator.pop(id);
+    if (mounted) navigator.pop(ExpenseDeleted(id));
   }
 
   Future<void> _pickDate() async {

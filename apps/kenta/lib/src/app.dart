@@ -27,12 +27,17 @@ class KentaApp extends StatefulWidget {
     required this.storage,
     required this.services,
     this.showGallery = _galleryFlag,
+    this.splashMinimum = const Duration(milliseconds: 650),
     super.key,
   });
 
   final KentaStorage storage;
   final KentaServices services;
   final bool showGallery;
+
+  /// The least time the logo splash stays up while the app decides what to
+  /// show first (tests pass zero).
+  final Duration splashMinimum;
 
   @override
   State<KentaApp> createState() => _KentaAppState();
@@ -100,7 +105,7 @@ class _KentaAppState extends State<KentaApp> {
             ),
             home: kShowComponentGallery && widget.showGallery
                 ? const RemoteGallery()
-                : const RootScreen(),
+                : RootScreen(splashMinimum: widget.splashMinimum),
           ),
         ),
       ),

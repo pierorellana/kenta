@@ -728,5 +728,50 @@
         "type": "String"
       }
     }
+  },
+  "expenseSavedToast": "Gasto guardado en tu teléfono",
+  "@expenseSavedToast": {
+    "description": "Toast after saving a new expense"
+  },
+  "expenseUpdatedToast": "Cambios guardados",
+  "@expenseUpdatedToast": {
+    "description": "Toast after editing an expense"
+  },
+  "paymentMarkedToast": "Pago marcado como hecho",
+  "@paymentMarkedToast": {
+    "description": "Toast after ticking a payment in Balances"
+  },
+  "remindAction": "Recordar a {name}",
+  "@remindAction": {
+    "description": "Semantic label of the button that shares a payment reminder",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderText": "Hola {name}, te recuerdo los {amount} del grupo «{group}». ¡Gracias!",
+  "@reminderText": {
+    "description": "Message sent to someone who owes you money",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderPayInfo": "Mis datos de pago: {info}",
+  "@reminderPayInfo": {
+    "description": "Second line of the reminder, when the user has payment details",
+    "placeholders": {
+      "info": {
+        "type": "String"
+      }
+    }
   }
 }

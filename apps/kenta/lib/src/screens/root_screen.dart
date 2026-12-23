@@ -1,3 +1,4 @@
+import 'package:core_l10n/core_l10n.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -8,9 +9,15 @@ import 'home_screen.dart';
 import 'welcome_screen.dart';
 
 /// First screen: Welcome the very first time (nothing saved yet), Home
-/// afterwards. The choice is made once, when the app starts.
+/// afterwards. The choice is made once, when the app starts, behind a short
+/// splash with the logo (no splash at all with "reduce motion").
 class RootScreen extends StatefulWidget {
-  const RootScreen({super.key});
+  const RootScreen({
+    this.splashMinimum = const Duration(milliseconds: 650),
+    super.key,
+  });
+
+  final Duration splashMinimum;
 
   @override
   State<RootScreen> createState() => _RootScreenState();
@@ -18,6 +25,7 @@ class RootScreen extends StatefulWidget {
 
 class _RootScreenState extends State<RootScreen> {
   bool? _showWelcome;
+  final _splashClock = Stopwatch()..start();
 
   @override
   void initState() {
@@ -31,6 +39,13 @@ class _RootScreenState extends State<RootScreen> {
         await storage.settings.get(SettingsRepository.welcomeSeen) == 'true';
     final groups = await storage.groups.listSummaries();
     if (!mounted) return;
+    // Let the logo be seen for a moment, unless the person asked for less
+    // motion.
+    if (!KentaMotion.reduced(context) && widget.splashMinimum > Duration.zero) {
+      final left = widget.splashMinimum - _splashClock.elapsed;
+      if (left > Duration.zero) await Future<void>.delayed(left);
+      if (!mounted) return;
+    }
     setState(() => _showWelcome = !seen && groups.isEmpty);
   }
 
@@ -49,10 +64,27 @@ class _RootScreenState extends State<RootScreen> {
   Widget build(BuildContext context) {
     final show = _showWelcome;
     if (show == null) {
-      return ColoredBox(color: context.kenta.palette.background);
+      return const _Splash();
     }
     return show
         ? WelcomeScreen(onGroupCreated: _firstGroupCreated)
         : const HomeScreen();
+  }
+}
+
+/// The logo on the app's background while the first screen is chosen. It has
+/// no text: the name is in the logo and the launch screen matches it.
+class _Splash extends StatelessWidget {
+  const _Splash();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = KentaStrings.of(context);
+    return ColoredBox(
+      color: context.kenta.palette.background,
+      child: Center(
+        child: PopIn(child: KentaLogo(size: 112, semanticLabel: s.appName)),
+      ),
+    );
   }
 }

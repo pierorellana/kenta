@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:core_l10n/core_l10n.dart';
 import 'package:core_paywall/core_paywall.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:split_engine/split_engine.dart';
 
@@ -41,8 +44,8 @@ class _GroupScreenState extends State<GroupScreen> {
   ]) async {
     final s = KentaStrings.of(context);
     final storage = context.storage;
-    final deleted = await Navigator.of(context).push<String>(
-      KentaModalRoute<String>(
+    final outcome = await Navigator.of(context).push<ExpenseOutcome>(
+      KentaModalRoute<ExpenseOutcome>(
         builder: (_) => ExpenseScreen(
           groupId: widget.groupId,
           members: ledger.members,
@@ -51,17 +54,83 @@ class _GroupScreenState extends State<GroupScreen> {
         ),
       ),
     );
-    if (deleted == null || !mounted) return;
+    if (outcome == null || !mounted) return;
+    _ownsToast = true;
+    switch (outcome) {
+      case ExpenseDeleted(:final id):
+        KentaToast.show(
+          context,
+          message: s.expenseDeleted,
+          actionLabel: s.undo,
+          onAction: () {
+            KentaToast.hide();
+            storage.expenses.restore(id);
+          },
+        );
+      case ExpenseSaved(:final id, :final isNew):
+        // A new expense can be taken back right away.
+        KentaToast.show(
+          context,
+          message: isNew ? s.expenseSavedToast : s.expenseUpdatedToast,
+          actionLabel: isNew ? s.undo : null,
+          onAction: isNew
+              ? () {
+                  KentaToast.hide();
+                  storage.expenses.delete(id);
+                }
+              : null,
+        );
+    }
+  }
+
+  /// Ticks a payment off: instant feedback and a way to take it back.
+  Future<void> _markPaid({
+    required String from,
+    required String to,
+    required int minor,
+  }) async {
+    final s = KentaStrings.of(context);
+    final storage = context.storage;
+    final id = await storage.settlements.add(
+      groupId: widget.groupId,
+      fromMemberId: from,
+      toMemberId: to,
+      amountMinor: minor,
+    );
+    unawaited(HapticFeedback.lightImpact());
+    if (!mounted) return;
     _ownsToast = true;
     KentaToast.show(
       context,
-      message: s.expenseDeleted,
+      message: s.paymentMarkedToast,
       actionLabel: s.undo,
       onAction: () {
         KentaToast.hide();
-        storage.expenses.restore(deleted);
+        storage.settlements.remove(id);
       },
     );
+  }
+
+  /// Shares a short message for someone who owes you, with how to pay you.
+  Future<void> _remind(
+    GroupLedger ledger,
+    MemberRow debtor,
+    int minor,
+    Currency currency,
+  ) async {
+    final s = KentaStrings.of(context);
+    final sharer = context.services.sharer;
+    final me = ledger.me;
+    final info = me?.paymentInfo.trim() ?? '';
+    final text = [
+      s.reminderText(
+        debtor.name,
+        formatMoney(minor, currency),
+        ledger.group.name,
+      ),
+      if (info.isNotEmpty) s.reminderPayInfo(info),
+    ].join('\n');
+    await sharer.shareText(text);
   }
 
   Future<void> _openShare() => Navigator.of(context).push<void>(
@@ -157,6 +226,9 @@ class _GroupScreenState extends State<GroupScreen> {
                     currency: currency,
                     readOnly: readOnly,
                     onShare: _openShare,
+                    onMarkPaid: _markPaid,
+                    onRemind: (debtor, minor) =>
+                        _remind(ledger, debtor, minor, currency),
                   ),
                   _ => PeopleTab(
                     ledger: ledger,
@@ -387,6 +459,8 @@ class _BalancesTab extends StatelessWidget {
     required this.currency,
     required this.readOnly,
     required this.onShare,
+    required this.onMarkPaid,
+    required this.onRemind,
   });
 
   final GroupLedger ledger;
@@ -395,6 +469,15 @@ class _BalancesTab extends StatelessWidget {
   /// Archived group: payments can be read, not marked.
   final bool readOnly;
   final VoidCallback onShare;
+  final Future<void> Function({
+    required String from,
+    required String to,
+    required int minor,
+  })
+  onMarkPaid;
+
+  /// Shares a reminder for [debtor], who owes you [minor].
+  final Future<void> Function(MemberRow debtor, int minor) onRemind;
 
   String _paymentTitle(KentaStrings s, String from, String to) {
     final a = ledger.memberById(from);
@@ -483,12 +566,17 @@ class _BalancesTab extends StatelessWidget {
                   to: t.toMemberId,
                   minor: t.amountMinor,
                   checked: false,
-                  onChanged: (_) => storage.settlements.add(
-                    groupId: ledger.group.id,
-                    fromMemberId: t.fromMemberId,
-                    toMemberId: t.toMemberId,
-                    amountMinor: t.amountMinor,
+                  onChanged: (_) => onMarkPaid(
+                    from: t.fromMemberId,
+                    to: t.toMemberId,
+                    minor: t.amountMinor,
                   ),
+                  onRemind: !readOnly && t.toMemberId == ledger.me?.id
+                      ? () => onRemind(
+                          ledger.memberById(t.fromMemberId),
+                          t.amountMinor,
+                        )
+                      : null,
                 ),
             ],
           ),
@@ -544,6 +632,7 @@ class _BalancesTab extends StatelessWidget {
     required int minor,
     required bool checked,
     required ValueChanged<bool> onChanged,
+    VoidCallback? onRemind,
   }) {
     final change = readOnly ? null : onChanged;
     final theme = context.kenta;
@@ -554,6 +643,23 @@ class _BalancesTab extends StatelessWidget {
       title: title,
       subtitle: checked ? s.statusDone : s.statusPending,
       dimmed: checked,
+      action: onRemind == null
+          ? null
+          : Pressable(
+              onTap: onRemind,
+              semanticLabel: s.remindAction(ledger.memberById(from).name),
+              child: SizedBox(
+                width: KentaMetrics.minTarget,
+                height: KentaMetrics.minTarget,
+                child: Center(
+                  child: KentaIconView(
+                    KentaIcon.share,
+                    color: theme.palette.textSecondary,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
       // The whole row does what the ring does, so it speaks as one control.
       semanticLabel: checked
           ? s.markAsNotPaid('$title, $amount')

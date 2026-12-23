@@ -87,6 +87,7 @@ class ListRow extends StatelessWidget {
     this.dense = false,
     this.onTap,
     this.semanticLabel,
+    this.action,
     super.key,
   });
 
@@ -106,6 +107,10 @@ class ListRow extends StatelessWidget {
 
   /// Spoken description of the whole row (title, subtitle, amount).
   final String? semanticLabel;
+
+  /// A second control at the end of the row ("Recordar"). It sits outside the
+  /// tappable part, so it keeps its own label and target.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +182,18 @@ class ListRow extends StatelessWidget {
       child: row,
     );
     if (onTap == null) return row;
-    return Pressable(onTap: onTap, semanticLabel: semanticLabel, child: row);
+    final tappable = Pressable(
+      onTap: onTap,
+      semanticLabel: semanticLabel,
+      child: row,
+    );
+    if (action == null) return tappable;
+    return Row(
+      children: [
+        Expanded(child: tappable),
+        Padding(padding: const EdgeInsets.only(right: 4), child: action),
+      ],
+    );
   }
 }
 

@@ -190,6 +190,7 @@ Future<void> pumpKentaApp(
               storage: storage,
               services: services ?? TestServices(),
               showGallery: false,
+              splashMinimum: Duration.zero,
             ),
           ),
         ),
