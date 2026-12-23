@@ -1,22 +1,21 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/painting.dart';
 
 import 'palette.dart';
 
-/// Text styles of the prototype.
+/// Text styles of the app.
 ///
-/// iOS uses the system font (SF Pro). Everywhere else uses Inter, which is
-/// bundled with the package: the app is offline and never downloads fonts.
+/// Two bundled families (the app is offline and never downloads fonts):
+/// **Roboto** for everything you read and tap, and **Noto Serif** for the
+/// display text: screen titles and the big amounts.
 @immutable
 class KentaTextStyles {
-  KentaTextStyles(this.palette, {TargetPlatform? platform})
-    : _useSystemFont = switch (platform ?? defaultTargetPlatform) {
-        TargetPlatform.iOS || TargetPlatform.macOS => true,
-        _ => false,
-      };
+  const KentaTextStyles(this.palette);
 
   final KentaPalette palette;
-  final bool _useSystemFont;
+
+  static const String _sans = 'Roboto';
+  static const String _serif = 'NotoSerif';
 
   TextStyle _base(
     double size,
@@ -24,9 +23,10 @@ class KentaTextStyles {
     Color color, {
     double? height,
     double letterSpacingEm = 0,
+    bool serif = false,
   }) => TextStyle(
-    fontFamily: _useSystemFont ? null : 'Inter',
-    package: _useSystemFont ? null : 'core_ui',
+    fontFamily: serif ? _serif : _sans,
+    package: 'core_ui',
     fontSize: size,
     fontWeight: weight,
     color: color,
@@ -37,49 +37,63 @@ class KentaTextStyles {
     decoration: TextDecoration.none,
   );
 
-  /// Screen title, 34 px bold.
+  /// Screen title, 34 px semibold serif.
   TextStyle get largeTitle => _base(
     34,
-    FontWeight.w700,
+    FontWeight.w600,
     palette.text,
-    height: 1.1,
-    letterSpacingEm: -0.02,
+    height: 1.15,
+    letterSpacingEm: -0.01,
+    serif: true,
   );
 
-  /// Smaller title used by Paywall, 32 px bold.
+  /// Smaller title used by Paywall, 32 px semibold serif.
   TextStyle get title => _base(
     32,
-    FontWeight.w700,
+    FontWeight.w600,
+    palette.text,
+    height: 1.15,
+    letterSpacingEm: -0.01,
+    serif: true,
+  );
+
+  /// Highlighted amount, 48 px semibold serif.
+  TextStyle get amountHero => _base(
+    48,
+    FontWeight.w600,
     palette.text,
     height: 1.1,
     letterSpacingEm: -0.02,
+    serif: true,
   );
 
-  /// Highlighted amount, 52 px bold.
-  TextStyle get amountHero => _base(
-    52,
-    FontWeight.w700,
-    palette.text,
-    height: 1.05,
-    letterSpacingEm: -0.03,
-  );
-
-  /// Price on the Paywall, 44 px bold.
+  /// Price on the Paywall, 42 px semibold serif.
   TextStyle get amountPrice => _base(
-    44,
-    FontWeight.w700,
+    42,
+    FontWeight.w600,
     palette.text,
-    height: 1,
-    letterSpacingEm: -0.03,
+    height: 1.1,
+    letterSpacingEm: -0.02,
+    serif: true,
   );
 
-  /// Amount inside a card ("Total del grupo"), 24 px bold.
-  TextStyle get amountCard =>
-      _base(24, FontWeight.w700, palette.text, letterSpacingEm: -0.01);
+  /// Amount inside a card ("Total del grupo"), 24 px semibold serif.
+  TextStyle get amountCard => _base(
+    24,
+    FontWeight.w600,
+    palette.text,
+    letterSpacingEm: -0.01,
+    serif: true,
+  );
 
-  /// "Te deben $5.00" card headline, 28 px bold.
-  TextStyle get amountBalance =>
-      _base(28, FontWeight.w700, palette.accentText, letterSpacingEm: -0.01);
+  /// "Te deben $5.00" card headline, 28 px semibold serif.
+  TextStyle get amountBalance => _base(
+    28,
+    FontWeight.w600,
+    palette.accentText,
+    letterSpacingEm: -0.01,
+    serif: true,
+  );
 
   /// Navigation bar title, 17 px semibold.
   TextStyle get navTitle => _base(17, FontWeight.w600, palette.text);
@@ -113,7 +127,7 @@ class KentaTextStyles {
   TextStyle get chip => _base(13, FontWeight.w600, palette.text);
 
   /// Button label, 17 px semibold.
-  TextStyle get button => _base(17, FontWeight.w600, const Color(0xFFFFFFFF));
+  TextStyle get button => _base(17, FontWeight.w600, palette.onBrand);
 
   /// Text-button / link, 15 px medium.
   TextStyle get link => _base(15, FontWeight.w500, palette.accentText);

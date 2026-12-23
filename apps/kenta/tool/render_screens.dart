@@ -1,4 +1,4 @@
-// Draws the real screens with the real Inter font and saves them as PNGs, to
+// Draws the real screens with the real fonts (Roboto and Noto Serif) and saves them as PNGs, to
 // compare with docs/diseno/capturas without a phone or a simulator.
 //
 //   KENTA_SHOTS=/some/folder fvm flutter test tool/render_screens.dart
@@ -16,14 +16,21 @@ import 'package:split_engine/split_engine.dart' show usd;
 
 import '../test/harness.dart';
 
-Future<void> loadInter() async {
-  final loader = FontLoader('packages/core_ui/Inter');
-  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    final bytes = File('../../packages/core_ui/assets/fonts/Inter-$weight.ttf')
-        .readAsBytesSync();
-    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+Future<void> loadFonts() async {
+  const fonts = {
+    'Roboto': ['Regular', 'Medium', 'Bold'],
+    'NotoSerif': ['Regular', 'Medium', 'SemiBold', 'Bold'],
+  };
+  for (final entry in fonts.entries) {
+    final loader = FontLoader('packages/core_ui/${entry.key}');
+    for (final weight in entry.value) {
+      final bytes = File(
+        '../../packages/core_ui/assets/fonts/${entry.key}-$weight.ttf',
+      ).readAsBytesSync();
+      loader.addFont(Future.value(ByteData.sublistView(bytes)));
+    }
+    await loader.load();
   }
-  await loader.load();
 }
 
 Future<void> shot(WidgetTester tester, String name) async {
@@ -48,7 +55,7 @@ void main() {
   ]) {
     final (theme, scale, _) = variant;
     testWidgets('screens $theme', (tester) async {
-      await loadInter();
+      await loadFonts();
       // The first launch.
       var storage = memoryStorage();
       await pumpKentaApp(
@@ -92,7 +99,7 @@ void main() {
   }
 
   testWidgets('paywall', (tester) async {
-    await loadInter();
+    await loadFonts();
     final storage = memoryStorage();
     await seedGroup(tester, storage);
     await tester.runAsync(
@@ -112,7 +119,7 @@ void main() {
   });
 
   testWidgets('share and people', (tester) async {
-    await loadInter();
+    await loadFonts();
     final storage = memoryStorage();
     final groupId = await seedGroup(tester, storage);
     await tester.runAsync(() async {
@@ -142,7 +149,7 @@ void main() {
   });
 
   testWidgets('settings', (tester) async {
-    await loadInter();
+    await loadFonts();
     final storage = memoryStorage();
     await seedGroup(tester, storage);
     await pumpKentaApp(tester, storage);
@@ -160,7 +167,7 @@ void main() {
   });
 
   testWidgets('multi-currency', (tester) async {
-    await loadInter();
+    await loadFonts();
     final storage = memoryStorage();
     await seedGroup(tester, storage);
     await pumpKentaApp(

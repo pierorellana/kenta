@@ -117,10 +117,13 @@ void main() {
   group('summary pdf', () {
     Future<PdfFonts> fonts() async {
       ByteData read(String name) => ByteData.sublistView(
-        File('../../packages/core_ui/assets/fonts/Inter-$name.ttf')
-            .readAsBytesSync(),
+        File('../../packages/core_ui/assets/fonts/$name.ttf').readAsBytesSync(),
       );
-      return PdfFonts(regular: read('Regular'), bold: read('Bold'));
+      return PdfFonts(
+        regular: read('Roboto-Regular'),
+        bold: read('Roboto-Bold'),
+        display: read('NotoSerif-SemiBold'),
+      );
     }
 
     test('is a real PDF with the group inside', () async {

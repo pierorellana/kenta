@@ -10,24 +10,35 @@ import 'package:split_engine/split_engine.dart';
 
 import 'summary_data.dart';
 
-/// The Inter fonts the PDF embeds. The built-in PDF fonts only know Latin-1,
-/// which cannot draw some currency symbols or names.
+/// The fonts the PDF embeds: Roboto for text and Noto Serif for the title.
+/// The built-in PDF fonts only know Latin-1, which cannot draw some currency
+/// symbols or names.
 class PdfFonts {
-  const PdfFonts({required this.regular, required this.bold});
+  const PdfFonts({
+    required this.regular,
+    required this.bold,
+    required this.display,
+  });
 
   final ByteData regular;
   final ByteData bold;
+  final ByteData display;
 
   static Future<PdfFonts> load() async => PdfFonts(
     regular: await rootBundle.load(
-      'packages/core_ui/assets/fonts/Inter-Regular.ttf',
+      'packages/core_ui/assets/fonts/Roboto-Regular.ttf',
     ),
-    bold: await rootBundle.load('packages/core_ui/assets/fonts/Inter-Bold.ttf'),
+    bold: await rootBundle.load(
+      'packages/core_ui/assets/fonts/Roboto-Bold.ttf',
+    ),
+    display: await rootBundle.load(
+      'packages/core_ui/assets/fonts/NotoSerif-SemiBold.ttf',
+    ),
   );
 }
 
-const PdfColor _moss = PdfColor.fromInt(0xFF40584A);
-const PdfColor _deep = PdfColor.fromInt(0xFF283B32);
+const PdfColor _moss = PdfColor.fromInt(0xFF2B1C33);
+const PdfColor _deep = PdfColor.fromInt(0xFF1E1830);
 const PdfColor _muted = PdfColor.fromInt(0xFF6B6B70);
 const PdfColor _line = PdfColor.fromInt(0xFFE3E3E0);
 const PdfColor _positive = PdfColor.fromInt(0xFF2A6F47);
@@ -45,6 +56,7 @@ Future<Uint8List> buildSummaryPdf(
   await initializeDateFormatting(localeTag);
   final regular = pw.Font.ttf(fonts.regular);
   final bold = pw.Font.ttf(fonts.bold);
+  final display = pw.Font.ttf(fonts.display);
   final document = pw.Document(
     title: data.groupName,
     creator: 'Kenta',
@@ -101,7 +113,7 @@ Future<Uint8List> buildSummaryPdf(
       build: (context) => [
         pw.Text(
           data.groupName,
-          style: pw.TextStyle(font: bold, fontSize: 24, color: _deep),
+          style: pw.TextStyle(font: display, fontSize: 24, color: _deep),
         ),
         pw.SizedBox(height: 4),
         pw.Text(

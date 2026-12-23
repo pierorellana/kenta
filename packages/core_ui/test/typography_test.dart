@@ -1,5 +1,4 @@
 import 'package:core_ui/core_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,28 +34,36 @@ void main() {
     });
   }
 
-  test('prototype sizes and weights', () {
+  test('sizes and weights', () {
     final t = KentaTextStyles(KentaPalette.light);
     expect(t.largeTitle.fontSize, 34);
-    expect(t.largeTitle.fontWeight, FontWeight.w700);
-    expect(t.amountHero.fontSize, 52);
-    expect(t.amountPrice.fontSize, 44);
+    expect(t.largeTitle.fontWeight, FontWeight.w600);
+    expect(t.amountHero.fontSize, 48);
+    expect(t.amountPrice.fontSize, 42);
     expect(t.body.fontSize, 17);
     expect(t.rowTitle.fontSize, 16);
     expect(t.rowTitle.fontWeight, FontWeight.w600);
     expect(t.sectionHeader.fontSize, 13);
   });
 
-  test('Android and others use the bundled Inter', () {
-    final t = KentaTextStyles(
-      KentaPalette.light,
-      platform: TargetPlatform.android,
-    );
-    expect(t.body.fontFamily, 'packages/core_ui/Inter');
+  test('text uses the bundled Roboto', () {
+    final t = KentaTextStyles(KentaPalette.light);
+    for (final style in [t.body, t.rowTitle, t.button, t.caption]) {
+      expect(style.fontFamily, 'packages/core_ui/Roboto');
+    }
   });
 
-  test('iOS uses the system font (SF Pro)', () {
-    final t = KentaTextStyles(KentaPalette.light, platform: TargetPlatform.iOS);
-    expect(t.body.fontFamily, isNull);
+  test('titles and big amounts use the bundled Noto Serif', () {
+    final t = KentaTextStyles(KentaPalette.light);
+    for (final style in [
+      t.largeTitle,
+      t.title,
+      t.amountHero,
+      t.amountPrice,
+      t.amountCard,
+      t.amountBalance,
+    ]) {
+      expect(style.fontFamily, 'packages/core_ui/NotoSerif');
+    }
   });
 }

@@ -14,8 +14,7 @@ enum KentaThemeMode {
 /// Palette and text styles for the widgets below a [KentaTheme].
 @immutable
 class KentaThemeData {
-  KentaThemeData(this.palette, {TargetPlatform? platform})
-    : text = KentaTextStyles(palette, platform: platform);
+  KentaThemeData(this.palette) : text = KentaTextStyles(palette);
 
   final KentaPalette palette;
   final KentaTextStyles text;
