@@ -21,7 +21,9 @@ void main() {
     const indigo = Color(0xFF1E1830);
     const d = KentaPalette.dark;
     expect(d.background, const Color(0xFF17191D)); // carbon
-    expect(d.card, plum);
+    expect(d.card, titanium);
+    expect(d.onCard.text, indigo);
+    expect(d.onCard.brandMoss, plum);
     expect(d.text, titanium);
     expect(d.brandMoss, titanium);
     expect(d.brandDeep, indigo);
@@ -39,12 +41,14 @@ void main() {
   }.entries) {
     group('contrast >= 4.5:1 (${entry.key})', () {
       final p = entry.value;
+      // What is drawn on cards uses the palette for card content.
+      final c = p.onCard;
       final pairs = <String, (Color fg, Color bg)>{
         'text on background': (p.text, p.background),
-        'text on card': (p.text, p.card),
+        'text on card': (c.text, p.card),
         'text on gradient top': (p.text, p.gradient.first),
         'secondary on background': (p.textSecondary, p.background),
-        'secondary on card': (p.textSecondary, p.card),
+        'secondary on card': (c.textSecondary, p.card),
         'secondary on gradient top': (p.textSecondary, p.gradient.first),
         'on-gradient text on gradient top': (
           p.textOnGradient,
@@ -55,11 +59,11 @@ void main() {
           p.gradientHero.first,
         ),
         'accent on background': (p.accentText, p.background),
-        'accent on card': (p.accentText, p.card),
+        'accent on card': (c.accentText, p.card),
         'accent on gradient top': (p.accentText, p.gradient.first),
-        'positive on card': (p.positive, p.card),
+        'positive on card': (c.positive, p.card),
         'positive on background': (p.positive, p.background),
-        'negative on card': (p.negative, p.card),
+        'negative on card': (c.negative, p.card),
         'negative on background': (p.negative, p.background),
         'chip positive': (
           p.chipPositiveText,
@@ -72,11 +76,29 @@ void main() {
         'chip negative': (p.chipNegativeText, p.chipNegativeBackground),
         'label on primary button': (p.onBrand, p.brandMoss),
         'on-mint on mint': (p.onMint, p.mint),
+        'on-mint on mint (on a card)': (c.onMint, c.mint),
+        'avatar sage (on a card)': (
+          c.avatarSage.foreground,
+          c.avatarSage.background,
+        ),
+        'avatar blue (on a card)': (
+          c.avatarBlue.foreground,
+          c.avatarBlue.background,
+        ),
+        'chip positive (on a card)': (
+          c.chipPositiveText,
+          over(c.chipPositiveBackground, p.card),
+        ),
+        'chip negative (on a card)': (
+          c.chipNegativeText,
+          c.chipNegativeBackground,
+        ),
+        'label on primary button (on a card)': (c.onBrand, c.brandMoss),
         'avatar sage': (p.avatarSage.foreground, p.avatarSage.background),
         'avatar blue': (p.avatarBlue.foreground, p.avatarBlue.background),
         'avatar "me"': (p.onBrand, p.brandMoss),
         'toast text on toast': (p.cream, p.brandDeep),
-        'placeholder on card': (p.placeholder, p.card),
+        'placeholder on card': (c.placeholder, p.card),
         'segment label on track': (p.textOnGradient, p.segmentTrack),
         'selected segment on pill': (p.text, p.segmentPill),
       };

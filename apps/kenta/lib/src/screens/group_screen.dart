@@ -289,6 +289,7 @@ class _ExpensesTab extends StatelessWidget {
     final locale = Localizations.localeOf(context);
     final mine = ledger.myBalanceMinor ?? 0;
     final list = expenses ?? const <ExpenseDetail>[];
+    final card = theme.onCard;
 
     Widget stat(String label, Widget value) => Expanded(
       child: InsetCard(
@@ -296,7 +297,7 @@ class _ExpensesTab extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: theme.text.caption.copyWith(fontSize: 14)),
+            Text(label, style: card.text.caption.copyWith(fontSize: 14)),
             const SizedBox(height: 4),
             value,
           ],
@@ -320,9 +321,9 @@ class _ExpensesTab extends StatelessWidget {
               AmountText(
                 formatMoney(mine, currency, sign: MoneySign.always),
                 color: mine > 0
-                    ? theme.palette.positive
+                    ? card.palette.positive
                     : mine < 0
-                    ? theme.palette.negative
+                    ? card.palette.negative
                     : null,
               ),
             ),
@@ -355,7 +356,7 @@ class _ExpensesTab extends StatelessWidget {
     Locale locale,
     ExpenseDetail e,
   ) {
-    final theme = context.kenta;
+    final theme = context.kenta.onCard;
     final payerRows = e.payers;
     MemberRow? first;
     for (final m in ledger.members) {
@@ -445,7 +446,7 @@ class _BalancesTab extends StatelessWidget {
             children: [
               Text(
                 s.yourBalance,
-                style: theme.text.caption.copyWith(fontSize: 14),
+                style: theme.onCard.text.caption.copyWith(fontSize: 14),
               ),
               const SizedBox(height: 4),
               AmountText(
@@ -458,7 +459,10 @@ class _BalancesTab extends StatelessWidget {
               ),
               for (final line in myLines) ...[
                 const SizedBox(height: 4),
-                Text(line, style: theme.text.caption.copyWith(fontSize: 16)),
+                Text(
+                  line,
+                  style: theme.onCard.text.caption.copyWith(fontSize: 16),
+                ),
               ],
             ],
           ),
@@ -547,7 +551,7 @@ class _BalancesTab extends StatelessWidget {
     required ValueChanged<bool> onChanged,
   }) {
     final change = readOnly ? null : onChanged;
-    final theme = context.kenta;
+    final theme = context.kenta.onCard;
     final title = _paymentTitle(s, from, to);
     final amount = formatMoney(minor, currency);
     return ListRow(

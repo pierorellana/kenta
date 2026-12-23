@@ -221,7 +221,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(s.rateLabel(from), style: theme.text.caption),
+            Text(s.rateLabel(from), style: theme.onCard.text.caption),
             Row(
               children: [
                 Expanded(
@@ -239,7 +239,10 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(to, style: theme.text.rowTitle.copyWith(fontSize: 17)),
+                Text(
+                  to,
+                  style: theme.onCard.text.rowTitle.copyWith(fontSize: 17),
+                ),
               ],
             ),
           ],
@@ -363,7 +366,8 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                 ),
                 InsetList(
                   children: [
-                    for (final m in _model.members) _participant(theme, s, m),
+                    for (final m in _model.members)
+                      _participant(theme.onCard, s, m),
                   ],
                 ),
                 const SizedBox(height: 18),

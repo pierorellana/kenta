@@ -20,6 +20,11 @@ class KentaThemeData {
   final KentaTextStyles text;
 
   bool get isDark => palette.isDark;
+
+  /// The theme for what is drawn on a card (see [KentaCardTheme]): the same
+  /// theme on the light mode, dark-on-titanium on the dark one. Use it for the
+  /// texts and colours you pass to widgets that go inside cards.
+  KentaThemeData get onCard => isDark ? KentaThemeData(palette.onCard) : this;
 }
 
 /// Gives every Kenta widget below it the colours and text styles of the
@@ -64,6 +69,26 @@ class KentaTheme extends StatelessWidget {
     final platformBrightness =
         MediaQuery.maybePlatformBrightnessOf(context) ?? Brightness.light;
     final data = KentaThemeData(resolve(mode, platformBrightness));
+    return _KentaThemeScope(
+      data: data,
+      child: DefaultTextStyle(style: data.text.body, child: child),
+    );
+  }
+}
+
+/// Re-themes [child] for a surface that is drawn with `palette.card`: in the
+/// dark theme the cards are titanium, so what is on them (text, icons, rings)
+/// uses the dark-on-titanium palette. In the light theme it changes nothing.
+class KentaCardTheme extends StatelessWidget {
+  const KentaCardTheme({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = KentaTheme.of(context).palette;
+    if (!palette.isDark) return child;
+    final data = KentaThemeData(palette.onCard);
     return _KentaThemeScope(
       data: data,
       child: DefaultTextStyle(style: data.text.body, child: child),

@@ -265,7 +265,7 @@ class _GroupRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.kenta;
+    final theme = context.kenta.onCard;
     final s = KentaStrings.of(context);
     final group = summary.group;
     final currency = currencyOf(group.baseCurrency);
