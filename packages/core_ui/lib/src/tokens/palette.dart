@@ -107,6 +107,65 @@ class KentaPalette {
 
   bool get isDark => brightness == Brightness.dark;
 
+  /// A palette in between [a] and [b] (`t` from 0 to 1): the theme change
+  /// cross-fades through these.
+  static KentaPalette lerp(KentaPalette a, KentaPalette b, double t) {
+    if (t <= 0) return a;
+    if (t >= 1) return b;
+    Color c(Color x, Color y) => Color.lerp(x, y, t)!;
+    List<Color> list(List<Color> x, List<Color> y) => [
+      for (var i = 0; i < x.length; i++) c(x[i], y[i]),
+    ];
+    ({Color background, Color foreground}) avatar(
+      ({Color background, Color foreground}) x,
+      ({Color background, Color foreground}) y,
+    ) => (
+      background: c(x.background, y.background),
+      foreground: c(x.foreground, y.foreground),
+    );
+    return KentaPalette(
+      brightness: t < 0.5 ? a.brightness : b.brightness,
+      brandDeep: c(a.brandDeep, b.brandDeep),
+      brandMoss: c(a.brandMoss, b.brandMoss),
+      onBrand: c(a.onBrand, b.onBrand),
+      cream: c(a.cream, b.cream),
+      background: c(a.background, b.background),
+      glow: c(a.glow, b.glow),
+      mint: c(a.mint, b.mint),
+      onMint: c(a.onMint, b.onMint),
+      card: c(a.card, b.card),
+      cardBorder: c(a.cardBorder, b.cardBorder),
+      divider: c(a.divider, b.divider),
+      positive: c(a.positive, b.positive),
+      chipPositiveBackground: c(
+        a.chipPositiveBackground,
+        b.chipPositiveBackground,
+      ),
+      chipPositiveText: c(a.chipPositiveText, b.chipPositiveText),
+      negative: c(a.negative, b.negative),
+      chipNegativeBackground: c(
+        a.chipNegativeBackground,
+        b.chipNegativeBackground,
+      ),
+      chipNegativeText: c(a.chipNegativeText, b.chipNegativeText),
+      text: c(a.text, b.text),
+      textSecondary: c(a.textSecondary, b.textSecondary),
+      textOnGradient: c(a.textOnGradient, b.textOnGradient),
+      accentText: c(a.accentText, b.accentText),
+      segmentTrack: c(a.segmentTrack, b.segmentTrack),
+      segmentPill: c(a.segmentPill, b.segmentPill),
+      glass: c(a.glass, b.glass),
+      chevron: c(a.chevron, b.chevron),
+      ringBorder: c(a.ringBorder, b.ringBorder),
+      placeholder: c(a.placeholder, b.placeholder),
+      buttonShadow: c(a.buttonShadow, b.buttonShadow),
+      gradient: list(a.gradient, b.gradient),
+      gradientHero: list(a.gradientHero, b.gradientHero),
+      avatarSage: avatar(a.avatarSage, b.avatarSage),
+      avatarBlue: avatar(a.avatarBlue, b.avatarBlue),
+    );
+  }
+
   static const KentaPalette light = KentaPalette(
     brightness: Brightness.light,
     brandDeep: Color(0xFF1E1830),
@@ -156,11 +215,11 @@ class KentaPalette {
     gradient: [Color(0xFF3A2748), Color(0xFF2B1C33), Color(0xFF17191D)],
     gradientHero: [Color(0xFF422D52), Color(0xFF2B1C33), Color(0xFF17191D)],
     glow: Color(0x1FB393C9), // lilac at 12%
-    mint: Color(0xFF3A2A4B),
+    mint: Color(0xFF4A4D54),
     onMint: Color(0xFFD9D3CC),
-    card: Color(0xFF2B1C33),
-    cardBorder: Color(0xFF42304F),
-    divider: Color(0xFF36283F),
+    card: Color(0xFF3A3D42),
+    cardBorder: Color(0xFF4B4E55),
+    divider: Color(0xFF474A51),
     positive: Color(0xFF7ED6A3),
     chipPositiveBackground: Color(0x1FFFFFFF), // white at 12%
     chipPositiveText: Color(0xFF9BE0B8),
@@ -168,17 +227,17 @@ class KentaPalette {
     chipNegativeBackground: Color(0xFF4A2530),
     chipNegativeText: Color(0xFFFFB5A6),
     text: Color(0xFFD9D3CC),
-    textSecondary: Color(0xFFB1A8B4),
+    textSecondary: Color(0xFFBDB6BF),
     textOnGradient: Color(0xFFD2CAD4),
-    accentText: Color(0xFFC9AEDD),
+    accentText: Color(0xFFF0EBE4),
     segmentTrack: Color(0xFF0E1013),
-    segmentPill: Color(0xFF4A3763),
+    segmentPill: Color(0xFF50535A),
     glass: Color(0x24D9D3CC), // titanium at 14%
-    chevron: Color(0xFF9A8FA0),
-    ringBorder: Color(0xFFA095A6),
-    placeholder: Color(0xFFA89DAE),
+    chevron: Color(0xFFA7A3AB),
+    ringBorder: Color(0xFFADA9B2),
+    placeholder: Color(0xFFB4ADB7),
     buttonShadow: Color(0xB3000000),
-    avatarSage: (background: Color(0xFF4B3A5A), foreground: Color(0xFFE3DDE6)),
-    avatarBlue: (background: Color(0xFF3A2A4B), foreground: Color(0xFFD9D3CC)),
+    avatarSage: (background: Color(0xFF55585F), foreground: Color(0xFFE6E2DD)),
+    avatarBlue: (background: Color(0xFF2B1C33), foreground: Color(0xFFD9D3CC)),
   );
 }
