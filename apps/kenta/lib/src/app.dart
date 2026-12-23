@@ -86,7 +86,7 @@ class _KentaAppState extends State<KentaApp> {
           services: widget.services,
           child: WidgetsApp(
             title: 'Kenta',
-            color: const Color(0xFF1E1830),
+            color: const Color(0xFF17191D),
             debugShowCheckedModeBanner: false,
             locale: _localeOf(language.data),
             localeResolutionCallback: _resolve,

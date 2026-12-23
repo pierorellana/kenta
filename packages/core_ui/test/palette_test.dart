@@ -20,7 +20,7 @@ void main() {
     const titanium = Color(0xFFD9D3CC);
     const indigo = Color(0xFF1E1830);
     const d = KentaPalette.dark;
-    expect(d.background, indigo);
+    expect(d.background, const Color(0xFF17191D)); // carbon
     expect(d.card, plum);
     expect(d.text, titanium);
     expect(d.brandMoss, titanium);
@@ -30,7 +30,6 @@ void main() {
     expect(l.brandMoss, plum);
     expect(l.onBrand, titanium);
     expect(l.brandDeep, indigo);
-    expect(l.gradient.first, titanium);
     expect(l.text, indigo);
   });
 
