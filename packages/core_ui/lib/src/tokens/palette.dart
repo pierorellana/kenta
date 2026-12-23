@@ -4,8 +4,9 @@ import 'package:flutter/painting.dart';
 /// Colour set of the app, built on three colours:
 ///
 /// * plum `#2B1C33` (about 60%: backgrounds and cards, or the primary fill),
-/// * titanium silk `#D9D3CC` (about 30%: text, buttons and highlights in the
-///   dark theme; the header and surfaces in the light one),
+/// * titanium silk `#D9D3CC` (about 30%: the header and surfaces of the light
+///   theme) and, in the dark theme, pearl `#ECE6DC` for text, buttons and
+///   highlights,
 /// * night indigo `#1E1830` (about 10%: text on titanium, toasts, avatars).
 ///
 /// [KentaPalette.dark] is the main look; [KentaPalette.light] is the same
@@ -143,21 +144,20 @@ class KentaPalette {
     avatarBlue: (background: Color(0xFFD9D3CC), foreground: Color(0xFF1E1830)),
   );
 
-  /// The main look: plum background and cards, titanium text and buttons,
-  /// indigo for what sits on titanium. Links use a lilac tint of the plum so
-  /// they stand out from the text.
+  /// The dark look: carbon background, graphite cards, pearl text and
+  /// buttons, indigo for what sits on pearl, and a plum band at the top.
   static const KentaPalette dark = KentaPalette(
     brightness: Brightness.dark,
     brandDeep: Color(0xFF1E1830),
-    brandMoss: Color(0xFFD9D3CC),
+    brandMoss: Color(0xFFECE6DC),
     onBrand: Color(0xFF1E1830),
-    cream: Color(0xFFD9D3CC),
+    cream: Color(0xFFECE6DC),
     background: Color(0xFF17191D),
     gradient: [Color(0xFF3A2748), Color(0xFF2B1C33), Color(0xFF17191D)],
     gradientHero: [Color(0xFF422D52), Color(0xFF2B1C33), Color(0xFF17191D)],
     glow: Color(0x1FB393C9), // lilac at 12%
     mint: Color(0xFF3B3E44),
-    onMint: Color(0xFFD9D3CC),
+    onMint: Color(0xFFECE6DC),
     card: Color(0xFF2D3035),
     cardBorder: Color(0xFF3E4147),
     divider: Color(0xFF3A3D43),
@@ -167,18 +167,18 @@ class KentaPalette {
     negative: Color(0xFFFF9C8A),
     chipNegativeBackground: Color(0xFF4A2530),
     chipNegativeText: Color(0xFFFFB5A6),
-    text: Color(0xFFD9D3CC),
+    text: Color(0xFFECE6DC),
     textSecondary: Color(0xFFBDB6BF),
-    textOnGradient: Color(0xFFD2CAD4),
-    accentText: Color(0xFFF0EBE4),
+    textOnGradient: Color(0xFFE3DDD5),
+    accentText: Color(0xFFF7F3EC),
     segmentTrack: Color(0xFF0E1013),
     segmentPill: Color(0xFF474A51),
-    glass: Color(0x24D9D3CC), // titanium at 14%
+    glass: Color(0x24ECE6DC), // pearl at 14%
     chevron: Color(0xFFA7A3AB),
     ringBorder: Color(0xFFADA9B2),
     placeholder: Color(0xFFB4ADB7),
     buttonShadow: Color(0xB3000000),
     avatarSage: (background: Color(0xFF45484F), foreground: Color(0xFFE6E2DD)),
-    avatarBlue: (background: Color(0xFF2B1C33), foreground: Color(0xFFD9D3CC)),
+    avatarBlue: (background: Color(0xFF2B1C33), foreground: Color(0xFFECE6DC)),
   );
 }
