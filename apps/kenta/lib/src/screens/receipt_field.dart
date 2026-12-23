@@ -30,7 +30,7 @@ class ReceiptField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.kenta.onCard;
+    final theme = context.kenta;
     final s = KentaStrings.of(context);
     final has = newPhoto != null || savedPath != null;
 

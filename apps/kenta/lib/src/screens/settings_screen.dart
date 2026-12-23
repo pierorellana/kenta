@@ -243,7 +243,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: s.settingsProActive,
                     trailing: KentaIconView(
                       KentaIcon.check,
-                      color: theme.onCard.palette.positive,
+                      color: theme.palette.positive,
                       size: 20,
                     ),
                   )

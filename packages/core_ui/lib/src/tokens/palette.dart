@@ -3,8 +3,7 @@ import 'package:flutter/painting.dart';
 
 /// Colour set of the app, built on three colours:
 ///
-/// * plum `#2B1C33` (about 60%: the light theme's buttons and avatars, and
-///   accents in the dark one),
+/// * plum `#2B1C33` (about 60%: backgrounds and cards, or the primary fill),
 /// * titanium silk `#D9D3CC` (about 30%: text, buttons and highlights in the
 ///   dark theme; the header and surfaces in the light one),
 /// * night indigo `#1E1830` (about 10%: text on titanium, toasts, avatars).
@@ -108,47 +107,6 @@ class KentaPalette {
 
   bool get isDark => brightness == Brightness.dark;
 
-  /// The palette for what is drawn **on** a card. Light theme: the same one.
-  /// Dark theme: the cards are titanium, so their content is dark (indigo
-  /// text, plum buttons); use it through `KentaCardTheme`.
-  KentaPalette get onCard => isDark ? _onTitaniumCard : this;
-
-  static const KentaPalette _onTitaniumCard = KentaPalette(
-    brightness: Brightness.light,
-    brandDeep: Color(0xFF1E1830),
-    brandMoss: Color(0xFF2B1C33),
-    onBrand: Color(0xFFD9D3CC),
-    cream: Color(0xFFD9D3CC),
-    background: Color(0xFFD9D3CC),
-    gradient: [Color(0xFFD9D3CC), Color(0xFFD9D3CC), Color(0xFFD9D3CC)],
-    gradientHero: [Color(0xFFD9D3CC), Color(0xFFD9D3CC), Color(0xFFD9D3CC)],
-    glow: Color(0x00000000),
-    mint: Color(0xFFC8BDD2),
-    onMint: Color(0xFF2B1C33),
-    card: Color(0xFFD9D3CC),
-    cardBorder: Color(0xFFC7BFB5),
-    divider: Color(0xFFC4BBB0),
-    positive: Color(0xFF1F5C3A),
-    chipPositiveBackground: Color(0x99FFFFFF),
-    chipPositiveText: Color(0xFF1F5C3A),
-    negative: Color(0xFF9E3425),
-    chipNegativeBackground: Color(0xFFEBCFC6),
-    chipNegativeText: Color(0xFF8A2C1F),
-    text: Color(0xFF1E1830),
-    textSecondary: Color(0xFF4A4052),
-    textOnGradient: Color(0xFF3A3040),
-    accentText: Color(0xFF4B2D5C),
-    segmentTrack: Color(0xFFC9C1B7),
-    segmentPill: Color(0xFFF1EDE8),
-    glass: Color(0x66FFFFFF),
-    chevron: Color(0xFF6B6070),
-    ringBorder: Color(0xFF5E5364),
-    placeholder: Color(0xFF574D5E),
-    buttonShadow: Color(0xB32B1C33),
-    avatarSage: (background: Color(0xFFBFB2C9), foreground: Color(0xFF2B1C33)),
-    avatarBlue: (background: Color(0xFF2B1C33), foreground: Color(0xFFD9D3CC)),
-  );
-
   static const KentaPalette light = KentaPalette(
     brightness: Brightness.light,
     brandDeep: Color(0xFF1E1830),
@@ -200,8 +158,8 @@ class KentaPalette {
     glow: Color(0x1FB393C9), // lilac at 12%
     mint: Color(0xFF3A2A4B),
     onMint: Color(0xFFD9D3CC),
-    card: Color(0xFFD9D3CC), // titanium cards; their content uses [onCard]
-    cardBorder: Color(0xFFC7BFB5),
+    card: Color(0xFF2B1C33),
+    cardBorder: Color(0xFF42304F),
     divider: Color(0xFF36283F),
     positive: Color(0xFF7ED6A3),
     chipPositiveBackground: Color(0x1FFFFFFF), // white at 12%
@@ -212,7 +170,7 @@ class KentaPalette {
     text: Color(0xFFD9D3CC),
     textSecondary: Color(0xFFB1A8B4),
     textOnGradient: Color(0xFFD2CAD4),
-    accentText: Color(0xFFF0EBE4),
+    accentText: Color(0xFFC9AEDD),
     segmentTrack: Color(0xFF0E1013),
     segmentPill: Color(0xFF4A3763),
     glass: Color(0x24D9D3CC), // titanium at 14%

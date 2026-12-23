@@ -148,10 +148,7 @@ Future<void> pumpKentaApp(
   double textScale = 1,
   bool reduceMotion = false,
   Size size = const Size(390, 844),
-  String themeMode = const String.fromEnvironment(
-    'KENTA_THEME',
-    defaultValue: 'light',
-  ),
+  String themeMode = 'light',
   KentaServices? services,
 }) async {
   tester.view.physicalSize = size * 2;

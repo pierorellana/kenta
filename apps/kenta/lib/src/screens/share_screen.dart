@@ -193,7 +193,7 @@ class _ShareScreenState extends State<ShareScreen> {
     required bool busy,
     bool pro = false,
   }) {
-    final theme = context.kenta.onCard;
+    final theme = context.kenta;
     final s = KentaStrings.of(context);
     return ListRow(
       leading: KentaIconView(

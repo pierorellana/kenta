@@ -81,10 +81,7 @@ class _PayersScreenState extends State<PayersScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        s.multiplePayers,
-                        style: theme.onCard.text.body,
-                      ),
+                      child: Text(s.multiplePayers, style: theme.text.body),
                     ),
                     KentaSwitch(
                       value: _several,

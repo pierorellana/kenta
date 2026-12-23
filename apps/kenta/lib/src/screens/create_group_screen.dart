@@ -157,7 +157,6 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = context.kenta;
-    final card = theme.onCard;
     final s = KentaStrings.of(context);
     return DiscardGuard(
       dirty:
@@ -204,18 +203,19 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                   ),
                   child: Text(
                     s.you,
-                    style: card.text.rowLabel.copyWith(fontSize: 17),
+                    style: theme.text.rowLabel.copyWith(fontSize: 17),
                   ),
                 ),
-                for (var i = 0; i < _people.length; i++) _personRow(i, card, s),
+                for (var i = 0; i < _people.length; i++)
+                  _personRow(i, theme, s),
                 _PlainRow(
-                  leading: _PlusBadge(color: card.palette.accentText),
+                  leading: _PlusBadge(color: theme.palette.accentText),
                   onTap: _addPerson,
                   semanticLabel: s.addPerson,
                   child: Text(
                     s.addPerson,
-                    style: card.text.body.copyWith(
-                      color: card.palette.placeholder,
+                    style: theme.text.body.copyWith(
+                      color: theme.palette.placeholder,
                     ),
                   ),
                 ),
@@ -242,19 +242,19 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                     children: [
                       Text(
                         _currency.code,
-                        style: card.text.caption.copyWith(fontSize: 16),
+                        style: theme.text.caption.copyWith(fontSize: 16),
                       ),
                       const SizedBox(width: 10),
                       KentaIconView(
                         KentaIcon.chevronRight,
-                        color: card.palette.chevron,
+                        color: theme.palette.chevron,
                         size: 14,
                       ),
                     ],
                   ),
                   child: Text(
                     s.currencyName(_currency.code),
-                    style: card.text.body,
+                    style: theme.text.body,
                   ),
                 ),
               ],

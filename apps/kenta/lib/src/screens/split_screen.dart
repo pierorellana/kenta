@@ -113,9 +113,7 @@ class _SplitScreenState extends State<SplitScreen> {
             if (included && amount != null)
               Text(
                 amount,
-                style: context.kenta.onCard.text.rowTitle.copyWith(
-                  fontSize: 17,
-                ),
+                style: context.kenta.text.rowTitle.copyWith(fontSize: 17),
               ),
             const SizedBox(width: 4),
             CheckRing(
@@ -166,12 +164,12 @@ class _SplitScreenState extends State<SplitScreen> {
         children: [
           Text(
             m.name,
-            style: context.kenta.onCard.text.rowLabel,
+            style: context.kenta.text.rowLabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           if (amount != null && type != SplitType.exact)
-            Text(amount, style: context.kenta.onCard.text.caption),
+            Text(amount, style: context.kenta.text.caption),
         ],
       ),
     );

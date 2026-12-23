@@ -167,14 +167,12 @@ class KentaSheetRoute<T> extends PopupRoute<T> {
                   height: 5,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: theme.palette.onCard.divider,
+                      color: theme.palette.divider,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
                 ),
-                Flexible(
-                  child: KentaCardTheme(child: Builder(builder: builder)),
-                ),
+                Flexible(child: builder(context)),
               ],
             ),
           ),
@@ -262,9 +260,7 @@ class _ConfirmRoute extends PopupRoute<bool> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    // The card is titanium in the dark theme: its content uses `onCard`.
-    final cardColor = context.kenta.palette.card;
-    final theme = KentaThemeData(context.kenta.palette.onCard);
+    final theme = context.kenta;
     final palette = theme.palette;
     Widget action(
       String label,
@@ -300,7 +296,7 @@ class _ConfirmRoute extends PopupRoute<bool> {
             label: title,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: cardColor,
+                color: palette.card,
                 borderRadius: BorderRadius.circular(
                   KentaMetrics.cardRadius + 4,
                 ),

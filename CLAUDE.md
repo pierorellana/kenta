@@ -42,7 +42,6 @@ cd apps/kenta && fvm flutter run --release -d <id>
 
 ## UI (`core_ui`, `core_l10n`)
 
-- En el tema oscuro las tarjetas son titanio: dentro de una tarjeta usa `context.kenta.onCard` (decisión #107), no `palette.text`.
 - Todo componente visual sale de `core_ui` (tokens, `KentaTheme`, animaciones, widgets). Las pantallas no inventan colores ni tamaños.
 - Galería de componentes: solo con `--dart-define=KENTA_GALLERY=true` (en debug o release). Cualquier componente nuevo se añade a la galería y a sus tests.
 - Navegación con `Navigator` y rutas de `core_ui`; sin Riverpod ni go_router (dependen de Material). Datos: `KentaScope` + `StreamBuilder` sobre los `watch*` (streams de una sola escucha: no desmontar el `StreamBuilder`). Ver `docs/decisiones.md` #51–#53.

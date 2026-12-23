@@ -27,9 +27,7 @@ class InsetCard extends StatelessWidget {
         border: Border.all(color: palette.cardBorder),
         boxShadow: KentaMetrics.cardShadows(palette),
       ),
-      child: KentaCardTheme(
-        child: Padding(padding: padding, child: child),
-      ),
+      child: Padding(padding: padding, child: child),
     );
   }
 }
@@ -53,25 +51,23 @@ class InsetList extends StatelessWidget {
         border: Border.all(color: palette.cardBorder),
         boxShadow: KentaMetrics.cardShadows(palette),
       ),
-      child: KentaCardTheme(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(KentaMetrics.cardRadius - 1),
-          child: Column(
-            children: [
-              for (var i = 0; i < children.length; i++) ...[
-                if (i > 0)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(start: dividerIndent),
-                    child: SizedBox(
-                      height: 1,
-                      width: double.infinity,
-                      child: ColoredBox(color: palette.onCard.divider),
-                    ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(KentaMetrics.cardRadius - 1),
+        child: Column(
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(start: dividerIndent),
+                  child: SizedBox(
+                    height: 1,
+                    width: double.infinity,
+                    child: ColoredBox(color: palette.divider),
                   ),
-                children[i],
-              ],
+                ),
+              children[i],
             ],
-          ),
+          ],
         ),
       ),
     );

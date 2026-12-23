@@ -191,15 +191,7 @@ class ChoicePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.kenta;
-    // Unselected pills are cards (titanium in the dark theme).
-    // Selected: the main fill (plum on the light theme; on the dark one that
-    // would be titanium, the same as the cards, so it uses the plum pill).
-    final dark = theme.palette.isDark;
-    final palette = selected ? theme.palette : theme.palette.onCard;
-    final card = theme.palette.card;
-    final selectedFill = dark ? palette.segmentPill : palette.brandMoss;
-    final selectedBorder = dark ? palette.accentText : palette.brandMoss;
-    final selectedText = dark ? palette.text : palette.onBrand;
+    final palette = theme.palette;
     return Pressable(
       onTap: onTap,
       selected: selected,
@@ -208,10 +200,10 @@ class ChoicePill extends StatelessWidget {
         widthFactor: 1,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: selected ? selectedFill : card,
+            color: selected ? palette.brandMoss : palette.card,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected ? selectedBorder : palette.cardBorder,
+              color: selected ? palette.brandMoss : palette.cardBorder,
             ),
           ),
           child: Padding(
@@ -220,7 +212,7 @@ class ChoicePill extends StatelessWidget {
               label,
               style: theme.text.chip.copyWith(
                 fontSize: 14,
-                color: selected ? selectedText : palette.text,
+                color: selected ? palette.onBrand : palette.text,
               ),
             ),
           ),

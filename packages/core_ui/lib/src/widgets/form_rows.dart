@@ -15,7 +15,7 @@ class InputCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.kenta.onCard;
+    final theme = context.kenta;
     return InsetCard(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
       child: Row(
@@ -49,7 +49,7 @@ class SelectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.kenta.onCard;
+    final theme = context.kenta;
     return Pressable(
       onTap: onTap,
       semanticLabel: semanticLabel ?? '$label: $value',
