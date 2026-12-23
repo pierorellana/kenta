@@ -26,7 +26,10 @@ class TestEnv {
     // Tests open several independent in-memory databases on purpose.
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     final fakeClock = clock ?? FakeClock();
-    final documents = Directory.systemTemp.createTempSync('kenta_test_');
+    // Its own private parent, so tests can look at the parent folder without
+    // seeing other tests' (or other programs') temporary files.
+    final root = Directory.systemTemp.createTempSync('kenta_test_');
+    final documents = Directory('${root.path}/documents')..createSync();
     final storage = KentaStorage(
       executor: NativeDatabase.memory(),
       documentsDirectory: documents,
@@ -35,7 +38,7 @@ class TestEnv {
     );
     addTearDown(() async {
       await storage.close();
-      if (documents.existsSync()) documents.deleteSync(recursive: true);
+      if (root.existsSync()) root.deleteSync(recursive: true);
     });
     return TestEnv._(storage, fakeClock, documents);
   }
