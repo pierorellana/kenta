@@ -15,27 +15,22 @@ double contrast(Color a, Color b) {
 Color over(Color top, Color bottom) => Color.alphaBlend(top, bottom);
 
 void main() {
-  test('light palette is exactly the prototype', () {
-    const p = KentaPalette.light;
-    expect(p.brandDeep, const Color(0xFF283B32));
-    expect(p.brandMoss, const Color(0xFF40584A));
-    expect(p.cream, const Color(0xFFECE6DC));
-    expect(p.mint, const Color(0xFFE3EEE6));
-    expect(p.cardBorder, const Color(0xFFE4EBE5));
-    expect(p.positive, const Color(0xFF2A6F47));
-    expect(p.negative, const Color(0xFFB3402F));
-    expect(p.text, const Color(0xFF1C1C1E));
-    expect(p.textSecondary, const Color(0xFF636366));
-    expect(p.gradient, const [
-      Color(0xFFD9EBDC),
-      Color(0xFFE8F3E8),
-      Color(0xFFFFFFFF),
-    ]);
-    expect(p.gradientHero, const [
-      Color(0xFFD4E8D8),
-      Color(0xFFE8F3E8),
-      Color(0xFFFFFFFF),
-    ]);
+  test('the three brand colours are exact', () {
+    const plum = Color(0xFF2B1C33);
+    const titanium = Color(0xFFD9D3CC);
+    const indigo = Color(0xFF1E1830);
+    const d = KentaPalette.dark;
+    expect(d.background, plum);
+    expect(d.text, titanium);
+    expect(d.brandMoss, titanium);
+    expect(d.brandDeep, indigo);
+    expect(d.onBrand, indigo);
+    const l = KentaPalette.light;
+    expect(l.brandMoss, plum);
+    expect(l.onBrand, titanium);
+    expect(l.brandDeep, indigo);
+    expect(l.gradient.first, titanium);
+    expect(l.text, indigo);
   });
 
   for (final entry in {
@@ -75,11 +70,12 @@ void main() {
           over(p.chipPositiveBackground, p.background),
         ),
         'chip negative': (p.chipNegativeText, p.chipNegativeBackground),
-        'white on primary button': (const Color(0xFFFFFFFF), p.brandMoss),
+        'label on primary button': (p.onBrand, p.brandMoss),
         'on-mint on mint': (p.onMint, p.mint),
         'avatar sage': (p.avatarSage.foreground, p.avatarSage.background),
         'avatar blue': (p.avatarBlue.foreground, p.avatarBlue.background),
-        'cream on moss (avatar "me")': (p.cream, p.brandMoss),
+        'avatar "me"': (p.onBrand, p.brandMoss),
+        'toast text on toast': (p.cream, p.brandDeep),
         'placeholder on card': (p.placeholder, p.card),
         'segment label on track': (p.textOnGradient, p.segmentTrack),
         'selected segment on pill': (p.text, p.segmentPill),

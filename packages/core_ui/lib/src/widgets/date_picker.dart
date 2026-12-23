@@ -212,7 +212,7 @@ class _CalendarSheetState extends State<_CalendarSheet> {
                 '$dayNumber',
                 style: theme.text.body.copyWith(
                   color: selected
-                      ? const Color(0xFFFFFFFF)
+                      ? palette.onBrand
                       : enabled
                       ? palette.text
                       : palette.textSecondary.withAlpha(110),

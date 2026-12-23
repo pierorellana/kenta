@@ -58,7 +58,7 @@ class PrimaryButton extends StatelessWidget {
                   if (icon != null) ...[
                     KentaIconView(
                       icon!,
-                      color: const Color(0xFFFFFFFF),
+                      color: theme.palette.onBrand,
                       size: 20,
                     ),
                     const SizedBox(width: 10),

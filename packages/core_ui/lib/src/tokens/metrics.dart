@@ -27,12 +27,12 @@ abstract final class KentaMetrics {
   /// Soft two-layer shadow of cards.
   static List<BoxShadow> cardShadows(KentaPalette palette) => [
     BoxShadow(
-      color: palette.isDark ? const Color(0x40000000) : const Color(0x0D143223),
+      color: palette.isDark ? const Color(0x40000000) : const Color(0x0D2B1C33),
       offset: const Offset(0, 1),
       blurRadius: 2,
     ),
     BoxShadow(
-      color: palette.isDark ? const Color(0x66000000) : const Color(0x33143223),
+      color: palette.isDark ? const Color(0x66000000) : const Color(0x332B1C33),
       offset: const Offset(0, 12),
       blurRadius: 28,
       spreadRadius: -16,

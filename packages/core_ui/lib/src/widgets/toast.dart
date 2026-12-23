@@ -73,6 +73,9 @@ class _ToastView extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.palette.brandDeep,
           borderRadius: BorderRadius.circular(14),
+          border: theme.palette.isDark
+              ? Border.all(color: theme.palette.cardBorder)
+              : null,
           boxShadow: const [
             BoxShadow(
               color: Color(0x40000000),
@@ -92,7 +95,7 @@ class _ToastView extends StatelessWidget {
                     message,
                     style: theme.text.body.copyWith(
                       fontSize: 15,
-                      color: const Color(0xFFFFFFFF),
+                      color: theme.palette.cream,
                     ),
                   ),
                 ),

@@ -151,7 +151,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   s.languageSpanish,
                   s.languageEnglish,
                 ],
-                selectedIndex: index < 0 ? 0 : index,
+                selectedIndex: index < 0 ? 2 : index,
                 onChanged: (i) {
                   final code = _languages[i];
                   if (code == null) {
@@ -168,7 +168,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           StreamBuilder<String?>(
             stream: _theme,
             builder: (context, snapshot) {
-              final index = _themes.indexOf(snapshot.data ?? 'system');
+              final index = _themes.indexOf(snapshot.data ?? 'dark');
               return SegmentedControl(
                 labels: [s.themeSystem, s.themeLight, s.themeDark],
                 selectedIndex: index < 0 ? 0 : index,

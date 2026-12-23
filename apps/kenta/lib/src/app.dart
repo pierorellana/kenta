@@ -57,7 +57,9 @@ class _KentaAppState extends State<KentaApp> {
   static KentaThemeMode _modeOf(String? value) => switch (value) {
     'light' => KentaThemeMode.light,
     'dark' => KentaThemeMode.dark,
-    _ => KentaThemeMode.system,
+    'system' => KentaThemeMode.system,
+    // Nothing chosen yet: the plum look, which is the brand.
+    _ => KentaThemeMode.dark,
   };
 
   /// The language the user picked, or null to follow the system.
@@ -84,7 +86,7 @@ class _KentaAppState extends State<KentaApp> {
           services: widget.services,
           child: WidgetsApp(
             title: 'Kenta',
-            color: const Color(0xFF40584A),
+            color: const Color(0xFF2B1C33),
             debugShowCheckedModeBanner: false,
             locale: _localeOf(language.data),
             localeResolutionCallback: _resolve,

@@ -120,9 +120,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     _reasonText(s),
                     textAlign: TextAlign.center,
                     style: theme.text.lead.copyWith(
-                      color: theme.palette.isDark
-                          ? theme.palette.textOnGradient
-                          : const Color(0xFF2C2C2E),
+                      color: theme.palette.textOnGradient,
                     ),
                   ),
                 ),

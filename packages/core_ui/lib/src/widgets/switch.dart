@@ -48,13 +48,16 @@ class KentaSwitch extends StatelessWidget {
               duration: duration,
               curve: Curves.easeOut,
               alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-              child: const SizedBox.square(
+              child: SizedBox.square(
                 dimension: 27,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color(0xFFFFFFFF),
-                    boxShadow: [
+                    // On titanium (on) the knob is indigo; off, it is light.
+                    color: value && palette.isDark
+                        ? palette.onBrand
+                        : const Color(0xFFFFFFFF),
+                    boxShadow: const [
                       BoxShadow(
                         color: Color(0x33000000),
                         blurRadius: 3,

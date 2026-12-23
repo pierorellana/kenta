@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 /// The Kenta mark, drawn like the prototype's SVG (200 x 200 viewBox): a
-/// rounded green tile with a cream "K" made of a stem, two branches and two
+/// rounded plum tile with a titanium "K" made of a stem, two branches and two
 /// dots. Decorative unless [semanticLabel] is given.
 class KentaLogo extends StatelessWidget {
   const KentaLogo({this.size = 112, this.semanticLabel, super.key});
@@ -37,7 +37,7 @@ class _LogoPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF40584A), Color(0xFF283B32)],
+          colors: [Color(0xFF3E2A4A), Color(0xFF2B1C33)],
         ).createShader(const Rect.fromLTWH(0, 0, 200, 200)),
     );
     // Content group: translate(100 100) scale(.66) translate(-101 -100).
@@ -48,12 +48,12 @@ class _LogoPainter extends CustomPainter {
     final strokeShader = const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFFFFFDF9), Color(0xFFECE6DC), Color(0xFFC2B7A0)],
+      colors: [Color(0xFFFAF8F5), Color(0xFFD9D3CC), Color(0xFFA79FA8)],
       stops: [0, .45, 1],
     ).createShader(const Rect.fromLTRB(40, 20, 140, 180));
 
     final shadow = Paint()
-      ..color = const Color(0x800C1712)
+      ..color = const Color(0x801E1830)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
@@ -78,8 +78,8 @@ class _LogoPainter extends CustomPainter {
 
     // Everything casts one drop shadow (dy 7, sigma 6), like the SVG filter.
     for (final dot in [
-      (const Offset(140, 36), const Color(0xFFECE6DC)),
-      (const Offset(140, 164), const Color(0xFFD3C9B5)),
+      (const Offset(140, 36), const Color(0xFFD9D3CC)),
+      (const Offset(140, 164), const Color(0xFFBDB4B0)),
     ]) {
       canvas.drawCircle(dot.$1.translate(0, 7), 16, shadow);
     }
@@ -95,12 +95,12 @@ class _LogoPainter extends CustomPainter {
       ..drawCircle(
         const Offset(140, 36),
         16,
-        Paint()..color = const Color(0xFFECE6DC),
+        Paint()..color = const Color(0xFFD9D3CC),
       )
       ..drawCircle(
         const Offset(140, 164),
         16,
-        Paint()..color = const Color(0xFFD3C9B5),
+        Paint()..color = const Color(0xFFBDB4B0),
       );
   }
 

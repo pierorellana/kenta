@@ -44,9 +44,7 @@ class WelcomeScreen extends StatelessWidget {
                   s.welcomeLead,
                   textAlign: TextAlign.center,
                   style: theme.text.lead.copyWith(
-                    color: theme.palette.isDark
-                        ? theme.palette.textOnGradient
-                        : const Color(0xFF2C2C2E),
+                    color: theme.palette.textOnGradient,
                   ),
                 ),
               ),

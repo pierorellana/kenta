@@ -115,56 +115,59 @@ class ListRow extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: dense ? 6 : 14),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
-        child: Row(
-          children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 14)],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    style: theme.text.rowTitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (subtitle != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        subtitle!,
-                        style: theme.text.caption.copyWith(fontSize: 14),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+        child: LayoutBuilder(
+          builder: (context, box) => Row(
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 14)],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.text.rowTitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                ],
-              ),
-            ),
-            if (trailing != null) ...[
-              const SizedBox(width: 8),
-              // Shrinks instead of overflowing when a huge amount meets a long
-              // title, and wins the space over the title (an amount cut short
-              // is worse than a title cut short).
-              Flexible(
-                flex: 2,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: trailing,
+                    if (subtitle != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          subtitle!,
+                          style: theme.text.caption.copyWith(fontSize: 14),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
                 ),
               ),
+              if (trailing != null) ...[
+                const SizedBox(width: 8),
+                // Takes only the width it needs, up to half the row, and shrinks
+                // instead of overflowing when a huge amount meets a long title.
+                // It wins the space over the title (an amount cut short is worse
+                // than a title cut short).
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: trailing,
+                  ),
+                ),
+              ],
+              if (showChevron) ...[
+                const SizedBox(width: 10),
+                KentaIconView(
+                  KentaIcon.chevronRight,
+                  color: theme.palette.chevron,
+                  size: 14,
+                ),
+              ],
             ],
-            if (showChevron) ...[
-              const SizedBox(width: 10),
-              KentaIconView(
-                KentaIcon.chevronRight,
-                color: theme.palette.chevron,
-                size: 14,
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

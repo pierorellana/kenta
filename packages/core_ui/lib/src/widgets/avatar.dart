@@ -44,7 +44,7 @@ class Avatar extends StatelessWidget {
     final theme = context.kenta;
     final palette = theme.palette;
     final (background, foreground) = switch (tone) {
-      AvatarTone.me => (palette.brandMoss, palette.cream),
+      AvatarTone.me => (palette.brandMoss, palette.onBrand),
       AvatarTone.sage => (
         palette.avatarSage.background,
         palette.avatarSage.foreground,

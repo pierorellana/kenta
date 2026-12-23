@@ -53,7 +53,7 @@ class CheckRing extends StatelessWidget {
           child: checked
               ? KentaIconView(
                   KentaIcon.check,
-                  color: const Color(0xFFFFFFFF),
+                  color: palette.onBrand,
                   size: size * 0.52,
                   strokeWidth: 3.4,
                 )

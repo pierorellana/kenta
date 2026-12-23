@@ -1,15 +1,22 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// Colour set of the app. [KentaPalette.light] is the prototype, exactly;
-/// [KentaPalette.dark] is derived from it (values documented in
-/// `docs/decisiones.md`).
+/// Colour set of the app, built on three colours:
+///
+/// * plum `#2B1C33` (about 60%: backgrounds and cards, or the primary fill),
+/// * titanium silk `#D9D3CC` (about 30%: text, buttons and highlights in the
+///   dark theme; the header and surfaces in the light one),
+/// * night indigo `#1E1830` (about 10%: text on titanium, toasts, avatars).
+///
+/// [KentaPalette.dark] is the main look; [KentaPalette.light] is the same
+/// identity turned around. Values are documented in `docs/decisiones.md`.
 @immutable
 class KentaPalette {
   const KentaPalette({
     required this.brightness,
     required this.brandDeep,
     required this.brandMoss,
+    required this.onBrand,
     required this.cream,
     required this.background,
     required this.gradient,
@@ -43,13 +50,17 @@ class KentaPalette {
 
   final Brightness brightness;
 
-  /// Deep green: brand text and dark surfaces (`#283B32`).
+  /// Night indigo (`#1E1830`): toasts and the darkest details.
   final Color brandDeep;
 
-  /// Moss green: accent and primary buttons (`#40584A`).
+  /// The primary fill: buttons, checked rings, selected pills, the switch.
+  /// Titanium in the dark theme, plum in the light one.
   final Color brandMoss;
 
-  /// Cream: details and text over green (`#ECE6DC`).
+  /// What is drawn on top of [brandMoss] (button label, check mark).
+  final Color onBrand;
+
+  /// Titanium (`#D9D3CC`): text and icons over [brandDeep].
   final Color cream;
   final Color background;
 
@@ -62,7 +73,7 @@ class KentaPalette {
   /// Centre colour of the soft glow that drifts behind the header.
   final Color glow;
 
-  /// Light mint: avatars, tags and secondary buttons (`#E3EEE6`).
+  /// Soft tint for avatars, tags and secondary buttons.
   final Color mint;
   final Color onMint;
   final Color card;
@@ -98,74 +109,76 @@ class KentaPalette {
 
   static const KentaPalette light = KentaPalette(
     brightness: Brightness.light,
-    brandDeep: Color(0xFF283B32),
-    brandMoss: Color(0xFF40584A),
-    cream: Color(0xFFECE6DC),
-    background: Color(0xFFFFFFFF),
-    gradient: [Color(0xFFD9EBDC), Color(0xFFE8F3E8), Color(0xFFFFFFFF)],
-    gradientHero: [Color(0xFFD4E8D8), Color(0xFFE8F3E8), Color(0xFFFFFFFF)],
-    glow: Color(0x8096D0A8), // rgba(150,208,168,.5)
-    mint: Color(0xFFE3EEE6),
-    onMint: Color(0xFF283B32),
-    card: Color(0xFFFFFFFF),
-    cardBorder: Color(0xFFE4EBE5),
-    divider: Color(0xFFE7EDE8),
+    brandDeep: Color(0xFF1E1830),
+    brandMoss: Color(0xFF2B1C33),
+    onBrand: Color(0xFFD9D3CC),
+    cream: Color(0xFFD9D3CC),
+    background: Color(0xFFF5F2EF),
+    gradient: [Color(0xFFD9D3CC), Color(0xFFE9E4DF), Color(0xFFF5F2EF)],
+    gradientHero: [Color(0xFFD2CBC3), Color(0xFFE6E1DB), Color(0xFFF5F2EF)],
+    glow: Color(0x66C3A8D6),
+    mint: Color(0xFFE6DFEA),
+    onMint: Color(0xFF2B1C33),
+    card: Color(0xFFFDFCFB),
+    cardBorder: Color(0xFFE2DCD5),
+    divider: Color(0xFFE6E1DB),
     positive: Color(0xFF2A6F47),
     chipPositiveBackground: Color(0xCCFFFFFF), // white at 80%
     chipPositiveText: Color(0xFF1F5C3A),
     negative: Color(0xFFB3402F),
     chipNegativeBackground: Color(0xFFF9E4DD),
     chipNegativeText: Color(0xFF9E3425),
-    text: Color(0xFF1C1C1E),
-    textSecondary: Color(0xFF636366),
-    textOnGradient: Color(0xFF3A3A3C),
-    accentText: Color(0xFF40584A),
-    segmentTrack: Color(0xFFDCEADF),
+    text: Color(0xFF1E1830),
+    textSecondary: Color(0xFF5F5566),
+    textOnGradient: Color(0xFF3A3040),
+    accentText: Color(0xFF4B2D5C),
+    segmentTrack: Color(0xFFE4DED8),
     segmentPill: Color(0xFFFFFFFF),
     glass: Color(0x99FFFFFF), // white at 60%
-    chevron: Color(0xFF8E8E93),
-    ringBorder: Color(0xFF8E8E93),
-    placeholder: Color(0xFF6B6B70),
-    buttonShadow: Color(0xB3283B32), // rgba(40,59,50,.7)
-    avatarSage: (background: Color(0xFFDFE8E1), foreground: Color(0xFF283B32)),
-    avatarBlue: (background: Color(0xFFE1E8F0), foreground: Color(0xFF34445C)),
+    chevron: Color(0xFF8E8493),
+    ringBorder: Color(0xFF8E8493),
+    placeholder: Color(0xFF6F6575),
+    buttonShadow: Color(0xB32B1C33), // plum at 70%
+    avatarSage: (background: Color(0xFFE3DCE6), foreground: Color(0xFF2B1C33)),
+    avatarBlue: (background: Color(0xFFD9D3CC), foreground: Color(0xFF1E1830)),
   );
 
-  /// Dark theme: almost-black green background, cards one step lighter and the
-  /// same moss accent. Text links use a lighter tint because the moss green
-  /// alone is too dark to read on a dark background.
+  /// The main look: plum background and cards, titanium text and buttons,
+  /// indigo for what sits on titanium. Links use a lilac tint of the plum so
+  /// they stand out from the text.
   static const KentaPalette dark = KentaPalette(
     brightness: Brightness.dark,
-    brandDeep: Color(0xFF283B32),
-    brandMoss: Color(0xFF40584A),
-    cream: Color(0xFFECE6DC),
-    background: Color(0xFF0D1511),
-    gradient: [Color(0xFF1A2D23), Color(0xFF122119), Color(0xFF0D1511)],
-    gradientHero: [Color(0xFF1E3629), Color(0xFF132419), Color(0xFF0D1511)],
-    glow: Color(0x475AA078), // rgba(90,160,120,.28)
-    mint: Color(0xFF22342A),
-    onMint: Color(0xFFCFE3D6),
-    card: Color(0xFF17231D),
-    cardBorder: Color(0xFF25362D),
-    divider: Color(0xFF22312A),
-    positive: Color(0xFF5FC28D),
-    chipPositiveBackground: Color(0x1AFFFFFF), // white at 10%
-    chipPositiveText: Color(0xFF8FD6AE),
-    negative: Color(0xFFFF8F78),
-    chipNegativeBackground: Color(0xFF3A211B),
-    chipNegativeText: Color(0xFFFFB3A3),
-    text: Color(0xFFF1F4F1),
-    textSecondary: Color(0xFFA3AFA8),
-    textOnGradient: Color(0xFFD3DCD6),
-    accentText: Color(0xFF9CC7AC),
-    segmentTrack: Color(0xFF1F2E26),
-    segmentPill: Color(0xFF33463C),
-    glass: Color(0x24FFFFFF), // white at 14%
-    chevron: Color(0xFF6F7C75),
-    ringBorder: Color(0xFF7A877F),
-    placeholder: Color(0xFF8A968F),
+    brandDeep: Color(0xFF1E1830),
+    brandMoss: Color(0xFFD9D3CC),
+    onBrand: Color(0xFF1E1830),
+    cream: Color(0xFFD9D3CC),
+    background: Color(0xFF2B1C33),
+    gradient: [Color(0xFF3E2A4A), Color(0xFF33233D), Color(0xFF2B1C33)],
+    gradientHero: [Color(0xFF46304F), Color(0xFF35243F), Color(0xFF2B1C33)],
+    glow: Color(0x40B393C9), // lilac at 25%
+    mint: Color(0xFF433052),
+    onMint: Color(0xFFD9D3CC),
+    card: Color(0xFF35243F),
+    cardBorder: Color(0xFF47355A),
+    divider: Color(0xFF3F2D4B),
+    positive: Color(0xFF7ED6A3),
+    chipPositiveBackground: Color(0x1FFFFFFF), // white at 12%
+    chipPositiveText: Color(0xFF9BE0B8),
+    negative: Color(0xFFFF9C8A),
+    chipNegativeBackground: Color(0xFF4A2530),
+    chipNegativeText: Color(0xFFFFB5A6),
+    text: Color(0xFFD9D3CC),
+    textSecondary: Color(0xFFB1A8B4),
+    textOnGradient: Color(0xFFD2CAD4),
+    accentText: Color(0xFFC9AEDD),
+    segmentTrack: Color(0xFF241829),
+    segmentPill: Color(0xFF54406A),
+    glass: Color(0x24D9D3CC), // titanium at 14%
+    chevron: Color(0xFF9A8FA0),
+    ringBorder: Color(0xFFA095A6),
+    placeholder: Color(0xFFA89DAE),
     buttonShadow: Color(0xB3000000),
-    avatarSage: (background: Color(0xFF2A3C32), foreground: Color(0xFFCFE3D6)),
-    avatarBlue: (background: Color(0xFF263444), foreground: Color(0xFFC3D2E6)),
+    avatarSage: (background: Color(0xFF4B3A5A), foreground: Color(0xFFE3DDE6)),
+    avatarBlue: (background: Color(0xFF1E1830), foreground: Color(0xFFD9D3CC)),
   );
 }

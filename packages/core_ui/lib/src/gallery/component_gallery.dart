@@ -177,7 +177,7 @@ class _Controls extends StatelessWidget {
               child: Text(
                 label,
                 style: small.copyWith(
-                  color: on ? const Color(0xFFFFFFFF) : theme.palette.onMint,
+                  color: on ? theme.palette.onBrand : theme.palette.onMint,
                   fontWeight: FontWeight.w600,
                 ),
               ),

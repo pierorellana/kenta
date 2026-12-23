@@ -212,7 +212,7 @@ class ChoicePill extends StatelessWidget {
               label,
               style: theme.text.chip.copyWith(
                 fontSize: 14,
-                color: selected ? palette.cream : palette.text,
+                color: selected ? palette.onBrand : palette.text,
               ),
             ),
           ),
