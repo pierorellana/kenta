@@ -144,3 +144,10 @@ Formato: fecha · decisión · motivo.
 | 94 | **"¿Quién pagó?":** al volver a un solo pagador, las cajas de montos se vacían igual que el modelo (antes mostraban un monto que ya no contaba). | Estado visible distinto al guardado. |
 | 95 | **Solo vertical** (`SystemChrome` y `Info.plist` del iPhone): en horizontal el teclado dejaba casi sin espacio el formulario. Cada pantalla ignora toques mientras otra está encima o entrando (evita abrir dos veces lo mismo con un doble toque) y "Nuevo grupo" no se abre dos veces. | Las pantallas están diseñadas en vertical. |
 | 96 | Pendiente a propósito: renombrar o borrar un grupo desde la app (el almacenamiento ya lo permite), y una lista perezosa para grupos con cientos de gastos. | Fuera del plan del MVP. |
+
+## 2026-12-23 · Archivados y respaldo
+
+| # | Decisión | Motivo |
+| --- | --- | --- |
+| 97 | **Un grupo archivado es de solo lectura.** Sigue sin contar para el límite gratis, y se puede ver y compartir, pero no se agregan ni editan gastos ni se marcan pagos hasta **reabrirlo** (botón "Reabrir grupo" en la pantalla; reabrir ocupa un cupo o pide Pro). Cambia lo dicho en #73 sobre poder editar archivados. | Archivar significa "evento terminado"; si se pudiera editar, sería un tercer grupo gratis escondido. |
+| 98 | **Se quita el recordatorio de respaldo del Inicio** (#84) y su ajuste. El respaldo (exportar/restaurar y "Último respaldo") queda solo en Ajustes, siempre gratis. | Decisión del dueño: el recordatorio estorba; el respaldo sigue disponible. |

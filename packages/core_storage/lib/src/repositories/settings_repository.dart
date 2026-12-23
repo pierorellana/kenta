@@ -10,8 +10,6 @@ class SettingsRepository {
   static const String defaultCurrency = 'default_currency'; // ISO code
   static const String welcomeSeen = 'welcome_seen'; // 'true'
   static const String lastBackupAt = 'last_backup_at'; // ISO-8601 UTC
-  static const String backupReminderSnoozedUntil =
-      'backup_reminder_snoozed_until'; // ISO-8601 UTC
 
   final KentaDatabase _db;
 

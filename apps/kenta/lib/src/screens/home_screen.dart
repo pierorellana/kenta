@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 
 import '../format.dart';
 import '../scope.dart';
-import 'backup_reminder.dart';
 import 'common.dart';
 import 'create_group_screen.dart';
 import 'group_screen.dart';
@@ -107,12 +106,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               if (groups.isNotEmpty) _Totals(groups: groups),
               const SizedBox(height: 28),
-              if (all.isNotEmpty)
-                BackupReminder(
-                  oldestGroupCreatedAt: all
-                      .map((g) => g.group.createdAt)
-                      .reduce((a, b) => a.isBefore(b) ? a : b),
-                ),
               if (all.isEmpty && snapshot.hasData)
                 EmptyState(title: s.homeEmptyTitle, hint: s.homeEmptyHint)
               else ...[

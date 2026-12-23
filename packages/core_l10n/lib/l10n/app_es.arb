@@ -705,18 +705,15 @@
   "receiptRemove": "Quitar",
   "receiptRemoveLabel": "Quitar la foto del recibo",
   "receiptFailed": "El gasto se guardó, pero no se pudo guardar la foto.",
-  "backupReminderTitle": "Haz una copia de tus datos",
-  "@backupReminderTitle": {
-    "description": "Home banner title"
-  },
-  "backupReminderBody": "Si cambias o pierdes el teléfono no hay otra copia. Exportar es gratis.",
-  "backupReminderAction": "Hacer respaldo",
-  "backupReminderLater": "Más tarde",
   "discardTitle": "¿Descartar lo que escribiste?",
   "@discardTitle": {
     "description": "Confirm when closing a new form with data in it"
   },
   "discardMessage": "Si sales ahora, se perderá.",
   "discardConfirm": "Descartar",
-  "discardKeep": "Seguir editando"
+  "discardKeep": "Seguir editando",
+  "archivedReadOnlyHint": "Grupo archivado: solo lectura. Reábrelo para agregar o cambiar gastos y pagos.",
+  "@archivedReadOnlyHint": {
+    "description": "Shown in an archived group"
+  }
 }

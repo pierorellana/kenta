@@ -69,6 +69,24 @@ class _GroupScreenState extends State<GroupScreen> {
     KentaPageRoute<void>(builder: (_) => ShareScreen(groupId: widget.groupId)),
   );
 
+  /// Reopening makes the group count again, like creating one: if the free
+  /// slots are taken, this is a moment for the Paywall.
+  Future<void> _reopen() async {
+    final s = KentaStrings.of(context);
+    final storage = context.storage;
+    final counted = await storage.groups.countTowardFreeLimit();
+    if (!mounted) return;
+    if (!FreePlan.canCreateGroup(
+      countedGroups: counted,
+      isPro: context.entitlement.isPro,
+    )) {
+      if (!await ensurePro(context, ProFeature.unlimitedGroups)) return;
+      if (!mounted) return;
+    }
+    await storage.groups.unarchive(widget.groupId);
+    if (mounted) KentaToast.show(context, message: s.groupReopenedToast);
+  }
+
   Future<void> _menu(GroupLedger ledger) async {
     final s = KentaStrings.of(context);
     final storage = context.storage;
@@ -96,21 +114,7 @@ class _GroupScreenState extends State<GroupScreen> {
         await storage.groups.archive(widget.groupId);
         if (mounted) Navigator.of(context).pop(true);
       case GroupAction.unarchive:
-        // Reopening makes it count again, like creating one: if the free
-        // slots are taken, this is a moment for the Paywall.
-        final counted = await storage.groups.countTowardFreeLimit();
-        if (!mounted) return;
-        if (!FreePlan.canCreateGroup(
-          countedGroups: counted,
-          isPro: context.entitlement.isPro,
-        )) {
-          if (!await ensurePro(context, ProFeature.unlimitedGroups)) return;
-          if (!mounted) return;
-        }
-        await storage.groups.unarchive(widget.groupId);
-        if (mounted) {
-          KentaToast.show(context, message: s.groupReopenedToast);
-        }
+        await _reopen();
     }
   }
 
@@ -143,6 +147,9 @@ class _GroupScreenState extends State<GroupScreen> {
           );
         }
         final currency = currencyOf(ledger.group.baseCurrency);
+        // An archived group is finished: it can be read and shared, not
+        // changed, until it is reopened.
+        final readOnly = ledger.group.archivedAt != null;
         return KentaScaffold(
           animateEntrance: true,
           body: Column(
@@ -164,18 +171,26 @@ class _GroupScreenState extends State<GroupScreen> {
                         ledger: ledger,
                         currency: currency,
                         expenses: snapshot.data,
-                        onOpen: (e) => _openExpense(ledger, e),
+                        onOpen: readOnly
+                            ? null
+                            : (e) => _openExpense(ledger, e),
                       )
-                    : _BalancesTab(ledger: ledger, currency: currency),
+                    : _BalancesTab(
+                        ledger: ledger,
+                        currency: currency,
+                        readOnly: readOnly,
+                      ),
               ),
             ],
           ),
           bottom: _tab == 0
-              ? PrimaryButton(
-                  label: s.addExpense,
-                  icon: KentaIcon.plus,
-                  onPressed: () => _openExpense(ledger),
-                )
+              ? (readOnly
+                    ? PrimaryButton(label: s.unarchiveGroup, onPressed: _reopen)
+                    : PrimaryButton(
+                        label: s.addExpense,
+                        icon: KentaIcon.plus,
+                        onPressed: () => _openExpense(ledger),
+                      ))
               : PrimaryButton(
                   label: s.shareSummary,
                   icon: KentaIcon.share,
@@ -229,6 +244,11 @@ class _Header extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: KentaChip(s.archivedLabel),
           ),
+          const SizedBox(height: 8),
+          Text(
+            s.archivedReadOnlyHint,
+            style: theme.text.caption.copyWith(fontSize: 14),
+          ),
         ],
         const SizedBox(height: 4),
         Text(
@@ -258,7 +278,9 @@ class _ExpensesTab extends StatelessWidget {
   final GroupLedger ledger;
   final Currency currency;
   final List<ExpenseDetail>? expenses;
-  final ValueChanged<ExpenseDetail> onOpen;
+
+  /// Null in an archived group: the rows are for reading only.
+  final ValueChanged<ExpenseDetail>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -362,17 +384,24 @@ class _ExpensesTab extends StatelessWidget {
       title: e.expense.description,
       subtitle: subtitle,
       trailing: Text(amount, style: theme.text.rowTitle.copyWith(fontSize: 17)),
-      onTap: () => onOpen(e),
+      onTap: onOpen == null ? null : () => onOpen!(e),
       semanticLabel: s.expenseRowLabel(e.expense.description, subtitle, amount),
     );
   }
 }
 
 class _BalancesTab extends StatelessWidget {
-  const _BalancesTab({required this.ledger, required this.currency});
+  const _BalancesTab({
+    required this.ledger,
+    required this.currency,
+    required this.readOnly,
+  });
 
   final GroupLedger ledger;
   final Currency currency;
+
+  /// Archived group: payments can be read, not marked.
+  final bool readOnly;
 
   String _paymentTitle(KentaStrings s, String from, String to) {
     final a = ledger.memberById(from);
@@ -470,13 +499,14 @@ class _BalancesTab extends StatelessWidget {
                 ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-            child: Text(
-              s.tapToMark,
-              style: theme.text.caption.copyWith(fontSize: 15),
+          if (!readOnly)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+              child: Text(
+                s.tapToMark,
+                style: theme.text.caption.copyWith(fontSize: 15),
+              ),
             ),
-          ),
         ] else if (done.isNotEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -516,6 +546,7 @@ class _BalancesTab extends StatelessWidget {
     required bool checked,
     required ValueChanged<bool> onChanged,
   }) {
+    final change = readOnly ? null : onChanged;
     final theme = context.kenta;
     final title = _paymentTitle(s, from, to);
     final amount = formatMoney(minor, currency);
@@ -538,11 +569,11 @@ class _BalancesTab extends StatelessWidget {
             semanticLabel: checked
                 ? s.markAsNotPaid('$title, $amount')
                 : s.markAsPaid('$title, $amount'),
-            onChanged: onChanged,
+            onChanged: change,
           ),
         ],
       ),
-      onTap: () => onChanged(!checked),
+      onTap: change == null ? null : () => change(!checked),
     );
   }
 }
