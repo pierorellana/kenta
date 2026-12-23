@@ -14,6 +14,7 @@ void main() {
 
     await tapText(tester, 'Viaje a Cuenca');
     await tapText(tester, 'Añadir gasto');
+    await tapText(tester, 'Más opciones');
     expect(find.text('USD · Dólar estadounidense · Pro'), findsOneWidget);
     await tapText(tester, 'Moneda');
     expect(find.text('Kenta Pro'), findsOneWidget);
@@ -41,6 +42,7 @@ void main() {
 
     await tapText(tester, 'Viaje a Cuenca');
     await tapText(tester, 'Añadir gasto');
+    await tapText(tester, 'Más opciones');
     await tapText(tester, 'Moneda');
     await tapText(tester, 'Euro');
     expect(find.text('1 EUR equivale a'), findsOneWidget);
@@ -55,10 +57,12 @@ void main() {
     await typeInto(tester, 2, '1.085');
     expect(find.text(r'Se registra como $108.50'), findsOneWidget);
     // The share of each person is shown in the group currency.
+    await tapText(tester, 'Dividir entre');
     expect(
       find.text(r'$27.13'),
       findsWidgets,
     ); // 10850 / 4 = 2712.5 -> 2713/2712
+    await tapText(tester, 'Listo');
     await tapText(tester, 'Guardar gasto');
 
     // The list shows what was paid (euros); the totals are in dollars.
@@ -96,6 +100,7 @@ void main() {
     await pumpKentaApp(tester, storage, services: services);
     await tapText(tester, 'Viaje a Cuenca');
     await tapText(tester, 'Añadir gasto');
+    await tapText(tester, 'Más opciones');
     await tapText(tester, 'Moneda');
     await tapText(tester, 'Euro');
     await typeInto(tester, 0, '100');

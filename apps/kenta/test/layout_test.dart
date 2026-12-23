@@ -49,7 +49,7 @@ const _es = Words(
   add: 'Añadir gasto',
   payer: 'Pagó',
   done: 'Listo',
-  equalSummary: '4 partes iguales',
+  equalSummary: 'Dividir entre',
   splitTabs: ['Montos', '%', 'Partes'],
   newGroup: 'Nuevo grupo',
   addPerson: 'Añadir persona',
@@ -68,7 +68,7 @@ const _en = Words(
   add: 'Add expense',
   payer: 'Paid by',
   done: 'Done',
-  equalSummary: '4 equal shares',
+  equalSummary: 'Split between',
   splitTabs: ['Amounts', '%', 'Shares'],
   newGroup: 'New group',
   addPerson: 'Add person',
@@ -249,6 +249,7 @@ void main() {
       );
       await tapText(tester, 'Viaje a Cuenca');
       await tapText(tester, words.add);
+      await tapText(tester, words.more);
       await tapText(tester, words.currency);
       expect(tester.takeException(), isNull, reason: 'currency sheet');
       await tapText(tester, 'Euro');

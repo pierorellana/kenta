@@ -715,5 +715,18 @@
   "archivedReadOnlyHint": "Grupo archivado: solo lectura. Reábrelo para agregar o cambiar gastos y pagos.",
   "@archivedReadOnlyHint": {
     "description": "Shown in an archived group"
+  },
+  "fewerOptions": "Menos opciones",
+  "@fewerOptions": {
+    "description": "Collapses the extra fields of the new-expense form"
+  },
+  "splitEachSuffix": "{amount} c/u",
+  "@splitEachSuffix": {
+    "description": "Share per person in the split summary, e.g. '$17.00 c/u'",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

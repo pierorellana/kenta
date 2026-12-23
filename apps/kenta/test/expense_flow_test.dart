@@ -63,7 +63,7 @@ void main() {
     expect(find.text('2 personas'), findsOneWidget);
 
     // Exact split: Tú 30, Ana 20, Luis 10, Carla 0.
-    await tapText(tester, '4 partes iguales');
+    await tapText(tester, 'Dividir entre');
     await tapText(tester, 'Montos');
     await typeInto(tester, 0, '30');
     await typeInto(tester, 1, '20');

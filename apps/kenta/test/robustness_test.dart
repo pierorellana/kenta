@@ -256,6 +256,7 @@ void main() {
       );
       await tapText(tester, 'Viaje a Cuenca');
       await tapText(tester, 'Añadir gasto');
+      await tapText(tester, 'Más opciones');
       await tapText(tester, 'Moneda');
       await tapText(tester, 'Euro');
       // fields: amount, concept, rate

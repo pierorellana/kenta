@@ -172,6 +172,7 @@ void main() {
     );
     await tapText(tester, 'Viaje a Cuenca');
     await tapText(tester, 'Añadir gasto');
+    await tapText(tester, 'Más opciones');
     await tapText(tester, 'Moneda');
     await shot(tester, 'moneda-0-selector');
     await tapText(tester, 'Euro');

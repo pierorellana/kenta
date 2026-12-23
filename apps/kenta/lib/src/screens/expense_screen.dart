@@ -59,6 +59,16 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
   String _newPhotoExtension = 'jpg';
   bool _photoRemoved = false;
 
+  /// The extra fields (currency, note, photo, category) are folded away: the
+  /// common expense is amount, concept, who paid and who shares it.
+  late bool _moreOpen = _hasExtras;
+
+  bool get _hasExtras =>
+      _model.isForeign ||
+      _model.note.trim().isNotEmpty ||
+      _model.category != ExpenseCategory.other ||
+      _savedReceipt != null;
+
   String? get _savedReceipt =>
       _photoRemoved ? null : widget.editing?.expense.receiptPath;
 
@@ -341,66 +351,64 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                 ),
                 const SizedBox(height: 14),
                 SelectCard(
-                  label: s.currencyLabel,
-                  value: _currencyText(s),
-                  onTap: _pickCurrency,
+                  label: s.splitBetween,
+                  value: _splitSummary(s),
+                  onTap: _openSplit,
                 ),
-                if (_model.isForeign) ..._rateSection(theme, s),
-                const SizedBox(height: 22),
-                SectionHeader(
-                  s.splitBetween,
-                  trailing: Pressable(
-                    onTap: _openSplit,
-                    semanticLabel: '${s.splitBetween}: ${_splitText(s)}',
-                    child: Center(
-                      widthFactor: 1,
-                      child: Text(
-                        _splitText(s),
-                        style: theme.text.link.copyWith(fontSize: 14),
-                      ),
+                const SizedBox(height: 8),
+                // A foreign currency needs its rate, so the extras stay open.
+                if (!_model.isForeign)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextLinkButton(
+                      label: _moreOpen ? s.fewerOptions : s.moreOptions,
+                      onPressed: () => setState(() => _moreOpen = !_moreOpen),
                     ),
                   ),
-                ),
-                InsetList(
-                  children: [
-                    for (final m in _model.members) _participant(theme, s, m),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                InputCard(
-                  label: s.note,
-                  child: KentaTextField(
-                    controller: _note,
-                    semanticLabel: s.noteFieldLabel,
-                    hint: s.noteHint,
-                    textAlign: TextAlign.end,
-                    textCapitalization: TextCapitalization.sentences,
-                    maxLength: 200,
-                    onChanged: _model.setNote,
+                if (_moreOpen || _model.isForeign) ...[
+                  const SizedBox(height: 6),
+                  SelectCard(
+                    label: s.currencyLabel,
+                    value: _currencyText(s),
+                    onTap: _pickCurrency,
                   ),
-                ),
-                const SizedBox(height: 14),
-                ReceiptField(
-                  newPhoto: _newPhoto,
-                  savedPath: _savedReceipt,
-                  onAdd: _addPhoto,
-                  onView: _viewPhoto,
-                  onRemove: _removePhoto,
-                ),
-                const SizedBox(height: 22),
-                SectionHeader(s.category),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final c in ExpenseCategory.values)
-                      ChoicePill(
-                        label: categoryName(s, c),
-                        selected: _model.category == c,
-                        onTap: () => _model.setCategory(c),
-                      ),
-                  ],
-                ),
+                  if (_model.isForeign) ..._rateSection(theme, s),
+                  const SizedBox(height: 14),
+                  InputCard(
+                    label: s.note,
+                    child: KentaTextField(
+                      controller: _note,
+                      semanticLabel: s.noteFieldLabel,
+                      hint: s.noteHint,
+                      textAlign: TextAlign.end,
+                      textCapitalization: TextCapitalization.sentences,
+                      maxLength: 200,
+                      onChanged: _model.setNote,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  ReceiptField(
+                    newPhoto: _newPhoto,
+                    savedPath: _savedReceipt,
+                    onAdd: _addPhoto,
+                    onView: _viewPhoto,
+                    onRemove: _removePhoto,
+                  ),
+                  const SizedBox(height: 22),
+                  SectionHeader(s.category),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final c in ExpenseCategory.values)
+                        ChoicePill(
+                          label: categoryName(s, c),
+                          selected: _model.category == c,
+                          onTap: () => _model.setCategory(c),
+                        ),
+                    ],
+                  ),
+                ],
                 if (_error != null || (problem != null && touched))
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 14, 8, 0),
@@ -495,43 +503,20 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     );
   }
 
-  Widget _participant(KentaThemeData theme, KentaStrings s, MemberRow m) {
-    final included = _model.participantIds.contains(m.id);
-    final isEqual = _model.splitType == SplitType.equal;
-    final share = _model.previewShares[m.id];
-    final amount = share == null
-        ? null
-        : formatMoney(share, _model.baseCurrency);
-    return ListRow(
-      dense: true,
-      leading: MemberAvatar(m),
-      title: m.name,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (amount != null)
-            Text(amount, style: theme.text.rowTitle.copyWith(fontSize: 17)),
-          if (isEqual) ...[
-            const SizedBox(width: 4),
-            CheckRing(
-              checked: included,
-              semanticLabel: s.includeInSplit(m.name),
-              onChanged: (v) => _model.toggleParticipant(m.id, included: v),
-            ),
-          ],
-        ],
-      ),
-      onTap: isEqual
-          ? () => _model.toggleParticipant(m.id, included: !included)
-          : _openSplit,
-      semanticLabel: amount == null ? m.name : '${m.name}, $amount',
-    );
-  }
-
   String _payersText(KentaStrings s) {
     final payers = _model.payers;
     if (payers.length > 1) return s.payersMany(payers.length);
     return payers.first.name;
+  }
+
+  /// "4 partes iguales · $17.00 c/u": what the split does, in one line.
+  String _splitSummary(KentaStrings s) {
+    final text = _splitText(s);
+    if (_model.splitType != SplitType.equal) return text;
+    final shares = _model.previewShares.values.toSet();
+    if (shares.length != 1) return text;
+    final each = formatMoney(shares.single, _model.baseCurrency);
+    return '$text · ${s.splitEachSuffix(each)}';
   }
 
   String _splitText(KentaStrings s) {

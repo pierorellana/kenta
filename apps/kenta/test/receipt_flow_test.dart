@@ -16,6 +16,8 @@ final List<int> png = base64Decode(
 Future<void> openNewExpense(WidgetTester tester) async {
   await tapText(tester, 'Viaje a Cuenca');
   await tapText(tester, 'Añadir gasto');
+  // The photo row lives in "Más opciones".
+  await tapText(tester, 'Más opciones');
 }
 
 Future<ExpenseDetail> expenseNamed(

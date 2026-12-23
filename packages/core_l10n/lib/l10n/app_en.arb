@@ -267,5 +267,7 @@
   "discardMessage": "If you leave now, it will be lost.",
   "discardConfirm": "Discard",
   "discardKeep": "Keep editing",
-  "archivedReadOnlyHint": "Archived group: read only. Reopen it to add or change expenses and payments."
+  "archivedReadOnlyHint": "Archived group: read only. Reopen it to add or change expenses and payments.",
+  "fewerOptions": "Fewer options",
+  "splitEachSuffix": "{amount} each"
 }
