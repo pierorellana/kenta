@@ -24,7 +24,7 @@ void main() {
 
     expect(find.text('Archivado'), findsOneWidget);
     expect(find.textContaining('solo lectura'), findsOneWidget);
-    expect(find.text('Añadir gasto'), findsNothing);
+    expect(find.bySemanticsLabel('Añadir gasto'), findsNothing);
     expect(find.text('Reabrir grupo'), findsOneWidget);
 
     // The expense is there, and tapping it does not open the editor.
@@ -53,7 +53,7 @@ void main() {
     await pumpKentaApp(tester, storage);
     await tapText(tester, 'Viaje a Cuenca');
     await tapText(tester, 'Reabrir grupo');
-    expect(find.text('Añadir gasto'), findsOneWidget);
+    expect(find.bySemanticsLabel('Añadir gasto'), findsOneWidget);
     expect(find.text('Archivado'), findsNothing);
     expect(find.textContaining('solo lectura'), findsNothing);
   });

@@ -187,6 +187,7 @@ class GlassCircleButton extends StatelessWidget {
     required this.semanticLabel,
     required this.onPressed,
     this.iconSize = 18,
+    this.size = KentaMetrics.circleButton,
     super.key,
   });
 
@@ -195,6 +196,9 @@ class GlassCircleButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final double iconSize;
 
+  /// Diameter. 44 px in a header; 56 px when it sits next to a main button.
+  final double size;
+
   @override
   Widget build(BuildContext context) {
     final theme = context.kenta;
@@ -202,8 +206,8 @@ class GlassCircleButton extends StatelessWidget {
       onTap: onPressed,
       semanticLabel: semanticLabel,
       child: Container(
-        width: KentaMetrics.circleButton,
-        height: KentaMetrics.circleButton,
+        width: size,
+        height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,

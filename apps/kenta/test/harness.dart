@@ -94,6 +94,14 @@ Future<void> settle(WidgetTester tester, {int rounds = 8}) async {
 
 /// Taps the first visible widget with [text], scrolling it into view.
 Future<void> tapText(WidgetTester tester, String text) async {
+  // Icon-only controls (the "+" of the group bar) are found by their label.
+  if (find.text(text).evaluate().isEmpty) {
+    final byLabel = find.bySemanticsLabel(text);
+    expect(byLabel, findsWidgets, reason: 'nothing to tap called "$text"');
+    await tester.tap(byLabel.first);
+    await settle(tester);
+    return;
+  }
   final finder = find.text(text).hitTestable();
   await tester.ensureVisible(find.text(text).first);
   await tester.pump(const Duration(milliseconds: 50));

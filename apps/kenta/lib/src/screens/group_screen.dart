@@ -9,7 +9,6 @@ import '../format.dart';
 import '../scope.dart';
 import 'common.dart';
 import 'expense_screen.dart';
-import 'group_menu.dart';
 import 'paywall_screen.dart';
 import 'people_screen.dart';
 import 'share_screen.dart';
@@ -87,35 +86,19 @@ class _GroupScreenState extends State<GroupScreen> {
     if (mounted) KentaToast.show(context, message: s.groupReopenedToast);
   }
 
-  Future<void> _menu(GroupLedger ledger) async {
+  Future<void> _archive() async {
     final s = KentaStrings.of(context);
     final storage = context.storage;
-    final archived = ledger.group.archivedAt != null;
-    final action = await showGroupMenu(context, archived: archived);
-    if (action == null || !mounted) return;
-    switch (action) {
-      case GroupAction.share:
-        await _openShare();
-      case GroupAction.people:
-        await Navigator.of(context).push<void>(
-          KentaPageRoute<void>(
-            builder: (_) => PeopleScreen(groupId: widget.groupId),
-          ),
-        );
-      case GroupAction.archive:
-        final ok = await showKentaConfirm(
-          context,
-          title: s.archiveConfirmTitle,
-          message: s.archiveConfirmMessage,
-          confirmLabel: s.archiveGroup,
-          cancelLabel: s.cancel,
-        );
-        if (!ok || !mounted) return;
-        await storage.groups.archive(widget.groupId);
-        if (mounted) Navigator.of(context).pop(true);
-      case GroupAction.unarchive:
-        await _reopen();
-    }
+    final ok = await showKentaConfirm(
+      context,
+      title: s.archiveConfirmTitle,
+      message: s.archiveConfirmMessage,
+      confirmLabel: s.archiveGroup,
+      cancelLabel: s.cancel,
+    );
+    if (!ok || !mounted) return;
+    await storage.groups.archive(widget.groupId);
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   @override
@@ -155,47 +138,72 @@ class _GroupScreenState extends State<GroupScreen> {
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Header(
-                ledger: ledger,
-                tab: _tab,
-                onTab: (v) => setState(() => _tab = v),
-                onMenu: () => _menu(ledger),
-              ),
-              // The expenses stream stays subscribed on both tabs (these
+              _Header(ledger: ledger),
+              // The expenses stream stays subscribed on every tab (these
               // streams can be listened to only once, and switching tabs
               // must not tear the subscription down).
               StreamBuilder<List<ExpenseDetail>>(
                 stream: _expenses,
-                builder: (context, snapshot) => _tab == 0
-                    ? _ExpensesTab(
-                        ledger: ledger,
-                        currency: currency,
-                        expenses: snapshot.data,
-                        onOpen: readOnly
-                            ? null
-                            : (e) => _openExpense(ledger, e),
-                      )
-                    : _BalancesTab(
-                        ledger: ledger,
-                        currency: currency,
-                        readOnly: readOnly,
-                      ),
+                builder: (context, snapshot) => switch (_tab) {
+                  0 => _ExpensesTab(
+                    ledger: ledger,
+                    currency: currency,
+                    expenses: snapshot.data,
+                    onOpen: readOnly ? null : (e) => _openExpense(ledger, e),
+                    onReopen: readOnly ? _reopen : null,
+                  ),
+                  1 => _BalancesTab(
+                    ledger: ledger,
+                    currency: currency,
+                    readOnly: readOnly,
+                    onShare: _openShare,
+                  ),
+                  _ => PeopleTab(
+                    ledger: ledger,
+                    onShare: _openShare,
+                    onArchive: _archive,
+                    onReopen: _reopen,
+                  ),
+                },
               ),
             ],
           ),
-          bottom: _tab == 0
-              ? (readOnly
-                    ? PrimaryButton(label: s.unarchiveGroup, onPressed: _reopen)
-                    : PrimaryButton(
-                        label: s.addExpense,
-                        icon: KentaIcon.plus,
-                        onPressed: () => _openExpense(ledger),
-                      ))
-              : PrimaryButton(
-                  label: s.shareSummary,
-                  icon: KentaIcon.share,
-                  onPressed: _openShare,
+          // Everything you tap lives in the bar, where the thumb rests: the
+          // way back, the three tabs and the main action in the middle.
+          bottom: KentaBottomBar(
+            items: [
+              KentaBarItem(
+                icon: KentaIcon.back,
+                label: s.groupsTitle,
+                onTap: () => Navigator.of(context).maybePop(),
+              ),
+              KentaBarItem(
+                icon: KentaIcon.receipt,
+                label: s.tabExpenses,
+                selected: _tab == 0,
+                onTap: () => setState(() => _tab = 0),
+              ),
+              if (!readOnly)
+                KentaBarItem(
+                  icon: KentaIcon.plus,
+                  label: s.addExpense,
+                  prominent: true,
+                  onTap: () => _openExpense(ledger),
                 ),
+              KentaBarItem(
+                icon: KentaIcon.balance,
+                label: s.tabBalances,
+                selected: _tab == 1,
+                onTap: () => setState(() => _tab = 1),
+              ),
+              KentaBarItem(
+                icon: KentaIcon.people,
+                label: s.people,
+                selected: _tab == 2,
+                onTap: () => setState(() => _tab = 2),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -203,17 +211,9 @@ class _GroupScreenState extends State<GroupScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.ledger,
-    required this.tab,
-    required this.onTab,
-    required this.onMenu,
-  });
+  const _Header({required this.ledger});
 
   final GroupLedger ledger;
-  final int tab;
-  final ValueChanged<int> onTab;
-  final VoidCallback onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -222,18 +222,7 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KentaNavBar(
-          leading: BackLink(
-            label: s.groupsTitle,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-          trailing: GlassCircleButton(
-            icon: KentaIcon.more,
-            semanticLabel: s.moreOptions,
-            onPressed: onMenu,
-          ),
-        ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 18),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: LargeTitle(ledger.group.name),
@@ -255,13 +244,7 @@ class _Header extends StatelessWidget {
           '${namesLine(s, ledger.members)} · ${ledger.group.baseCurrency}',
           style: theme.text.subtitle.copyWith(fontSize: 17),
         ),
-        const SizedBox(height: 16),
-        SegmentedControl(
-          labels: [s.tabExpenses, s.tabBalances],
-          selectedIndex: tab,
-          onChanged: onTab,
-        ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
       ],
     );
   }
@@ -273,11 +256,15 @@ class _ExpensesTab extends StatelessWidget {
     required this.currency,
     required this.expenses,
     required this.onOpen,
+    this.onReopen,
   });
 
   final GroupLedger ledger;
   final Currency currency;
   final List<ExpenseDetail>? expenses;
+
+  /// Archived group: the way to bring it back, shown under the list.
+  final VoidCallback? onReopen;
 
   /// Null in an archived group: the rows are for reading only.
   final ValueChanged<ExpenseDetail>? onOpen;
@@ -345,6 +332,10 @@ class _ExpensesTab extends StatelessWidget {
             ],
           ),
         ],
+        if (onReopen != null) ...[
+          const SizedBox(height: 20),
+          PrimaryButton(label: s.unarchiveGroup, onPressed: onReopen),
+        ],
       ],
     );
   }
@@ -395,6 +386,7 @@ class _BalancesTab extends StatelessWidget {
     required this.ledger,
     required this.currency,
     required this.readOnly,
+    required this.onShare,
   });
 
   final GroupLedger ledger;
@@ -402,6 +394,7 @@ class _BalancesTab extends StatelessWidget {
 
   /// Archived group: payments can be read, not marked.
   final bool readOnly;
+  final VoidCallback onShare;
 
   String _paymentTitle(KentaStrings s, String from, String to) {
     final a = ledger.memberById(from);
@@ -533,6 +526,12 @@ class _BalancesTab extends StatelessWidget {
             ],
           ),
         ],
+        const SizedBox(height: 28),
+        PrimaryButton(
+          label: s.shareSummary,
+          icon: KentaIcon.share,
+          onPressed: onShare,
+        ),
       ],
     );
   }

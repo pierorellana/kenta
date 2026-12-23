@@ -240,11 +240,7 @@ class _NameHint extends StatelessWidget {
             TextLinkButton(
               label: s.shareChangeName,
               onPressed: () async {
-                await Navigator.of(context).push<void>(
-                  KentaPageRoute<void>(
-                    builder: (_) => PeopleScreen(groupId: groupId),
-                  ),
-                );
+                await editPerson(context, groupId, me);
                 reload();
               },
             ),

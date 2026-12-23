@@ -30,7 +30,7 @@ void main() {
       await tapText(tester, 'Cancelar');
       await tapText(tester, 'Descartar');
       expect(find.text('Nuevo gasto'), findsNothing);
-      expect(find.text('Añadir gasto'), findsOneWidget);
+      expect(find.bySemanticsLabel('Añadir gasto'), findsOneWidget);
     });
 
     testWidgets('an empty form closes without asking', (tester) async {

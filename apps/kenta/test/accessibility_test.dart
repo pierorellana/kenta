@@ -52,17 +52,10 @@ Future<void> walkMore(WidgetTester tester) async {
   await settle(tester);
 
   await tapText(tester, 'Viaje a Cuenca');
-  await tester.tap(find.bySemanticsLabel('Más opciones').first);
-  await settle(tester);
-  await checkScreen(tester, 'group menu');
+  await tapText(tester, 'Personas');
+  await checkScreen(tester, 'people');
   await tapText(tester, 'Compartir resumen');
   await checkScreen(tester, 'share summary');
-  await tester.tap(find.bySemanticsLabel(RegExp('Viaje a Cuenca')).first);
-  await settle(tester);
-  await tester.tap(find.bySemanticsLabel('Más opciones').first);
-  await settle(tester);
-  await tapText(tester, 'Personas y datos de pago');
-  await checkScreen(tester, 'people');
 }
 
 void main() {

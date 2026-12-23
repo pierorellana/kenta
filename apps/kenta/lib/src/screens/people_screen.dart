@@ -7,76 +7,88 @@ import 'package:flutter/widgets.dart';
 import '../scope.dart';
 import 'common.dart';
 
-/// Personas y datos de pago: who is in the group and how to pay each one.
-/// The payment details go into the summary that gets shared.
-class PeopleScreen extends StatefulWidget {
-  const PeopleScreen({required this.groupId, super.key});
+/// Opens the editor to add a person (`member == null`) or change one.
+Future<void> editPerson(
+  BuildContext context,
+  String groupId, [
+  MemberRow? member,
+]) => Navigator.of(context).push<void>(
+  KentaModalRoute<void>(
+    builder: (_) => PersonEditor(groupId: groupId, member: member),
+  ),
+);
 
-  final String groupId;
+/// "Personas" tab of a group: who is in it and how to pay each one (the
+/// payment details go into the summary that gets shared), plus what you do
+/// to the group as a whole.
+class PeopleTab extends StatelessWidget {
+  const PeopleTab({
+    required this.ledger,
+    required this.onShare,
+    required this.onArchive,
+    required this.onReopen,
+    super.key,
+  });
 
-  @override
-  State<PeopleScreen> createState() => _PeopleScreenState();
-}
-
-class _PeopleScreenState extends State<PeopleScreen> {
-  late final Stream<GroupLedger?> _ledger = context.storage.ledger.watch(
-    widget.groupId,
-  );
-
-  Future<void> _edit([MemberRow? member]) => Navigator.of(context).push<void>(
-    KentaModalRoute<void>(
-      builder: (_) => PersonEditor(groupId: widget.groupId, member: member),
-    ),
-  );
+  final GroupLedger ledger;
+  final VoidCallback onShare;
+  final VoidCallback onArchive;
+  final VoidCallback onReopen;
 
   @override
   Widget build(BuildContext context) {
     final s = KentaStrings.of(context);
-    final theme = context.kenta;
-    return StreamBuilder<GroupLedger?>(
-      stream: _ledger,
-      builder: (context, snapshot) {
-        final members = snapshot.data?.members ?? const <MemberRow>[];
-        return KentaScaffold(
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ScreenHeader(
-                title: s.people,
-                backLabel: snapshot.data?.group.name ?? s.back,
-                subtitle: s.peopleScreenHint,
+    final archived = ledger.group.archivedAt != null;
+    final groupId = ledger.group.id;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(s.people),
+        InsetList(
+          dividerIndent: 70,
+          children: [
+            for (final m in ledger.members)
+              ListRow(
+                leading: MemberAvatar(m),
+                title: m.name,
+                subtitle: m.paymentInfo.trim().isEmpty
+                    ? s.noPaymentInfo
+                    : m.paymentInfo.trim(),
+                showChevron: true,
+                onTap: () => editPerson(context, groupId, m),
+                semanticLabel:
+                    '${m.name}, '
+                    '${m.paymentInfo.trim().isEmpty ? s.noPaymentInfo : m.paymentInfo.trim()}',
               ),
-              InsetList(
-                dividerIndent: 70,
-                children: [
-                  for (final m in members)
-                    ListRow(
-                      leading: MemberAvatar(m),
-                      title: m.name,
-                      subtitle: m.paymentInfo.trim().isEmpty
-                          ? s.noPaymentInfo
-                          : m.paymentInfo.trim(),
-                      showChevron: true,
-                      onTap: () => _edit(m),
-                      semanticLabel:
-                          '${m.name}, '
-                          '${m.paymentInfo.trim().isEmpty ? s.noPaymentInfo : m.paymentInfo.trim()}',
-                    ),
-                ],
+          ],
+        ),
+        const SizedBox(height: 12),
+        SecondaryButton(
+          label: s.addPerson,
+          icon: KentaIcon.plus,
+          onPressed: () => editPerson(context, groupId),
+        ),
+        const SizedBox(height: 28),
+        SectionHeader(s.groupMenuTitle),
+        InsetList(
+          dividerIndent: 16,
+          children: [
+            ListRow(title: s.shareSummary, showChevron: true, onTap: onShare),
+            if (archived)
+              ListRow(
+                title: s.unarchiveGroup,
+                showChevron: true,
+                onTap: onReopen,
+              )
+            else
+              ListRow(
+                title: s.archiveGroup,
+                showChevron: true,
+                onTap: onArchive,
               ),
-              const SizedBox(height: 16),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextLinkButton(
-                  label: s.addPerson,
-                  color: theme.palette.accentText,
-                  onPressed: _edit,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+          ],
+        ),
+      ],
     );
   }
 }

@@ -10,6 +10,7 @@ import '../motion/pressable.dart';
 import '../theme/kenta_theme.dart';
 import '../tokens/motion.dart';
 import '../widgets/avatar.dart';
+import '../widgets/bottom_bar.dart';
 import '../widgets/buttons.dart';
 import '../widgets/cards.dart';
 import '../widgets/check_ring.dart';
@@ -383,6 +384,41 @@ class _ComponentsState extends State<_Components> {
                         const SizedBox(width: 12),
                         BackLink(label: s.groupsTitle, onPressed: () {}),
                       ],
+                    ),
+                  ],
+                ),
+              ),
+              section(
+                'Barra inferior',
+                KentaBottomBar(
+                  items: [
+                    KentaBarItem(
+                      icon: KentaIcon.back,
+                      label: s.groupsTitle,
+                      onTap: () {},
+                    ),
+                    KentaBarItem(
+                      icon: KentaIcon.receipt,
+                      label: s.tabExpenses,
+                      selected: _segment == 0,
+                      onTap: () => setState(() => _segment = 0),
+                    ),
+                    KentaBarItem(
+                      icon: KentaIcon.plus,
+                      label: s.addExpense,
+                      prominent: true,
+                      onTap: () {},
+                    ),
+                    KentaBarItem(
+                      icon: KentaIcon.balance,
+                      label: s.tabBalances,
+                      selected: _segment == 1,
+                      onTap: () => setState(() => _segment = 1),
+                    ),
+                    KentaBarItem(
+                      icon: KentaIcon.people,
+                      label: s.people,
+                      onTap: () {},
                     ),
                   ],
                 ),

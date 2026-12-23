@@ -85,21 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                height: 56,
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: GlassCircleButton(
-                    icon: KentaIcon.sliders,
-                    semanticLabel: s.menuSettings,
-                    onPressed: () => Navigator.of(context).push<void>(
-                      KentaPageRoute<void>(
-                        builder: (_) => const SettingsScreen(),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              const SizedBox(height: 24),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: LargeTitle(s.groupsTitle),
@@ -136,10 +122,28 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ],
           ),
-          bottom: PrimaryButton(
-            label: s.newGroup,
-            icon: KentaIcon.plus,
-            onPressed: _newGroup,
+          // Both buttons sit in the thumb's reach: settings on the left, the
+          // main action taking the rest.
+          bottom: Row(
+            children: [
+              GlassCircleButton(
+                icon: KentaIcon.sliders,
+                iconSize: 22,
+                size: 56,
+                semanticLabel: s.menuSettings,
+                onPressed: () => Navigator.of(context).push<void>(
+                  KentaPageRoute<void>(builder: (_) => const SettingsScreen()),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: PrimaryButton(
+                  label: s.newGroup,
+                  icon: KentaIcon.plus,
+                  onPressed: _newGroup,
+                ),
+              ),
+            ],
           ),
         );
       },

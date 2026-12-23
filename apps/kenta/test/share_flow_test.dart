@@ -5,10 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
 
+/// Opens the group and goes to its "Personas" tab, where sharing and the
+/// group options live.
 Future<void> openGroupMenu(WidgetTester tester) async {
   await tapText(tester, 'Viaje a Cuenca');
-  await tester.tap(find.bySemanticsLabel('Más opciones').first);
-  await settle(tester);
+  await tapText(tester, 'Personas');
 }
 
 void main() {
@@ -148,7 +149,6 @@ void main() {
 
     // People and payment details: rename "Tú" and add how to pay.
     await openGroupMenu(tester);
-    await tapText(tester, 'Personas y datos de pago');
     expect(find.text('Sin dato de pago'), findsNWidgets(4));
     await tapText(tester, 'Tú');
     await typeInto(tester, 0, 'Piero');
@@ -175,11 +175,7 @@ void main() {
     // Something was typed, so closing asks first.
     await tapText(tester, 'Descartar');
 
-    // Back to the group, then share.
-    await tester.tap(find.bySemanticsLabel(RegExp('Viaje a Cuenca')).first);
-    await settle(tester);
-    await tester.tap(find.bySemanticsLabel('Más opciones').first);
-    await settle(tester);
+    // Still on the people tab: share from there.
     await tapText(tester, 'Compartir resumen');
     await tapText(tester, 'Compartir como texto');
     final text = services.share.texts.single;
@@ -202,6 +198,6 @@ void main() {
     await tapText(tester, 'Compartir resumen');
     expect(find.textContaining('Apareces como “Tú”'), findsOneWidget);
     await tapText(tester, 'Cambiar nombre');
-    expect(find.text('Personas'), findsWidgets);
+    expect(find.text('Editar persona'), findsOneWidget);
   });
 }

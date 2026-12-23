@@ -41,6 +41,14 @@ enum KentaIcon {
     ),
     _Circle(12, 12.5, 3.5),
   ]),
+  receipt(24, 24, 2, [
+    _Stroke('M6 3h12v18l-3-2-3 2-3-2-3 2z'),
+    _Stroke('M9.5 8h5M9.5 12h5'),
+  ]),
+  balance(24, 24, 2.2, [
+    _Stroke('M4 8h14M14 4l4 4-4 4'),
+    _Stroke('M20 16H6M10 12l-4 4 4 4'),
+  ]),
   back(12, 20, 2.4, [_Stroke('M10 2L2 10l8 8')]),
   chevronRight(10, 16, 2, [_Stroke('M2 2l6 6-6 6')]);
 

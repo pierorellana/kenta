@@ -56,7 +56,7 @@ const _es = Words(
   cancel: 'Cancelar',
   more: 'Más opciones',
   share: 'Compartir resumen',
-  people: 'Personas y datos de pago',
+  people: 'Personas',
   settings: 'Ajustes',
   currencyRow: 'Moneda por defecto',
   currency: 'Moneda',
@@ -75,7 +75,7 @@ const _en = Words(
   cancel: 'Cancel',
   more: 'More options',
   share: 'Share summary',
-  people: 'People and payment details',
+  people: 'People',
   settings: 'Settings',
   currencyRow: 'Default currency',
   currency: 'Currency',
@@ -135,17 +135,12 @@ Future<void> walkShareAndPeople(WidgetTester tester, Words w) async {
   }
 
   await tapText(tester, 'Viaje a Cuenca');
-  await tester.tap(find.bySemanticsLabel(w.more).first);
-  await settle(tester);
-  ok('group menu');
+  await tapText(tester, w.people);
+  ok('people tab');
   await tapText(tester, w.share);
   ok('share summary');
   await tester.tap(find.bySemanticsLabel(RegExp('Viaje a Cuenca')).first);
   await settle(tester);
-  await tester.tap(find.bySemanticsLabel(w.more).first);
-  await settle(tester);
-  await tapText(tester, w.people);
-  ok('people');
   await tapText(tester, w.addPerson);
   ok('person editor');
 }

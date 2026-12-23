@@ -176,8 +176,7 @@ void main() {
 
     // Archive "Grupo 1" from its menu.
     await tapText(tester, 'Grupo 1');
-    await tester.tap(find.bySemanticsLabel('Más opciones').first);
-    await settle(tester);
+    await tapText(tester, 'Personas');
     await tapText(tester, 'Archivar grupo');
     await tapText(tester, 'Archivar grupo'); // the confirmation button
     expect(find.text('Grupo archivado'), findsOneWidget);
@@ -194,8 +193,6 @@ void main() {
 
     // Reopening the archived one would be a third active group.
     await tapText(tester, 'Grupo 1');
-    await tester.tap(find.bySemanticsLabel('Más opciones').first);
-    await settle(tester);
     await tapText(tester, 'Reabrir grupo');
     expect(find.text('Kenta Pro'), findsOneWidget);
   });

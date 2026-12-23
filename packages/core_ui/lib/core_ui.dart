@@ -15,6 +15,7 @@ export 'src/tokens/palette.dart';
 export 'src/tokens/typography.dart';
 export 'src/widgets/avatar.dart';
 export 'src/widgets/backdrop.dart';
+export 'src/widgets/bottom_bar.dart';
 export 'src/widgets/buttons.dart';
 export 'src/widgets/cards.dart';
 export 'src/widgets/check_ring.dart';
