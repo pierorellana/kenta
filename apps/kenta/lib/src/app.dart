@@ -94,8 +94,10 @@ class _KentaAppState extends State<KentaApp> {
             supportedLocales: KentaStrings.supportedLocales,
             pageRouteBuilder: <T>(settings, builder) =>
                 KentaPageRoute<T>(builder: builder, settings: settings),
-            builder: (context, child) =>
-                KentaTheme(mode: _modeOf(theme.data), child: child!),
+            builder: (context, child) => KentaTheme(
+              mode: _modeOf(theme.data),
+              child: KentaThemeReveal(child: child!),
+            ),
             home: kShowComponentGallery && widget.showGallery
                 ? const RemoteGallery()
                 : const RootScreen(),

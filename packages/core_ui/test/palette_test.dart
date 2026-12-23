@@ -21,7 +21,7 @@ void main() {
     const indigo = Color(0xFF1E1830);
     const d = KentaPalette.dark;
     expect(d.background, const Color(0xFF17191D)); // carbon
-    expect(d.card, const Color(0xFF3A3D42)); // graphite
+    expect(d.card, const Color(0xFF2D3035)); // graphite
     expect(d.text, titanium);
     expect(d.brandMoss, titanium);
     expect(d.brandDeep, indigo);

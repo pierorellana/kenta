@@ -27,4 +27,5 @@ export 'src/widgets/segmented_control.dart';
 export 'src/widgets/switch.dart';
 export 'src/widgets/text_field.dart';
 export 'src/widgets/text_widgets.dart';
+export 'src/widgets/theme_reveal.dart';
 export 'src/widgets/toast.dart';

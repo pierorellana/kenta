@@ -22,6 +22,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late final SettingsRepository _settings = context.storage.settings;
+  final GlobalKey _themeKey = GlobalKey();
   late final Stream<String?> _language = _settings.watch(
     SettingsRepository.language,
   );
@@ -119,6 +120,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (message.isNotEmpty) _toast(message);
   }
 
+  /// Changes the theme with a circle that grows from the option just tapped.
+  Future<void> _changeTheme(int index, int current) async {
+    if (index == current) return;
+    final box = _themeKey.currentContext?.findRenderObject();
+    final reveal = KentaThemeReveal.maybeOf(context);
+    if (box is RenderBox && reveal != null) {
+      final topLeft = box.localToGlobal(Offset.zero);
+      await reveal.capture(
+        Offset(
+          topLeft.dx + box.size.width * (index + 0.5) / _themes.length,
+          topLeft.dy + box.size.height / 2,
+        ),
+      );
+    }
+    await _settings.set(SettingsRepository.themeMode, _themes[index]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.kenta;
@@ -169,11 +187,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             stream: _theme,
             builder: (context, snapshot) {
               final index = _themes.indexOf(snapshot.data ?? 'dark');
+              final current = index < 0 ? 0 : index;
               return SegmentedControl(
+                key: _themeKey,
                 labels: [s.themeSystem, s.themeLight, s.themeDark],
-                selectedIndex: index < 0 ? 0 : index,
-                onChanged: (i) =>
-                    _settings.set(SettingsRepository.themeMode, _themes[i]),
+                selectedIndex: current,
+                onChanged: (i) => _changeTheme(i, current),
               );
             },
           ),
