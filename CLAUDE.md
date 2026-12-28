@@ -20,6 +20,7 @@ melos run gen            # build_runner + gen-l10n (los *.g.dart NO se suben)
 melos run format         # dart format  (format:check solo verifica)
 melos run analyze        # cero advertencias, incluidos infos
 melos run test           # tests de todos los paquetes
+cd apps/kenta && fvm flutter test integration_test -d <simulador>   # flujos completos con la app real (SQLite en archivo, fuentes reales)
 cd apps/kenta && fvm flutter run --release -d <id>
 ```
 
