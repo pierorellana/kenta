@@ -10,6 +10,7 @@ import 'dart:io';
 
 import 'package:core_paywall/core_paywall.dart';
 import 'package:core_storage/core_storage.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -399,6 +400,91 @@ void main() {
       final ana = ledger.members.firstWhere((m) => m.name == 'Ana');
       expect(ledger.balances[ana.id], -5427);
       expect(ledger.balances.values.fold<int>(0, (a, b) => a + b), 0);
+    });
+  });
+
+  testWidgets('several payers, and exact, percent and shares splits', (
+    tester,
+  ) async {
+    await _runApp(tester, (phone) async {
+      await phone.storage.groups.createGroup(
+        name: 'Cuatro',
+        icon: 'initial',
+        baseCurrency: usd,
+        myName: 'Tú',
+        otherNames: ['Ana', 'Luis', 'Carla'],
+      );
+      await phone.restart();
+      await _launch(tester, phone);
+      await _tap(tester, 'Cuatro');
+
+      // $60 paid 40 by me and 20 by Ana, split exactly 30 / 20 / 10 / 0.
+      await _tap(tester, 'Añadir gasto');
+      await _type(tester, 0, '60');
+      await _type(tester, 1, 'Taxi');
+      await _tap(tester, 'Pagó');
+      await tester.tap(find.byType(KentaSwitch));
+      await _settle(tester);
+      await _tap(tester, 'Ana');
+      await _type(tester, 0, '40');
+      _see(r'Faltan $20.00');
+      await _type(tester, 1, '20');
+      _see('La suma coincide');
+      await _tap(tester, 'Listo');
+      await _tap(tester, 'Dividir entre');
+      await _tap(tester, 'Montos');
+      await _type(tester, 0, '30');
+      await _type(tester, 1, '20');
+      await _type(tester, 2, '10');
+      await _type(tester, 3, '');
+      _see('La suma coincide');
+      await _type(tester, 2, '15');
+      _see(r'Sobran $5.00');
+      await _type(tester, 2, '10');
+      await _tap(tester, 'Listo');
+      await _tap(tester, 'Guardar gasto');
+
+      // $80 by me, split by percent 50 / 30 / 20 / 0: 40 / 24 / 16 / 0.
+      await _tap(tester, 'Añadir gasto');
+      await _type(tester, 0, '80');
+      await _type(tester, 1, 'Cena');
+      await _tap(tester, 'Dividir entre');
+      await _tap(tester, '%');
+      await _type(tester, 0, '50');
+      await _type(tester, 1, '30');
+      await _type(tester, 2, '20');
+      await _type(tester, 3, '');
+      await _tap(tester, 'Listo');
+      await _tap(tester, 'Guardar gasto');
+
+      // $10 by Luis, shares 2 : 1 : 1 : 0 -> 5.00 / 2.50 / 2.50 / 0.
+      await _tap(tester, 'Añadir gasto');
+      await _type(tester, 0, '10');
+      await _type(tester, 1, 'Café');
+      await _tap(tester, 'Pagó');
+      await _tap(tester, 'Luis');
+      await _tap(tester, 'Listo');
+      await _tap(tester, 'Dividir entre');
+      await _tap(tester, 'Partes');
+      await _type(tester, 0, '2');
+      await _type(tester, 1, '1');
+      await _type(tester, 2, '1');
+      await _type(tester, 3, '');
+      await _tap(tester, 'Listo');
+      await _tap(tester, 'Guardar gasto');
+
+      final ledger = await _ledger(phone);
+      final by = {
+        for (final m in ledger.members) m.name: ledger.balances[m.id],
+      };
+      expect(by, {
+        'Tú': 4000 - 3000 + 8000 - 4000 - 500,
+        'Ana': 2000 - 2000 - 2400 - 250,
+        'Luis': -1000 - 1600 + 1000 - 250,
+        'Carla': 0,
+      });
+      expect(by.values.fold<int>(0, (a, b) => a + (b ?? 0)), 0);
+      expect(ledger.expenseCount, 3);
     });
   });
 
