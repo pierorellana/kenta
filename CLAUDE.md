@@ -57,6 +57,7 @@ cd apps/kenta && fvm flutter run --release -d <id>
 
 ## Diseño
 
+- **Zona del pulgar:** acciones y salidas (guardar, cancelar, listo, añadir, navegación del grupo) van abajo (`KentaBottomBar`, `BottomActions`); arriba solo título. Ver `docs/decisiones.md` #114–#119.
 - Estilo iOS con componentes propios (`core_ui`), no Material. En Flutter 3.50 Material y Cupertino ya no vienen en el SDK: no los añadas; la base es `WidgetsApp`.
 - **Nada de sombra en títulos ni montos.** Solo tarjetas y botones llevan sombra.
 - Respetar "reducir movimiento" (`MediaQuery.disableAnimations`). Animaciones solo en la entrada, nunca al reconstruir.

@@ -324,13 +324,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                KentaNavBar(
-                  leading: NavAction(
-                    label: s.cancel,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                  title: _isEditing ? s.editExpense : s.newExpense,
-                ),
+                KentaNavBar(title: _isEditing ? s.editExpense : s.newExpense),
                 const SizedBox(height: 18),
                 Center(
                   child: Text(
@@ -463,9 +457,12 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
         ),
         bottom: ListenableBuilder(
           listenable: _model,
-          builder: (context, _) => PrimaryButton(
-            label: s.saveExpense,
-            onPressed: _model.canSave && !_saving ? _save : null,
+          builder: (context, _) => BottomActions(
+            exitLabel: s.cancel,
+            primary: PrimaryButton(
+              label: s.saveExpense,
+              onPressed: _model.canSave && !_saving ? _save : null,
+            ),
           ),
         ),
       ),

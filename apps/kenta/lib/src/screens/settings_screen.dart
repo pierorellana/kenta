@@ -137,13 +137,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          KentaNavBar(
-            leading: BackLink(
-              label: s.groupsTitle,
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 16),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: LargeTitle(s.settingsTitle),
@@ -288,6 +282,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ],
+      ),
+      bottom: PrimaryButton(
+        label: s.done,
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
     );
   }

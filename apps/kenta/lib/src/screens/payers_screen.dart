@@ -72,7 +72,7 @@ class _PayersScreenState extends State<PayersScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ScreenHeader(title: s.payersTitle, backLabel: s.back),
+              ScreenHeader(title: s.payersTitle),
               InsetCard(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 18,

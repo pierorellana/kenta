@@ -55,7 +55,7 @@ class _SplitScreenState extends State<SplitScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ScreenHeader(title: s.splitTitle, backLabel: s.back),
+              ScreenHeader(title: s.splitTitle),
               SegmentedControl(
                 labels: [
                   s.splitTabEqual,

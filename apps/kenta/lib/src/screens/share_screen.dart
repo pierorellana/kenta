@@ -125,11 +125,7 @@ class _ShareScreenState extends State<ShareScreen> {
             builder: (context, _) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ScreenHeader(
-                  title: s.shareSummary,
-                  backLabel: data?.groupName ?? s.back,
-                  subtitle: s.shareLead,
-                ),
+                ScreenHeader(title: s.shareSummary, subtitle: s.shareLead),
                 if (data != null) ...[
                   Semantics(
                     label: s.sharePreviewLabel,
@@ -179,6 +175,10 @@ class _ShareScreenState extends State<ShareScreen> {
                   Text(s.shareFailed, style: theme.text.caption),
               ],
             ),
+          ),
+          bottom: PrimaryButton(
+            label: s.done,
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
         );
       },

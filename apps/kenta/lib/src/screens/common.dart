@@ -59,7 +59,50 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// The header most screens start with: a back link and a large title.
+/// What sits at the bottom of a screen that is not a tab: the main action (if
+/// any) and, under it, the way out ("Cancelar"), both where the thumb rests.
+class BottomActions extends StatelessWidget {
+  const BottomActions({
+    required this.exitLabel,
+    this.primary,
+    this.onExit,
+    super.key,
+  });
+
+  /// The main button, or null when the screen has none.
+  final Widget? primary;
+
+  /// "Cancelar" on a form, "Atrás" when there is nothing to save.
+  final String exitLabel;
+
+  /// Defaults to closing the screen (through `maybePop`, so a form with
+  /// something typed asks before discarding).
+  final VoidCallback? onExit;
+
+  @override
+  Widget build(BuildContext context) {
+    final exit = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: KentaMetrics.minTarget),
+      child: Center(
+        child: TextLinkButton(
+          label: exitLabel,
+          onPressed: onExit ?? () => Navigator.of(context).maybePop(),
+        ),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (primary != null) ...[primary!, const SizedBox(height: 4)],
+        exit,
+      ],
+    );
+  }
+}
+
+/// The header most screens start with: a large title. [backLabel] adds a back
+/// link on top, only for screens that have no bottom button for it.
 class ScreenHeader extends StatelessWidget {
   const ScreenHeader({
     required this.title,
@@ -80,14 +123,15 @@ class ScreenHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KentaNavBar(
-          leading: backLabel == null
-              ? null
-              : BackLink(
-                  label: backLabel!,
-                  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-                ),
-        ),
+        if (backLabel != null)
+          KentaNavBar(
+            leading: BackLink(
+              label: backLabel!,
+              onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+            ),
+          )
+        else
+          const SizedBox(height: 12),
         const SizedBox(height: 4),
         Align(
           alignment: AlignmentDirectional.centerStart,

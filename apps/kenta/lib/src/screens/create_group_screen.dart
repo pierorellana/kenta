@@ -167,13 +167,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            KentaNavBar(
-              leading: NavAction(
-                label: s.cancel,
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
-              title: s.newGroup,
-            ),
+            KentaNavBar(title: s.newGroup),
             const SizedBox(height: 8),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -275,9 +269,12 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               ),
           ],
         ),
-        bottom: PrimaryButton(
-          label: s.createGroup,
-          onPressed: _saving || _name.text.trim().isEmpty ? null : _create,
+        bottom: BottomActions(
+          exitLabel: s.cancel,
+          primary: PrimaryButton(
+            label: s.createGroup,
+            onPressed: _saving || _name.text.trim().isEmpty ? null : _create,
+          ),
         ),
       ),
     );

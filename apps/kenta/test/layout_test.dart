@@ -139,8 +139,7 @@ Future<void> walkShareAndPeople(WidgetTester tester, Words w) async {
   ok('people tab');
   await tapText(tester, w.share);
   ok('share summary');
-  await tester.tap(find.bySemanticsLabel(RegExp('Viaje a Cuenca')).first);
-  await settle(tester);
+  await tapText(tester, w.done);
   await tapText(tester, w.addPerson);
   ok('person editor');
 }

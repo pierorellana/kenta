@@ -80,4 +80,41 @@ void main() {
     await settle(tester);
     expect(find.text('TUS GRUPOS'), findsOneWidget);
   });
+
+  testWidgets('Forms and secondary screens: save/close and exit are low', (
+    tester,
+  ) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await seedGroup(tester, storage);
+    await pumpKentaApp(tester, storage);
+
+    // Settings.
+    await tester.tap(find.bySemanticsLabel('Ajustes').first);
+    await settle(tester);
+    expectInThumbZone(tester, 'Listo');
+    expect(find.text('Grupos'), findsNothing, reason: 'no back link on top');
+    await tapText(tester, 'Listo');
+
+    // New group.
+    await tapText(tester, 'Nuevo grupo');
+    expectInThumbZone(tester, 'Cancelar');
+    await tapText(tester, 'Cancelar');
+
+    // Expense form.
+    await tapText(tester, 'Viaje a Cuenca');
+    await tapText(tester, 'Añadir gasto');
+    expectInThumbZone(tester, 'Guardar gasto');
+    expectInThumbZone(tester, 'Cancelar');
+    await tapText(tester, 'Cancelar');
+
+    // Person editor and share summary.
+    await tapText(tester, 'Personas');
+    await tapText(tester, 'Compartir resumen');
+    expectInThumbZone(tester, 'Listo');
+    await tapText(tester, 'Listo');
+    await tapText(tester, 'Añadir persona');
+    expectInThumbZone(tester, 'Guardar');
+    expectInThumbZone(tester, 'Cancelar');
+  });
 }

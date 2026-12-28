@@ -179,10 +179,6 @@ class _PersonEditorState extends State<PersonEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             KentaNavBar(
-              leading: NavAction(
-                label: s.cancel,
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
               title: member == null ? s.newPersonTitle : s.editPersonTitle,
             ),
             const SizedBox(height: 16),
@@ -226,7 +222,13 @@ class _PersonEditorState extends State<PersonEditor> {
             ],
           ],
         ),
-        bottom: PrimaryButton(label: s.save, onPressed: _saving ? null : _save),
+        bottom: BottomActions(
+          exitLabel: s.cancel,
+          primary: PrimaryButton(
+            label: s.save,
+            onPressed: _saving ? null : _save,
+          ),
+        ),
       ),
     );
   }

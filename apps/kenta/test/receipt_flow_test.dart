@@ -78,12 +78,12 @@ void main() {
     await typeInto(tester, 1, 'Taxi con recibo');
     await tapText(tester, 'Guardar gasto');
 
-    final taxi = await expenseNamed(
-      tester,
-      storage,
-      groupId,
-      'Taxi con recibo',
-    );
+    // The expense is saved first and its photo right after: wait for it.
+    var taxi = await expenseNamed(tester, storage, groupId, 'Taxi con recibo');
+    for (var i = 0; i < 20 && taxi.expense.receiptPath == null; i++) {
+      await settle(tester);
+      taxi = await expenseNamed(tester, storage, groupId, 'Taxi con recibo');
+    }
     final path = taxi.expense.receiptPath!;
     expect(path, 'receipts/${taxi.expense.id}.png');
     expect(await tester.runAsync(() => storage.receipts.read(path)), png);
