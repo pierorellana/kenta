@@ -80,14 +80,13 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
   String _newPhotoExtension = 'jpg';
   bool _photoRemoved = false;
 
-  /// The extra fields (currency, note, photo, category) are folded away: the
+  /// The extra fields (currency, note, photo) are folded away: the
   /// common expense is amount, concept, who paid and who shares it.
   late bool _moreOpen = _hasExtras;
 
   bool get _hasExtras =>
       _model.isForeign ||
       _model.note.trim().isNotEmpty ||
-      _model.category != ExpenseCategory.other ||
       _savedReceipt != null;
 
   String? get _savedReceipt =>
@@ -412,20 +411,6 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                     onView: _viewPhoto,
                     onRemove: _removePhoto,
                   ),
-                  const SizedBox(height: 22),
-                  SectionHeader(s.category),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final c in ExpenseCategory.values)
-                        ChoicePill(
-                          label: categoryName(s, c),
-                          selected: _model.category == c,
-                          onTap: () => _model.setCategory(c),
-                        ),
-                    ],
-                  ),
                 ],
                 if (_error != null || (problem != null && touched))
                   Padding(
@@ -479,7 +464,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
         const SizedBox(width: 2),
         Flexible(
           // The field is as wide as what is typed (or the hint), so symbol and
-          // digits stay centred together, like "$68.00" in the prototype.
+          // digits stay centred together.
           child: ListenableBuilder(
             listenable: _amount,
             builder: (context, _) => Stack(

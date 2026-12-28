@@ -59,7 +59,7 @@ class _FloatingState extends State<Floating>
   }
 }
 
-/// Drifts and breathes its child (the green glow behind the header): moves to
+/// Drifts and breathes its child (the glow behind the header): moves to
 /// (18, 14) and grows to 1.08 and back, one cycle every 9 seconds.
 class Drifting extends StatefulWidget {
   const Drifting({required this.child, super.key});

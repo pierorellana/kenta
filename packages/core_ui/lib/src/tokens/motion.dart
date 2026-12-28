@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// Durations and curves of the prototype's animations.
+/// Durations and curves of the animations.
 abstract final class KentaMotion {
   /// A whole screen coming in: slides 28 px, fades, scales 0.985 to 1.
   static const Duration screen = Duration(milliseconds: 500);

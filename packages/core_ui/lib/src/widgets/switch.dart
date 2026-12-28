@@ -42,7 +42,7 @@ class KentaSwitch extends StatelessWidget {
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              color: value ? palette.brandMoss : palette.segmentTrack,
+              color: value ? palette.brand : palette.segmentTrack,
             ),
             child: AnimatedAlign(
               duration: duration,

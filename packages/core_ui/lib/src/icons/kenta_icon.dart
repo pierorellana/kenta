@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:path_drawing/path_drawing.dart';
 
-/// The icons of the prototype, drawn from its own SVG path data so they look
+/// The app's icons, drawn from SVG path data so they look
 /// the same on every platform. They are decorative: the button or row that
 /// holds them provides the semantic label.
 enum KentaIcon {
@@ -29,7 +29,6 @@ enum KentaIcon {
     _Stroke('M12 15V3M8 7l4-4 4 4'),
     _Stroke('M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7'),
   ]),
-  more(24, 24, 2, [_Dot(5.5, 12, 1.8), _Dot(12, 12, 1.8), _Dot(18.5, 12, 1.8)]),
   camera(24, 24, 2, [
     _Stroke(
       'M4 8a2 2 0 012-2h2l1.5-2h5L16 6h2a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2z',

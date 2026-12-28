@@ -5,7 +5,7 @@ import '../motion/pressable.dart';
 import '../theme/kenta_theme.dart';
 import '../tokens/metrics.dart';
 
-/// Filled pill button, moss green with a soft shadow. The main action of a
+/// Filled pill button with a soft shadow. The main action of a
 /// screen. [onPressed] null shows it disabled (faded, no shadow).
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -41,7 +41,7 @@ class PrimaryButton extends StatelessWidget {
         opacity: enabled ? 1 : 0.45,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: theme.palette.brandMoss,
+            color: theme.palette.brand,
             borderRadius: BorderRadius.circular(height / 2),
             boxShadow: enabled
                 ? KentaMetrics.buttonShadows(theme.palette)
@@ -80,7 +80,7 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-/// Mint pill button for secondary actions ("Restaurar", "Editar").
+/// Tinted pill button for secondary actions ("Restaurar", "Editar").
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton({
     required this.label,
@@ -106,7 +106,7 @@ class SecondaryButton extends StatelessWidget {
         opacity: enabled ? 1 : 0.45,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: theme.palette.mint,
+            color: theme.palette.tint,
             borderRadius: BorderRadius.circular(KentaMetrics.buttonHeight / 2),
           ),
           child: ConstrainedBox(
@@ -119,14 +119,14 @@ class SecondaryButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
-                    KentaIconView(icon!, color: theme.palette.onMint, size: 20),
+                    KentaIconView(icon!, color: theme.palette.onTint, size: 20),
                     const SizedBox(width: 10),
                   ],
                   Flexible(
                     child: Text(
                       label,
                       style: theme.text.button.copyWith(
-                        color: theme.palette.onMint,
+                        color: theme.palette.onTint,
                       ),
                       textAlign: TextAlign.center,
                     ),

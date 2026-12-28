@@ -409,11 +409,10 @@ void main() {
       ..setAmountText('1')
       ..setDescription('a')
       ..setNote('n')
-      ..setCategory(ExpenseCategory.food)
       ..setDate(DateTime(2026, 12, 1))
       ..setSplitType(SplitType.shares)
       ..toggleParticipant('ana', included: false);
-    expect(count, 7);
+    expect(count, 6);
     expect(m.date, DateTime(2026, 12, 1));
   });
 

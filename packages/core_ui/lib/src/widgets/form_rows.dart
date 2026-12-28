@@ -91,39 +91,6 @@ class SelectCard extends StatelessWidget {
   }
 }
 
-/// Plain-text action of a navigation bar ("Cancelar", "Listo").
-class NavAction extends StatelessWidget {
-  const NavAction({
-    required this.label,
-    required this.onPressed,
-    this.bold = false,
-    super.key,
-  });
-
-  final String label;
-  final VoidCallback? onPressed;
-  final bool bold;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.kenta;
-    return Pressable(
-      onTap: onPressed,
-      semanticLabel: label,
-      child: Center(
-        widthFactor: 1,
-        child: Text(
-          label,
-          style: theme.text.body.copyWith(
-            color: theme.palette.accentText,
-            fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// A row with a text field inside a list (member names, amounts per person).
 class FieldRowShell extends StatelessWidget {
   const FieldRowShell({

@@ -21,7 +21,6 @@ class Words {
     required this.share,
     required this.people,
     required this.settings,
-    required this.currencyRow,
     required this.currency,
   });
 
@@ -39,7 +38,6 @@ class Words {
   final String share;
   final String people;
   final String settings;
-  final String currencyRow;
   final String currency;
 }
 
@@ -58,7 +56,6 @@ const _es = Words(
   share: 'Compartir resumen',
   people: 'Personas',
   settings: 'Ajustes',
-  currencyRow: 'Moneda por defecto',
   currency: 'Moneda',
 );
 
@@ -77,7 +74,6 @@ const _en = Words(
   share: 'Share summary',
   people: 'People',
   settings: 'Settings',
-  currencyRow: 'Default currency',
   currency: 'Currency',
 );
 
@@ -135,16 +131,17 @@ Future<void> walkShareAndPeople(WidgetTester tester, Words w) async {
   }
 
   await tapText(tester, 'Viaje a Cuenca');
-  await tapText(tester, w.people);
-  ok('people tab');
+  await tapText(tester, w.balances);
   await tapText(tester, w.share);
   ok('share summary');
   await tapText(tester, w.done);
+  await tapText(tester, w.people);
+  ok('people tab');
   await tapText(tester, w.addPerson);
   ok('person editor');
 }
 
-/// Ajustes, scrolled to the bottom, and its currency sheet.
+/// Ajustes, scrolled to the bottom.
 Future<void> walkSettings(WidgetTester tester, Words w) async {
   void ok(String what) {
     final error = tester.takeException();
@@ -165,8 +162,6 @@ Future<void> walkSettings(WidgetTester tester, Words w) async {
     const Offset(0, 2000),
   );
   await settle(tester);
-  await tapText(tester, w.currencyRow);
-  ok('currency sheet');
 }
 
 void main() {

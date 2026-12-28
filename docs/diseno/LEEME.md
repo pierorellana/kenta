@@ -1,3 +1,5 @@
+> **Material histórico.** El prototipo, las capturas y los colores de este archivo son del **diseño inicial (verde musgo, Inter)**. La app actual cambió: paleta ciruela/titanio y carbón, Roboto + Noto Serif, barra inferior en el grupo, botones abajo. La fuente de verdad visual es hoy el código (`packages/core_ui`) y `docs/decisiones.md` (#99 en adelante). Los logos de `logo/` siguen vigentes.
+
 # Kenta · proyecto completo (diseño del MVP)
 
 Kenta es una app para dividir gastos entre amigos: sin cuentas, sin internet obligatorio, pago único (US$3.99) después de 2 grupos gratis.

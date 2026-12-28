@@ -5,7 +5,6 @@ import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
 
-import 'gallery_host.dart';
 import 'scope.dart';
 import 'screens/root_screen.dart';
 import 'services/kenta_services.dart';
@@ -104,7 +103,7 @@ class _KentaAppState extends State<KentaApp> {
               child: KentaThemeReveal(child: child!),
             ),
             home: kShowComponentGallery && widget.showGallery
-                ? const RemoteGallery()
+                ? const ComponentGalleryScreen()
                 : RootScreen(splashMinimum: widget.splashMinimum),
           ),
         ),

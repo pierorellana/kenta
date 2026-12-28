@@ -19,7 +19,7 @@ import '../test/harness.dart';
 Future<void> loadFonts() async {
   const fonts = {
     'Roboto': ['Regular', 'Medium', 'Bold'],
-    'NotoSerif': ['Regular', 'Medium', 'SemiBold', 'Bold'],
+    'NotoSerif': ['SemiBold', 'Bold'],
   };
   for (final entry in fonts.entries) {
     final loader = FontLoader('packages/core_ui/${entry.key}');

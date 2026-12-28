@@ -49,18 +49,6 @@
     }
   },
   "yourGroups": "Tus grupos",
-  "groupsUsage": "{used} de {limit} gratis · Pro",
-  "@groupsUsage": {
-    "description": "Contador de grupos gratis; \"Pro\" invita a desbloquear",
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "limit": {
-        "type": "int"
-      }
-    }
-  },
   "newGroup": "Nuevo grupo",
   "peopleCount": "{count, plural, =1{1 persona} other{{count} personas}}",
   "@peopleCount": {
@@ -194,14 +182,6 @@
   "peopleHelp": "Escribe solo un nombre. Nadie necesita cuenta ni instalar la app.",
   "currency": "Moneda",
   "createGroup": "Crear grupo",
-  "freePlanLimit": "Plan gratis: hasta {limit} grupos",
-  "@freePlanLimit": {
-    "placeholders": {
-      "limit": {
-        "type": "int"
-      }
-    }
-  },
   "proTitle": "Kenta Pro",
   "paywallLead": "Ya usaste tus {limit} grupos gratis. Desbloquea los que quieras con un solo pago.",
   "@paywallLead": {
@@ -306,19 +286,8 @@
       }
     }
   },
-  "categoryFood": "Comida",
-  "categoryTransport": "Transporte",
-  "categoryLodging": "Alojamiento",
-  "categoryShopping": "Compras",
-  "categoryLeisure": "Ocio",
-  "categoryOther": "Otros",
-  "category": "Categoría",
   "note": "Nota",
   "noteHint": "Opcional",
-  "amountHint": "0.00",
-  "@amountHint": {
-    "description": "Marcador del campo de monto; se muestra \"0\" o \"0.00\" según la moneda"
-  },
   "splitSummaryEqual": "{count, plural, =1{1 parte igual} other{{count} partes iguales}}",
   "@splitSummaryEqual": {
     "placeholders": {
@@ -350,14 +319,6 @@
   "splitHelpExact": "Escribe cuánto le toca a cada persona.",
   "splitHelpPercent": "Escribe el porcentaje de cada persona. Deben sumar 100%.",
   "splitHelpShares": "Escribe cuántas partes le tocan a cada persona.",
-  "sharesUnit": "{count, plural, =1{1 parte} other{{count} partes}}",
-  "@sharesUnit": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "remainingToAssign": "Faltan {amount}",
   "@remainingToAssign": {
     "placeholders": {
@@ -512,7 +473,6 @@
     "description": "Etiqueta accesible del botón de tres puntos"
   },
   "groupMenuTitle": "Opciones del grupo",
-  "menuPeople": "Personas y datos de pago",
   "menuSettings": "Ajustes",
   "summaryTotalLine": "Total: {total} · {people}",
   "@summaryTotalLine": {
@@ -555,20 +515,6 @@
     }
   },
   "summaryAllSettled": "Todo está saldado.",
-  "summaryExpenseLine": "{description} · {amount} · pagó {payer}",
-  "@summaryExpenseLine": {
-    "placeholders": {
-      "description": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      },
-      "payer": {
-        "type": "String"
-      }
-    }
-  },
   "madeWithKenta": "Hecho con Kenta",
   "@madeWithKenta": {
     "description": "Línea al pie del resumen gratuito; es la forma en que la app se da a conocer"
@@ -588,7 +534,6 @@
   "shareChangeName": "Cambiar nombre",
   "sharePreviewLabel": "Vista previa del resumen",
   "shareFailed": "No se pudo compartir. Inténtalo de nuevo.",
-  "peopleScreenHint": "Los datos de pago aparecen en el resumen que compartes.",
   "noPaymentInfo": "Sin dato de pago",
   "editPersonTitle": "Editar persona",
   "newPersonTitle": "Nueva persona",
@@ -622,7 +567,6 @@
   "themeSystem": "Sistema",
   "themeLight": "Claro",
   "themeDark": "Oscuro",
-  "settingsDefaultCurrency": "Moneda por defecto",
   "settingsDataHeader": "Tus datos",
   "settingsDataNote": "Tus datos están solo en este teléfono. Haz un respaldo de vez en cuando: exportar y restaurar es gratis, siempre.",
   "backupExport": "Exportar respaldo",

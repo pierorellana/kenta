@@ -230,12 +230,7 @@ class _GroupScreenState extends State<GroupScreen> {
                     onRemind: (debtor, minor) =>
                         _remind(ledger, debtor, minor, currency),
                   ),
-                  _ => PeopleTab(
-                    ledger: ledger,
-                    onShare: _openShare,
-                    onArchive: _archive,
-                    onReopen: _reopen,
-                  ),
+                  _ => PeopleTab(ledger: ledger, onArchive: _archive),
                 },
               ),
             ],

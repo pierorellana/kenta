@@ -54,22 +54,6 @@ void main() {
     );
   });
 
-  testWidgets('the default currency is chosen from the list', (tester) async {
-    final storage = memoryStorage();
-    addTearDown(() => tester.runAsync(storage.database.close));
-    await seedGroup(tester, storage);
-    await pumpKentaApp(tester, storage);
-    await openSettings(tester);
-    expect(find.textContaining('USD · '), findsOneWidget);
-    await tapText(tester, 'Moneda por defecto');
-    await tapText(tester, 'Euro');
-    expect(find.textContaining('EUR · '), findsOneWidget);
-    expect(
-      await tester.runAsync(() => storage.settings.get('default_currency')),
-      'EUR',
-    );
-  });
-
   testWidgets('exporting a backup shares a .kenta file and remembers when', (
     tester,
   ) async {

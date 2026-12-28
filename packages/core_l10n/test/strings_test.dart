@@ -67,10 +67,8 @@ void main() {
     });
     test('prototype texts', () {
       expect(s.chipOwedToYou(r'$5.00'), r'Te deben $5.00');
-      expect(s.groupsUsage(2, 2), '2 de 2 gratis · Pro');
       expect(s.namePaysName('Carla', 'Ana'), 'Carla paga a Ana');
       expect(s.unlockFor(r'$3.99'), r'Desbloquear por $3.99');
-      expect(s.freePlanLimit(2), 'Plan gratis: hasta 2 grupos');
     });
   });
 
@@ -98,7 +96,6 @@ void main() {
     final s = lookupKentaStrings(const Locale('es'));
     expect(s.splitSummaryEqual(1), '1 parte igual');
     expect(s.splitSummaryEqual(4), '4 partes iguales');
-    expect(s.sharesUnit(3), '3 partes');
     expect(s.remainingToAssign(r'$5.00'), r'Faltan $5.00');
     expect(s.andList('Tú, Ana', 'Luis'), 'Tú, Ana y Luis');
   });

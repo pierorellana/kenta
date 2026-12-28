@@ -2,7 +2,7 @@ import 'package:flutter/painting.dart';
 
 import 'palette.dart';
 
-/// Sizes taken from the prototype.
+/// Sizes shared by every screen.
 abstract final class KentaMetrics {
   /// Corner radius of cards.
   static const double cardRadius = 16;

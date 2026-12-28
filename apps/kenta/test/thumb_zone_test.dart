@@ -109,10 +109,11 @@ void main() {
     await tapText(tester, 'Cancelar');
 
     // Person editor and share summary.
-    await tapText(tester, 'Personas');
+    await tapText(tester, 'Saldos');
     await tapText(tester, 'Compartir resumen');
     expectInThumbZone(tester, 'Listo');
     await tapText(tester, 'Listo');
+    await tapText(tester, 'Personas');
     await tapText(tester, 'Añadir persona');
     expectInThumbZone(tester, 'Guardar');
     expectInThumbZone(tester, 'Cancelar');

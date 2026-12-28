@@ -77,7 +77,7 @@ class _Slot extends StatelessWidget {
           heightFactor: 1,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: palette.brandMoss,
+              color: palette.brand,
               shape: BoxShape.circle,
               boxShadow: KentaMetrics.buttonShadows(palette),
             ),
@@ -108,7 +108,7 @@ class _Slot extends StatelessWidget {
           curve: KentaMotion.segmentCurve,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           decoration: BoxDecoration(
-            color: item.selected ? palette.mint : const Color(0x00000000),
+            color: item.selected ? palette.tint : const Color(0x00000000),
             borderRadius: BorderRadius.circular(18),
           ),
           child: Column(

@@ -22,7 +22,8 @@ dev_dependencies:
 
 flutter:
   # Fonts are bundled because the app is offline: nothing is downloaded.
-  # Roboto for text, Noto Serif for titles and big amounts.
+  # Roboto for text, Noto Serif (SemiBold and Bold only: titles and big
+  # amounts).
   fonts:
     - family: Roboto
       fonts:
@@ -34,10 +35,6 @@ flutter:
           weight: 700
     - family: NotoSerif
       fonts:
-        - asset: assets/fonts/NotoSerif-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/NotoSerif-Medium.ttf
-          weight: 500
         - asset: assets/fonts/NotoSerif-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/NotoSerif-Bold.ttf

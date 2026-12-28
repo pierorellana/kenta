@@ -26,7 +26,7 @@ class GroupAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Avatar(
     initial: group.name,
-    tone: group.name.hashCode.isEven ? AvatarTone.me : AvatarTone.mint,
+    tone: group.name.hashCode.isEven ? AvatarTone.me : AvatarTone.tint,
     size: 48,
     square: true,
   );
@@ -212,53 +212,6 @@ class BoxField extends StatelessWidget {
                 Text(suffix!, style: theme.text.caption.copyWith(fontSize: 15)),
               ],
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Selectable pill (categories).
-class ChoicePill extends StatelessWidget {
-  const ChoicePill({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    super.key,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.kenta;
-    final palette = theme.palette;
-    return Pressable(
-      onTap: onTap,
-      selected: selected,
-      semanticLabel: label,
-      child: Center(
-        widthFactor: 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: selected ? palette.brandMoss : palette.card,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: selected ? palette.brandMoss : palette.cardBorder,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Text(
-              label,
-              style: theme.text.chip.copyWith(
-                fontSize: 14,
-                color: selected ? palette.onBrand : palette.text,
-              ),
-            ),
           ),
         ),
       ),

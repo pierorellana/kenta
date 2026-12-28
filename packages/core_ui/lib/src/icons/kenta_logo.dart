@@ -12,7 +12,7 @@ enum KentaLogoTile {
   none,
 }
 
-/// The Kenta mark, drawn like the prototype's SVG (200 x 200 viewBox): a
+/// The Kenta mark, drawn from an SVG (200 x 200 viewBox): a
 /// rounded plum tile with a titanium "K" made of a stem, two branches and two
 /// dots. Decorative unless [semanticLabel] is given.
 class KentaLogo extends StatelessWidget {

@@ -21,32 +21,23 @@ void expectNoError(WidgetTester tester, String where) {
 }
 
 void main() {
-  const pages = ['Componentes', 'Bienvenida', 'Grupos', 'Gastos', 'Saldos'];
-
   for (final size in const [Size(390, 844), Size(320, 568)]) {
     for (final mode in const ['Claro', 'Oscuro']) {
       for (final scale in const ['100%', '130%']) {
         testWidgets(
-          'every page builds without overflow: $mode, $scale, ${size.width.toInt()}x${size.height.toInt()}',
+          'the gallery builds without overflow: $mode, $scale, ${size.width.toInt()}x${size.height.toInt()}',
           (tester) async {
             await pumpKenta(tester, const ComponentGalleryScreen(), size: size);
             await tapChip(tester, mode);
             await tapChip(tester, scale);
-            for (final page in pages) {
-              await tapChip(tester, page);
-              await tester.pump();
-              await tester.pump(const Duration(seconds: 2));
-              expectNoError(tester, page);
-              // The main page content can be scrolled to its end without errors.
-              final scrollable = find.byType(SingleChildScrollView).last;
-              await tester.drag(scrollable, const Offset(0, -3000));
-              await tester.pump(const Duration(milliseconds: 500));
-              expect(
-                tester.takeException(),
-                isNull,
-                reason: '$page (scrolled)',
-              );
-            }
+            await tester.pump();
+            await tester.pump(const Duration(seconds: 2));
+            expectNoError(tester, 'gallery');
+            // It can be scrolled to its end without errors.
+            final scrollable = find.byType(SingleChildScrollView).last;
+            await tester.drag(scrollable, const Offset(0, -3000));
+            await tester.pump(const Duration(milliseconds: 500));
+            expect(tester.takeException(), isNull, reason: 'scrolled');
           },
         );
       }
@@ -58,25 +49,8 @@ void main() {
     (tester) async {
       await pumpKenta(tester, const ComponentGalleryScreen());
       await tapChip(tester, 'Reducir mov.');
-      await tapChip(tester, 'Grupos');
       await tester.pump();
       expect(tester.hasRunningAnimations, isFalse);
-      expect(find.text('Viaje a Montañita'), findsOneWidget);
     },
   );
-
-  testWidgets('Gastos / Saldos selector switches screens', (tester) async {
-    await pumpKenta(tester, const ComponentGalleryScreen());
-    await tapChip(tester, 'Gastos');
-    await tester.pump(const Duration(seconds: 2));
-    expect(find.text('Hospedaje'), findsOneWidget);
-    await tester.tap(find.text('Saldos').last);
-    await tester.pump(const Duration(seconds: 2));
-    expect(find.text('Carla paga a Ana'), findsOneWidget);
-    // Mark a payment as done: the counter goes from 3 to 2.
-    expect(find.text('Faltan 3 pagos'), findsOneWidget);
-    await tester.tap(find.byType(CheckRing).first);
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Faltan 2 pagos'), findsOneWidget);
-  });
 }

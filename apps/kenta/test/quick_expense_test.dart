@@ -15,12 +15,7 @@ void main() {
     await tapText(tester, 'Viaje a Cuenca');
     await tapText(tester, 'Añadir gasto');
 
-    for (final hidden in [
-      'Moneda',
-      'Nota',
-      'Añadir foto del recibo',
-      'CATEGORÍA',
-    ]) {
+    for (final hidden in ['Moneda', 'Nota', 'Añadir foto del recibo']) {
       expect(find.text(hidden), findsNothing, reason: hidden);
     }
     for (final shown in ['Concepto', 'Pagó', 'Fecha', 'Dividir entre']) {
@@ -28,12 +23,7 @@ void main() {
     }
 
     await tapText(tester, 'Más opciones');
-    for (final shown in [
-      'Moneda',
-      'Nota',
-      'Añadir foto del recibo',
-      'CATEGORÍA',
-    ]) {
+    for (final shown in ['Moneda', 'Nota', 'Añadir foto del recibo']) {
       expect(find.text(shown), findsOneWidget, reason: shown);
     }
     await tapText(tester, 'Menos opciones');

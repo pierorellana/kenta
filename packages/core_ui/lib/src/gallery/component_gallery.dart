@@ -21,7 +21,6 @@ import '../widgets/segmented_control.dart';
 import '../widgets/switch.dart';
 import '../widgets/text_field.dart';
 import '../widgets/text_widgets.dart';
-import 'demo_screens.dart';
 
 /// True when the gallery may be shown: debug builds, or any build made with
 /// `--dart-define=KENTA_GALLERY=true`. Release builds without the flag drop
@@ -30,26 +29,19 @@ import 'demo_screens.dart';
 const bool kShowComponentGallery =
     kDebugMode || bool.fromEnvironment('KENTA_GALLERY');
 
-enum _Page { components, welcome, groups, detail, balances }
-
-/// Development tool: every component of the design system on one page, plus
-/// static copies of the prototype's screens to compare side by side with
-/// `docs/diseno/capturas`. It has dummy data and is NOT part of the product.
+/// Development tool: every component of the design system on one page, with
+/// dummy data. It is NOT part of the product (the real screens are rendered
+/// by `apps/kenta/tool/render_screens.dart`).
 ///
 /// Controls: theme (system/light/dark), text size up to 130 %, reduce motion
 /// and "replay animations".
 class ComponentGalleryScreen extends StatefulWidget {
   const ComponentGalleryScreen({
-    this.initialPage = 'components',
     this.initialTheme = 'system',
     this.initialTextScale = 1,
     this.initialReduceMotion = false,
     super.key,
   });
-
-  /// `components`, `welcome`, `groups`, `detail` or `balances`. Lets a script
-  /// open straight on a page to take screenshots.
-  final String initialPage;
 
   /// `system`, `light` or `dark`.
   final String initialTheme;
@@ -68,10 +60,6 @@ class _ComponentGalleryScreenState extends State<ComponentGalleryScreen> {
   late double _textScale = widget.initialTextScale;
   late bool _reduceMotion = widget.initialReduceMotion;
   int _replay = 0;
-  late _Page _page = _Page.values.firstWhere(
-    (p) => p.name == widget.initialPage,
-    orElse: () => _Page.components,
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -93,11 +81,9 @@ class _ComponentGalleryScreenState extends State<ComponentGalleryScreen> {
                   mode: _mode,
                   textScale: _textScale,
                   reduceMotion: _reduceMotion,
-                  page: _page,
                   onMode: (v) => setState(() => _mode = v),
                   onTextScale: (v) => setState(() => _textScale = v),
                   onReduceMotion: (v) => setState(() => _reduceMotion = v),
-                  onPage: (v) => setState(() => _page = v),
                   onReplay: () => setState(() => _replay++),
                 ),
                 Expanded(
@@ -105,14 +91,8 @@ class _ComponentGalleryScreenState extends State<ComponentGalleryScreen> {
                     data: scaled,
                     // A new key restarts every entrance animation.
                     child: KeyedSubtree(
-                      key: ValueKey((_page, _replay, _reduceMotion, _mode)),
-                      child: switch (_page) {
-                        _Page.components => const _Components(),
-                        _Page.welcome => const DemoWelcome(),
-                        _Page.groups => const DemoGroups(),
-                        _Page.detail => const DemoGroupDetail(),
-                        _Page.balances => const DemoBalances(),
-                      },
+                      key: ValueKey((_replay, _reduceMotion, _mode)),
+                      child: const _Components(),
                     ),
                   ),
                 ),
@@ -130,31 +110,19 @@ class _Controls extends StatelessWidget {
     required this.mode,
     required this.textScale,
     required this.reduceMotion,
-    required this.page,
     required this.onMode,
     required this.onTextScale,
     required this.onReduceMotion,
-    required this.onPage,
     required this.onReplay,
   });
 
   final KentaThemeMode mode;
   final double textScale;
   final bool reduceMotion;
-  final _Page page;
   final ValueChanged<KentaThemeMode> onMode;
   final ValueChanged<double> onTextScale;
   final ValueChanged<bool> onReduceMotion;
-  final ValueChanged<_Page> onPage;
   final VoidCallback onReplay;
-
-  static const _pageNames = {
-    _Page.components: 'Componentes',
-    _Page.welcome: 'Bienvenida',
-    _Page.groups: 'Grupos',
-    _Page.detail: 'Gastos',
-    _Page.balances: 'Saldos',
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +138,7 @@ class _Controls extends StatelessWidget {
           widthFactor: 1,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: on ? theme.palette.brandMoss : theme.palette.mint,
+              color: on ? theme.palette.brand : theme.palette.tint,
               borderRadius: BorderRadius.circular(100),
             ),
             child: Padding(
@@ -178,7 +146,7 @@ class _Controls extends StatelessWidget {
               child: Text(
                 label,
                 style: small.copyWith(
-                  color: on ? theme.palette.onBrand : theme.palette.onMint,
+                  color: on ? theme.palette.onBrand : theme.palette.onTint,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -199,9 +167,6 @@ class _Controls extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  for (final p in _Page.values)
-                    chip(_pageNames[p]!, p == page, () => onPage(p)),
-                  const SizedBox(width: 10),
                   chip(
                     'Auto',
                     mode == KentaThemeMode.system,
@@ -298,9 +263,9 @@ class _ComponentsState extends State<_Components> {
                     const SizedBox(width: 8),
                     for (final c in [
                       theme.palette.brandDeep,
-                      theme.palette.brandMoss,
+                      theme.palette.brand,
                       theme.palette.cream,
-                      theme.palette.mint,
+                      theme.palette.tint,
                       theme.palette.positive,
                       theme.palette.negative,
                     ])
@@ -648,14 +613,6 @@ class _ComponentsState extends State<_Components> {
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 24,
-                      children: [
-                        NavAction(label: s.cancel, onPressed: () {}),
-                        NavAction(label: s.done, onPressed: () {}, bold: true),
-                      ],
                     ),
                   ],
                 ),

@@ -20,7 +20,7 @@ void main() {
             onPressed: () {},
           ),
           trailing: GlassCircleButton(
-            icon: KentaIcon.more,
+            icon: KentaIcon.share,
             semanticLabel: 'Más',
             onPressed: () {},
           ),
@@ -40,7 +40,7 @@ void main() {
         child: KentaNavBar(
           leading: BackLink(label: 'Grupos', onPressed: () {}),
           trailing: GlassCircleButton(
-            icon: KentaIcon.more,
+            icon: KentaIcon.share,
             semanticLabel: 'Más',
             onPressed: () {},
           ),

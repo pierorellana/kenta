@@ -3,15 +3,12 @@ import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:split_engine/split_engine.dart' show Currency;
-
 import '../format.dart';
 import '../scope.dart';
 import '../version.dart';
-import 'currency_sheet.dart';
 import 'paywall_screen.dart';
 
-/// 9 · Ajustes: language, appearance, default currency, backup and restore,
+/// 9 · Ajustes: language, appearance, backup and restore,
 /// Kenta Pro and "about".
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -27,9 +24,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   );
   late final Stream<String?> _theme = _settings.watch(
     SettingsRepository.themeMode,
-  );
-  late final Stream<String?> _currency = _settings.watch(
-    SettingsRepository.defaultCurrency,
   );
   late final Stream<String?> _lastBackup = _settings.watch(
     SettingsRepository.lastBackupAt,
@@ -47,12 +41,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return null;
     return box.localToGlobal(Offset.zero) & box.size;
-  }
-
-  Future<void> _pickCurrency(Currency current) async {
-    final picked = await pickCurrency(context, current);
-    if (picked == null) return;
-    await _settings.set(SettingsRepository.defaultCurrency, picked.code);
   }
 
   Future<void> _export() async {
@@ -169,18 +157,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 labels: [s.themeSystem, s.themeLight, s.themeDark],
                 selectedIndex: current,
                 onChanged: (i) => _changeTheme(i, current),
-              );
-            },
-          ),
-          const SizedBox(height: 22),
-          StreamBuilder<String?>(
-            stream: _currency,
-            builder: (context, snapshot) {
-              final currency = currencyOf(snapshot.data ?? 'USD');
-              return SelectCard(
-                label: s.settingsDefaultCurrency,
-                value: '${currency.code} · ${s.currencyName(currency.code)}',
-                onTap: () => _pickCurrency(currency),
               );
             },
           ),

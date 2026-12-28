@@ -205,7 +205,7 @@ class _CalendarSheetState extends State<_CalendarSheet> {
           child: DecoratedBox(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: selected ? palette.brandMoss : const Color(0x00000000),
+              color: selected ? palette.brand : const Color(0x00000000),
             ),
             child: Center(
               child: Text(

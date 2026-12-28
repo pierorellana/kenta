@@ -330,7 +330,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 }
 
 /// A plain row of a form list: regular text (not a bold title), like the
-/// prototype's "Tú", "Añadir persona" and currency rows.
+/// "Tú", "Añadir persona" and currency rows.
 class _PlainRow extends StatelessWidget {
   const _PlainRow({
     required this.child,

@@ -54,6 +54,7 @@ Future<void> walkMore(WidgetTester tester) async {
   await tapText(tester, 'Viaje a Cuenca');
   await tapText(tester, 'Personas');
   await checkScreen(tester, 'people');
+  await tapText(tester, 'Saldos');
   await tapText(tester, 'Compartir resumen');
   await checkScreen(tester, 'share summary');
 }

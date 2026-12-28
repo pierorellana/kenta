@@ -5,11 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
 
-/// Opens the group and goes to its "Personas" tab, where sharing and the
-/// group options live.
+/// Opens the group and goes to its "Saldos" tab, where sharing lives.
 Future<void> openGroupMenu(WidgetTester tester) async {
   await tapText(tester, 'Viaje a Cuenca');
-  await tapText(tester, 'Personas');
+  await tapText(tester, 'Saldos');
 }
 
 void main() {
@@ -148,7 +147,8 @@ void main() {
     await pumpKentaApp(tester, storage, services: services);
 
     // People and payment details: rename "Tú" and add how to pay.
-    await openGroupMenu(tester);
+    await tapText(tester, 'Viaje a Cuenca');
+    await tapText(tester, 'Personas');
     expect(find.text('Sin dato de pago'), findsNWidgets(4));
     await tapText(tester, 'Tú');
     await typeInto(tester, 0, 'Piero');
@@ -175,7 +175,8 @@ void main() {
     // Something was typed, so closing asks first.
     await tapText(tester, 'Descartar');
 
-    // Still on the people tab: share from there.
+    // Share from Saldos.
+    await tapText(tester, 'Saldos');
     await tapText(tester, 'Compartir resumen');
     await tapText(tester, 'Compartir como texto');
     final text = services.share.texts.single;

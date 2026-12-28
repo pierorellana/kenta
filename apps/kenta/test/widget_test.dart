@@ -22,6 +22,6 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(ComponentGalleryScreen), findsOneWidget);
-    expect(find.text('Componentes'), findsOneWidget);
+    expect(find.text('Reducir mov.'), findsOneWidget);
   });
 }

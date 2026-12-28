@@ -24,11 +24,11 @@ void main() {
     expect(d.card, const Color(0xFF2D3035)); // graphite
     const pearl = Color(0xFFECE6DC);
     expect(d.text, pearl);
-    expect(d.brandMoss, pearl);
+    expect(d.brand, pearl);
     expect(d.brandDeep, indigo);
     expect(d.onBrand, indigo);
     const l = KentaPalette.light;
-    expect(l.brandMoss, plum);
+    expect(l.brand, plum);
     expect(l.onBrand, titanium);
     expect(l.brandDeep, indigo);
     expect(l.text, indigo);
@@ -71,11 +71,11 @@ void main() {
           over(p.chipPositiveBackground, p.background),
         ),
         'chip negative': (p.chipNegativeText, p.chipNegativeBackground),
-        'label on primary button': (p.onBrand, p.brandMoss),
-        'on-mint on mint': (p.onMint, p.mint),
+        'label on primary button': (p.onBrand, p.brand),
+        'on-tint on tint': (p.onTint, p.tint),
         'avatar sage': (p.avatarSage.foreground, p.avatarSage.background),
         'avatar blue': (p.avatarBlue.foreground, p.avatarBlue.background),
-        'avatar "me"': (p.onBrand, p.brandMoss),
+        'avatar "me"': (p.onBrand, p.brand),
         'toast text on toast': (p.cream, p.brandDeep),
         'placeholder on card': (p.placeholder, p.card),
         'segment label on track': (p.textOnGradient, p.segmentTrack),

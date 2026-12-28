@@ -22,18 +22,10 @@ Future<void> editPerson(
 /// payment details go into the summary that gets shared), plus what you do
 /// to the group as a whole.
 class PeopleTab extends StatelessWidget {
-  const PeopleTab({
-    required this.ledger,
-    required this.onShare,
-    required this.onArchive,
-    required this.onReopen,
-    super.key,
-  });
+  const PeopleTab({required this.ledger, required this.onArchive, super.key});
 
   final GroupLedger ledger;
-  final VoidCallback onShare;
   final VoidCallback onArchive;
-  final VoidCallback onReopen;
 
   @override
   Widget build(BuildContext context) {
@@ -68,26 +60,22 @@ class PeopleTab extends StatelessWidget {
           icon: KentaIcon.plus,
           onPressed: () => editPerson(context, groupId),
         ),
-        const SizedBox(height: 28),
-        SectionHeader(s.groupMenuTitle),
-        InsetList(
-          dividerIndent: 16,
-          children: [
-            ListRow(title: s.shareSummary, showChevron: true, onTap: onShare),
-            if (archived)
-              ListRow(
-                title: s.unarchiveGroup,
-                showChevron: true,
-                onTap: onReopen,
-              )
-            else
+        // Sharing the summary lives in Saldos and reopening a finished group
+        // in Gastos: here only what has no other home.
+        if (!archived) ...[
+          const SizedBox(height: 28),
+          SectionHeader(s.groupMenuTitle),
+          InsetList(
+            dividerIndent: 16,
+            children: [
               ListRow(
                 title: s.archiveGroup,
                 showChevron: true,
                 onTap: onArchive,
               ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ],
     );
   }

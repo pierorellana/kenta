@@ -3,7 +3,7 @@
 App móvil (iOS y Android) para dividir gastos. **Sin cuenta, sin internet, sin servidor.**
 Todos los datos viven en el teléfono. Modelo: 2 grupos gratis + compra única `pro_unlock` (USD 3.99).
 
-Fuentes de verdad: `docs/plan/` (qué hace) y `docs/diseno/` (cómo se ve). Decisiones y desviaciones: `docs/decisiones.md`.
+Fuentes de verdad: `docs/plan/` (qué hace) y el código de `core_ui` (cómo se ve; `docs/diseno/` es el diseño inicial, solo histórico). Decisiones y desviaciones, que mandan sobre el plan: `docs/decisiones.md` (las marcadas «Sustituida» ya no valen).
 Idioma: documentación y respuestas en **español**; código (clases, variables, commits) en **inglés**; textos de UI en ARB (`es` y `en`).
 
 ## Estructura (monorepo, workspace de pub + Melos)
@@ -45,7 +45,7 @@ cd apps/kenta && fvm flutter run --release -d <id>
 - Todo componente visual sale de `core_ui` (tokens, `KentaTheme`, animaciones, widgets). Las pantallas no inventan colores ni tamaños.
 - Galería de componentes: solo con `--dart-define=KENTA_GALLERY=true` (en debug o release). Cualquier componente nuevo se añade a la galería y a sus tests.
 - Navegación con `Navigator` y rutas de `core_ui`; sin Riverpod ni go_router (dependen de Material). Datos: `KentaScope` + `StreamBuilder` sobre los `watch*` (streams de una sola escucha: no desmontar el `StreamBuilder`). Ver `docs/decisiones.md` #51–#53.
-- Para ver las pantallas reales con las fuentes reales (Roboto y Noto Serif) sin teléfono: `KENTA_SHOTS=carpeta fvm flutter test tool/render_screens.dart` (en `apps/kenta`).
+- Para ver las pantallas reales con las fuentes reales (Roboto y Noto Serif) sin teléfono: `KENTA_SHOTS=carpeta fvm flutter test tool/render_screens.dart` (en `apps/kenta`); `tool/preview_icons.dart` dibuja todos los iconos.
 - Textos: ARB en `core_l10n/lib/l10n` (`app_es.arb` es la plantilla). Cambiar un texto = `melos run gen`. Los `*/generated/` no se suben.
 - Animaciones de entrada: solo con `ScreenEntrance`/`FlipIn`/`RiseIn`/`PopIn`; nunca al reconstruir; con "reducir movimiento" se muestra el estado final.
 

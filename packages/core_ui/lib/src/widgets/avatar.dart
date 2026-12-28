@@ -4,10 +4,10 @@ import '../theme/kenta_theme.dart';
 
 /// Colour pairs of avatars.
 enum AvatarTone {
-  /// The user ("Tú"): dark moss with cream letter.
+  /// The user ("Tú"): brand fill with the on-brand letter.
   me,
   sage,
-  mint,
+  tint,
   blue,
 }
 
@@ -16,7 +16,7 @@ enum AvatarTone {
 class Avatar extends StatelessWidget {
   const Avatar({
     required this.initial,
-    this.tone = AvatarTone.mint,
+    this.tone = AvatarTone.tint,
     this.size = 40,
     this.square = false,
     super.key,
@@ -25,7 +25,7 @@ class Avatar extends StatelessWidget {
   final String initial;
   final AvatarTone tone;
 
-  /// Diameter in logical pixels. 36, 40 and 48 use the prototype's letter
+  /// Diameter in logical pixels. 36, 40 and 48 use fixed letter
   /// sizes (14, 15, 20); other sizes scale at 0.4.
   final double size;
 
@@ -44,12 +44,12 @@ class Avatar extends StatelessWidget {
     final theme = context.kenta;
     final palette = theme.palette;
     final (background, foreground) = switch (tone) {
-      AvatarTone.me => (palette.brandMoss, palette.onBrand),
+      AvatarTone.me => (palette.brand, palette.onBrand),
       AvatarTone.sage => (
         palette.avatarSage.background,
         palette.avatarSage.foreground,
       ),
-      AvatarTone.mint => (palette.mint, palette.onMint),
+      AvatarTone.tint => (palette.tint, palette.onTint),
       AvatarTone.blue => (
         palette.avatarBlue.background,
         palette.avatarBlue.foreground,

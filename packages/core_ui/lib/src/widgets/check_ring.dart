@@ -44,9 +44,9 @@ class CheckRing extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: checked ? palette.brandMoss : const Color(0x00000000),
+            color: checked ? palette.brand : const Color(0x00000000),
             border: Border.all(
-              color: checked ? palette.brandMoss : palette.ringBorder,
+              color: checked ? palette.brand : palette.ringBorder,
               width: 2,
             ),
           ),

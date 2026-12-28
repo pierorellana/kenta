@@ -37,7 +37,7 @@ class PdfFonts {
   );
 }
 
-const PdfColor _moss = PdfColor.fromInt(0xFF2B1C33);
+const PdfColor _plum = PdfColor.fromInt(0xFF2B1C33);
 const PdfColor _deep = PdfColor.fromInt(0xFF1E1830);
 const PdfColor _muted = PdfColor.fromInt(0xFF6B6B70);
 const PdfColor _line = PdfColor.fromInt(0xFFE3E3E0);
@@ -134,7 +134,7 @@ Future<Uint8List> buildSummaryPdf(
                 row(
                   '${t.from} → ${t.to}',
                   data.money(t.amountMinor),
-                  color: _moss,
+                  color: _plum,
                 ),
                 if (t.toPaymentInfo.isNotEmpty)
                   pw.Padding(

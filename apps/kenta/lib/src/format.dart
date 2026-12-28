@@ -20,10 +20,10 @@ String formatMoney(
 }) => moneyFormatter.format(minor, currency, sign: sign);
 
 /// Colour of an avatar by position in the group: "Tú" is the dark one and the
-/// others cycle through the prototype's three light tones.
+/// others cycle through three tones.
 AvatarTone toneFor(MemberRow member) {
   if (member.isMe) return AvatarTone.me;
-  const tones = [AvatarTone.sage, AvatarTone.mint, AvatarTone.blue];
+  const tones = [AvatarTone.sage, AvatarTone.tint, AvatarTone.blue];
   return tones[(member.position - 1).abs() % tones.length];
 }
 
@@ -56,16 +56,6 @@ String relativeDays(KentaStrings s, DateTime when, {DateTime? now}) {
 }
 
 DateTime _midnight(DateTime d) => DateTime(d.year, d.month, d.day);
-
-String categoryName(KentaStrings s, ExpenseCategory category) =>
-    switch (category) {
-      ExpenseCategory.food => s.categoryFood,
-      ExpenseCategory.transport => s.categoryTransport,
-      ExpenseCategory.lodging => s.categoryLodging,
-      ExpenseCategory.shopping => s.categoryShopping,
-      ExpenseCategory.leisure => s.categoryLeisure,
-      ExpenseCategory.other => s.categoryOther,
-    };
 
 /// Why the expense cannot be saved, in words.
 String problemText(KentaStrings s, FormProblem problem) => switch (problem) {

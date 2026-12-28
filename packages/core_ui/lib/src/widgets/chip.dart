@@ -5,7 +5,7 @@ import '../theme/kenta_theme.dart';
 
 enum KentaChipKind { positive, negative, neutral }
 
-/// Rounded label such as "Te deben $5.00" (green) or "Debes $18.75" (red).
+/// Rounded label such as "Te deben $5.00" (positive) or "Debes $18.75" (negative).
 /// Pops in on entrance when [animate] is true.
 class KentaChip extends StatelessWidget {
   const KentaChip(
@@ -34,7 +34,7 @@ class KentaChip extends StatelessWidget {
         palette.chipNegativeBackground,
         palette.chipNegativeText,
       ),
-      KentaChipKind.neutral => (palette.mint, palette.onMint),
+      KentaChipKind.neutral => (palette.tint, palette.onTint),
     };
     final chip = DecoratedBox(
       decoration: BoxDecoration(

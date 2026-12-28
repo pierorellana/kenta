@@ -16,15 +16,15 @@ class KentaPalette {
   const KentaPalette({
     required this.brightness,
     required this.brandDeep,
-    required this.brandMoss,
+    required this.brand,
     required this.onBrand,
     required this.cream,
     required this.background,
     required this.gradient,
     required this.gradientHero,
     required this.glow,
-    required this.mint,
-    required this.onMint,
+    required this.tint,
+    required this.onTint,
     required this.card,
     required this.cardBorder,
     required this.divider,
@@ -56,9 +56,9 @@ class KentaPalette {
 
   /// The primary fill: buttons, checked rings, selected pills, the switch.
   /// Titanium in the dark theme, plum in the light one.
-  final Color brandMoss;
+  final Color brand;
 
-  /// What is drawn on top of [brandMoss] (button label, check mark).
+  /// What is drawn on top of [brand] (button label, check mark).
   final Color onBrand;
 
   /// Titanium (`#D9D3CC`): text and icons over [brandDeep].
@@ -75,8 +75,8 @@ class KentaPalette {
   final Color glow;
 
   /// Soft tint for avatars, tags and secondary buttons.
-  final Color mint;
-  final Color onMint;
+  final Color tint;
+  final Color onTint;
   final Color card;
   final Color cardBorder;
   final Color divider;
@@ -111,15 +111,15 @@ class KentaPalette {
   static const KentaPalette light = KentaPalette(
     brightness: Brightness.light,
     brandDeep: Color(0xFF1E1830),
-    brandMoss: Color(0xFF2B1C33),
+    brand: Color(0xFF2B1C33),
     onBrand: Color(0xFFD9D3CC),
     cream: Color(0xFFD9D3CC),
     background: Color(0xFFF5F2EF),
     gradient: [Color(0xFFD0C7BC), Color(0xFFE4DED7), Color(0xFFF5F2EF)],
     gradientHero: [Color(0xFFC4B9AD), Color(0xFFE2DBD3), Color(0xFFF5F2EF)],
     glow: Color(0x33C3A8D6),
-    mint: Color(0xFFE6DFEA),
-    onMint: Color(0xFF2B1C33),
+    tint: Color(0xFFE6DFEA),
+    onTint: Color(0xFF2B1C33),
     card: Color(0xFFFDFCFB),
     cardBorder: Color(0xFFE2DCD5),
     divider: Color(0xFFE6E1DB),
@@ -149,15 +149,15 @@ class KentaPalette {
   static const KentaPalette dark = KentaPalette(
     brightness: Brightness.dark,
     brandDeep: Color(0xFF1E1830),
-    brandMoss: Color(0xFFECE6DC),
+    brand: Color(0xFFECE6DC),
     onBrand: Color(0xFF1E1830),
     cream: Color(0xFFECE6DC),
     background: Color(0xFF17191D),
     gradient: [Color(0xFF3A2748), Color(0xFF2B1C33), Color(0xFF17191D)],
     gradientHero: [Color(0xFF422D52), Color(0xFF2B1C33), Color(0xFF17191D)],
     glow: Color(0x1FB393C9), // lilac at 12%
-    mint: Color(0xFF3B3E44),
-    onMint: Color(0xFFECE6DC),
+    tint: Color(0xFF3B3E44),
+    onTint: Color(0xFFECE6DC),
     card: Color(0xFF2D3035),
     cardBorder: Color(0xFF3E4147),
     divider: Color(0xFF3A3D43),

@@ -94,7 +94,7 @@ class SummaryCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [palette.mint, palette.background],
+          colors: [palette.tint, palette.background],
           stops: const [0, 0.35],
         ),
         border: Border.all(color: palette.cardBorder),

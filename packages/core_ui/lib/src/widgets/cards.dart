@@ -223,7 +223,7 @@ class FeatureList extends StatelessWidget {
                 children: [
                   KentaIconView(
                     items[i].icon,
-                    color: theme.palette.brandMoss,
+                    color: theme.palette.brand,
                     size: 22,
                   ),
                   const SizedBox(width: 14),

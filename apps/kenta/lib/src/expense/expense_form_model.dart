@@ -159,11 +159,6 @@ class ExpenseFormModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCategory(ExpenseCategory value) {
-    category = value;
-    notifyListeners();
-  }
-
   /// Chooses a single payer.
   void setSinglePayer(String memberId) {
     payerIds = {memberId};
