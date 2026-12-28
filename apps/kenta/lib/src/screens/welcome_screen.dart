@@ -56,7 +56,7 @@ class WelcomeScreen extends StatelessWidget {
             child: FeatureList(
               items: [
                 (icon: KentaIcon.wifiOff, text: s.featureOffline),
-                (icon: KentaIcon.people, text: s.featureNoAccount),
+                (icon: KentaIcon.shield, text: s.featureNoAccount),
                 (icon: KentaIcon.coin, text: s.featureOneTime),
               ],
             ),

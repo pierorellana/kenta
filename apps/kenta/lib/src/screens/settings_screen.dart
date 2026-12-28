@@ -111,14 +111,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _restorePurchase() async {
-    final s = KentaStrings.of(context);
-    final entitlement = context.entitlement;
-    final outcome = await entitlement.restore();
-    final message = outcomeMessage(s, outcome);
-    if (message.isNotEmpty) _toast(message);
-  }
-
   /// Changes the theme with a circle that grows from the screen's centre.
   Future<void> _changeTheme(int index, int current) async {
     if (index == current) return;
@@ -250,19 +242,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       size: 20,
                     ),
                   )
-                else ...[
+                else
                   ListRow(
                     title: s.unlockNoPrice,
                     subtitle: '${s.oneTimePayment} · ${s.noSubscription}',
                     showChevron: true,
                     onTap: () => ensurePro(context, null),
                   ),
-                  ListRow(
-                    title: s.restorePurchase,
-                    showChevron: true,
-                    onTap: entitlement.busy ? null : _restorePurchase,
-                  ),
-                ],
               ],
             ),
           ),

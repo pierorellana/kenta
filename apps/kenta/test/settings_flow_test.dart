@@ -194,9 +194,8 @@ void main() {
     expect(find.textContaining('respaldo válido'), findsNothing);
   });
 
-  testWidgets('Pro: unlock from Ajustes, or restore the purchase', (
-    tester,
-  ) async {
+  testWidgets('Pro: Ajustes has one row to unlock; restoring lives in the '
+      'Paywall', (tester) async {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
     await seedGroup(tester, storage);
@@ -204,29 +203,20 @@ void main() {
     await pumpKentaApp(tester, storage, services: TestServices(store: fake));
     await openSettings(tester);
 
-    // Free: "Restaurar compra" with nothing to restore says so.
-    await tapText(tester, 'Restaurar compra');
-    expect(
-      find.text(
-        'No encontramos compras anteriores en esta cuenta de la tienda.',
-      ),
-      findsOneWidget,
-    );
+    // No second row for the same thing.
+    expect(find.text('Restaurar compra'), findsNothing);
 
-    // The unlock row opens the Paywall with the general reason.
+    // The unlock row opens the Paywall with the general reason, and the
+    // Paywall (where the store expects it) keeps "Restaurar compra".
     await tapText(tester, 'Desbloquear Kenta Pro');
     expect(
       find.text('Desbloquea todo Kenta con un solo pago.'),
       findsOneWidget,
     );
-    await tester.tap(find.bySemanticsLabel('Cerrar').first);
-    await settle(tester);
-
-    // Restoring finds it.
     fake.nextRestore = PurchaseOutcome.unlocked;
     await tapText(tester, 'Restaurar compra');
+    await settle(tester);
     expect(fake.isPro, isTrue);
     expect(find.text('Desbloqueado para siempre'), findsOneWidget);
-    expect(find.text('Restaurar compra'), findsNothing);
   });
 }

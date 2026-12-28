@@ -149,10 +149,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
               SizedBox(height: price != null ? 24 : 4),
               FeatureList(
                 items: [
-                  (icon: KentaIcon.check, text: s.proBenefitGroups),
-                  (icon: KentaIcon.check, text: s.proBenefitPdf),
-                  (icon: KentaIcon.check, text: s.proBenefitMore),
-                  (icon: KentaIcon.check, text: s.proBenefitForever),
+                  (icon: KentaIcon.layers, text: s.proBenefitGroups),
+                  (icon: KentaIcon.document, text: s.proBenefitPdf),
+                  (icon: KentaIcon.sparkle, text: s.proBenefitMore),
+                  (icon: KentaIcon.infinity, text: s.proBenefitForever),
                 ],
               ),
               if (_message != null) ...[

@@ -653,7 +653,7 @@ class _BalancesTab extends StatelessWidget {
                 height: KentaMetrics.minTarget,
                 child: Center(
                   child: KentaIconView(
-                    KentaIcon.share,
+                    KentaIcon.bell,
                     color: theme.palette.textSecondary,
                     size: 20,
                   ),

@@ -127,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
           bottom: Row(
             children: [
               GlassCircleButton(
-                icon: KentaIcon.sliders,
+                icon: KentaIcon.gear,
                 iconSize: 22,
                 size: 56,
                 semanticLabel: s.menuSettings,

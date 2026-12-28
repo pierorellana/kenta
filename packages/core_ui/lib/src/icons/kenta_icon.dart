@@ -30,11 +30,6 @@ enum KentaIcon {
     _Stroke('M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7'),
   ]),
   more(24, 24, 2, [_Dot(5.5, 12, 1.8), _Dot(12, 12, 1.8), _Dot(18.5, 12, 1.8)]),
-  sliders(24, 24, 2, [
-    _Stroke('M4 7h8M18 7h2M4 17h2M12 17h8'),
-    _Circle(15, 7, 2.6),
-    _Circle(9, 17, 2.6),
-  ]),
   camera(24, 24, 2, [
     _Stroke(
       'M4 8a2 2 0 012-2h2l1.5-2h5L16 6h2a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2z',
@@ -48,6 +43,43 @@ enum KentaIcon {
   balance(24, 24, 2.2, [
     _Stroke('M4 8h14M14 4l4 4-4 4'),
     _Stroke('M20 16H6M10 12l-4 4 4 4'),
+  ]),
+  // A gear for Ajustes (the old sliders looked like "filters").
+  gear(24, 24, 2, [
+    _Stroke(
+      'M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z',
+    ),
+    _Circle(12, 12, 3),
+  ]),
+  // A bell for "Recordar" (it used the share arrow, which means "send out").
+  bell(24, 24, 2, [
+    _Stroke('M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9'),
+    _Stroke('M10.3 21a1.94 1.94 0 003.4 0'),
+  ]),
+  // A shield with a tick: "no accounts, your data stays with you".
+  shield(24, 24, 2, [
+    _Stroke('M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z'),
+    _Stroke('M9 12l2 2 4-4'),
+  ]),
+  // Pro benefits: one picture for each, instead of the same tick four times.
+  layers(24, 24, 2, [
+    _Stroke('M12 3l9 5-9 5-9-5z'),
+    _Stroke('M3 12.5l9 5 9-5'),
+    _Stroke('M3 17l9 5 9-5'),
+  ]),
+  document(24, 24, 2, [
+    _Stroke('M6 3h8l4 4v14H6z'),
+    _Stroke('M14 3v4h4'),
+    _Stroke('M9 12h6M9 16h6'),
+  ]),
+  sparkle(24, 24, 2, [
+    _Stroke('M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z'),
+    _Stroke('M19 15v5M16.5 17.5h5'),
+  ]),
+  infinity(24, 24, 2.2, [
+    _Stroke(
+      'M12 12c-2-2.5-3.5-4-5.5-4a4 4 0 000 8c2 0 3.5-1.5 5.5-4zm0 0c2 2.5 3.5 4 5.5 4a4 4 0 000-8c-2 0-3.5 1.5-5.5 4z',
+    ),
   ]),
   back(12, 20, 2.4, [_Stroke('M10 2L2 10l8 8')]),
   chevronRight(10, 16, 2, [_Stroke('M2 2l6 6-6 6')]);
