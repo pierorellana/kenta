@@ -332,8 +332,7 @@ void main() {
       await _tap(tester, 'Cerrar');
       await _tap(tester, 'Dos');
       _see('Desbloquear Kenta');
-      await tester.pageBack();
-      await _settle(tester);
+      await _tap(tester, 'Grupos');
 
       // Kill the app and open it again: nothing is lost.
       await phone.restart();
