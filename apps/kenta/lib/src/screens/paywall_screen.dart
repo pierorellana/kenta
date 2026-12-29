@@ -8,11 +8,13 @@ import '../scope.dart';
 /// Makes sure Pro is unlocked before using [feature]. If it is not, shows
 /// the Paywall and returns whether the person unlocked it there.
 ///
-/// This is the only door to the Paywall: it appears when someone creates a
-/// third group or touches a Pro feature, never on its own.
+/// This is the only door to the Paywall. During the trial everything works
+/// (except removing the watermark, which the purchase gives), so it opens
+/// only when the trial is over or for a purchase-only feature.
 Future<bool> ensurePro(BuildContext context, ProFeature? feature) async {
   final entitlement = context.entitlement;
   if (entitlement.isPro) return true;
+  if (feature != null && entitlement.access.allows(feature)) return true;
   final s = KentaStrings.of(context);
   final unlocked = await Navigator.of(context).push<bool>(
     KentaModalRoute<bool>(builder: (_) => PaywallScreen(reason: feature)),
@@ -23,6 +25,18 @@ Future<bool> ensurePro(BuildContext context, ProFeature? feature) async {
   }
   return isPro;
 }
+
+/// One line with where the person stands: days left of the trial, "Pro" once
+/// unlocked, or that the trial is over.
+String accessStatusText(KentaStrings s, Access access) =>
+    switch (access.level) {
+      AccessLevel.purchased => s.proBadge,
+      AccessLevel.expired => s.trialEnded,
+      AccessLevel.trial =>
+        access.trialStarted
+            ? s.trialCounter(access.daysLeft)
+            : s.trialNotStarted,
+    };
 
 /// What to tell the person after a purchase or a restore that did not unlock
 /// anything. Empty when there is nothing to say (cancelled).
@@ -53,14 +67,15 @@ class PaywallScreen extends StatefulWidget {
 class _PaywallScreenState extends State<PaywallScreen> {
   String? _message;
 
-  String _reasonText(KentaStrings s) => switch (widget.reason) {
-    null => s.paywallReasonGeneric,
-    ProFeature.unlimitedGroups => s.paywallLead(kFreeGroupLimit),
-    ProFeature.pdfSummary => s.paywallReasonPdf,
-    ProFeature.multiCurrency => s.paywallReasonCurrency,
-    ProFeature.receiptPhotos => s.paywallReasonReceipts,
-    ProFeature.noWatermark => s.paywallReasonWatermark,
-  };
+  String _reasonText(KentaStrings s, Access access) {
+    if (!access.canEdit) return s.paywallReasonExpired;
+    if (widget.reason == ProFeature.noWatermark) {
+      return s.paywallReasonWatermark;
+    }
+    return access.trialStarted
+        ? s.paywallReasonTrial(access.daysLeft)
+        : s.paywallReasonGeneric;
+  }
 
   Future<void> _run(Future<PurchaseOutcome> Function() action) async {
     final s = KentaStrings.of(context);
@@ -117,7 +132,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 320),
                   child: Text(
-                    _reasonText(s),
+                    _reasonText(s, entitlement.access),
                     textAlign: TextAlign.center,
                     style: theme.text.lead.copyWith(
                       color: theme.palette.textOnGradient,

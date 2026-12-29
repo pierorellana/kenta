@@ -24,9 +24,10 @@ Todo se guarda **solo en la memoria de tu teléfono**. Kenta no tiene cuentas, n
 
 ## Permisos
 
-- **Cámara:** solo si tocas "Añadir foto del recibo" y eliges "Tomar foto" (función Pro).
+- **Cámara:** solo si tocas "Añadir foto del recibo" y eliges "Tomar foto".
 - **Fotos:** solo la imagen que tú eliges como recibo.
 - **Compra:** la compra única de Kenta Pro la procesa Apple o Google. Nosotros solo recibimos de la tienda la confirmación de que está desbloqueada; no vemos tus datos de pago.
+- **Prueba gratis:** guardamos en tu teléfono la fecha en que empezó tu prueba de 30 días. En iPhone esa fecha también queda en el llavero (Keychain) del dispositivo para que reinstalar la app no reinicie la prueba; no se sincroniza con iCloud, no contiene nada más y no sale del teléfono.
 
 ## Cuando tú compartes
 
@@ -54,7 +55,8 @@ Kenta does not collect, send or share any data about you. Everything you enter s
 
 - **What is stored:** the groups, people, expenses, payments and receipt photos you enter, your preferences, and any payment details you choose to write. It lives only in your phone's storage. There are no accounts and no server, and the app works without internet.
 - **What we do not do:** no ads, analytics, trackers or third-party measurement tools. We do not sell or share information, because we do not have any. We do not ask for your contacts or location.
-- **Permissions:** the camera only when you choose "Take photo" for a receipt (Pro); the photo library only for the image you pick. The one-time Kenta Pro purchase is handled by Apple or Google; we only learn from the store that it is unlocked.
+- **Permissions:** the camera only when you choose "Take photo" for a receipt; the photo library only for the image you pick. The one-time Kenta Pro purchase is handled by Apple or Google; we only learn from the store that it is unlocked.
+- **Free trial:** the date your 30-day trial started is stored on your phone. On iPhone it is also kept in the device Keychain so that reinstalling the app does not restart the trial; it is not synced to iCloud, holds nothing else and never leaves the phone.
 - **When you share:** summaries (text, image, PDF) and backups leave the app only when you ask, through your phone's share sheet, to whoever you choose. The free summary includes a "Made with Kenta" line.
 - **Your data is yours:** export a `.kenta` backup any time, for free, and restore it on another phone. Kenta keeps no copy on any server (it has none); if your phone makes its own backups (iCloud or Google), this data may be included, and you control that in your phone's settings. With no copy at all, uninstalling the app or losing the phone means the data cannot be recovered.
 - **Children:** Kenta is not directed at children under 13 and collects no data from anyone.

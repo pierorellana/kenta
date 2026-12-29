@@ -4,7 +4,7 @@ Dec 19, 2026 · @Pierre
 
 ## Resumen y propuesta de valor
 
-Una app para dividir los gastos de viajes, cenas y roommates que funciona sin cuenta, sin internet y sin suscripción: el usuario prueba con 2 grupos gratis y paga una sola vez para desbloquearla. Nombre elegido: **Kenta** (sin conflictos detectados en la verificación del 19 de diciembre de 2026).
+Una app para dividir los gastos de viajes, cenas y roommates que funciona sin cuenta, sin internet y sin suscripción: el usuario la prueba 30 días con todo desbloqueado y paga una sola vez para seguir usándola. Nombre elegido: **Kenta** (sin conflictos detectados en la verificación del 19 de diciembre de 2026).
 
 **Usuario objetivo:** la persona que paga primero y lleva la cuenta del grupo. Los demás participantes no necesitan instalar nada.
 
@@ -182,20 +182,21 @@ Lo nativo queda para después: un widget de pantalla de inicio con el saldo de u
 
 ## Prueba por uso, precio y paywall
 
-La prueba es por uso, no por días: 2 grupos completos gratis, sin límite de tiempo, y el pago único desbloquea el resto. Los gastos compartidos son episódicos (un viaje, una salida) y un plazo de 14 días podría vencer sin que el usuario haya usado la app.
+> **Actualizado el 29 de diciembre de 2026 (decisión #125):** el modelo de «2 grupos gratis» se sustituyó por una prueba de 30 días. Lo anterior tenía demasiadas fugas (archivar libera cupo, un solo grupo gigante, reutilizar un grupo, restaurar un respaldo, reinstalar).
 
-| Función | Gratis | Pro (pago único) |
-| --- | --- | --- |
-| Grupos | 2 | Ilimitados |
-| Gastos y participantes por grupo | Ilimitados | Ilimitados |
-| Formas de dividir (igual, exacta, porcentaje, partes) | Todas | Todas |
-| Resumen en texto e imagen | Sí, con la marca de la app | Sí, sin marca |
-| Resumen en PDF | No | Sí |
-| Multimoneda | No | Sí |
-| Fotos de recibos | No | Sí |
-| Exportar y respaldar tus datos | Sí | Sí |
+La prueba dura **30 días con todo desbloqueado** y empieza al guardar el primer gasto. Después, sin compra, la app queda en **solo lectura**; el pago único (producto `pro_unlock`) lo desbloquea para siempre.
 
-**Regla de oro:** un grupo ya creado nunca se bloquea. Si el usuario llega al límite en medio de un viaje, sigue registrando gastos en ese grupo. El desbloqueo se ofrece solo al crear el tercer grupo o al tocar una función Pro. Exportar los datos es gratis siempre: “tus datos son tuyos” es parte de la marca.
+| Función | Prueba (30 días) | Terminada, sin compra | Compra (pago único) |
+| --- | --- | --- | --- |
+| Crear grupos, gastos, pagos y personas | Ilimitados | Solo lectura | Ilimitados |
+| Formas de dividir | Todas | — | Todas |
+| Todas las monedas (150) | Sí | — | Sí |
+| Fotos de recibos | Sí | — | Sí |
+| Resumen en texto e imagen | Con la marca de la app | Con la marca | Sin marca |
+| Resumen en PDF | Sí | No | Sí |
+| Ver, compartir resumen, exportar y restaurar el respaldo | Sí | Sí | Sí |
+
+**Regla de oro:** los datos nunca se bloquean. Con la prueba terminada se puede ver, compartir y exportar todo; lo único que pide pago es agregar o cambiar. El inicio de la prueba se calcula con el dato más antiguo (ajustes, Keychain de iOS, primer gasto) para que reinstalar o restaurar un respaldo no dé otro mes.
 
 | Concepto | Valor |
 | --- | --- |
@@ -217,7 +218,7 @@ Seis semanas desde el lunes 21 de diciembre de 2026, con publicación objetivo e
 | 1 | Monorepo con Melos, cuentas de desarrollador, nombre y marca, paquete `split_engine` con todos los casos de prueba, esquema de Drift | Motor de cálculo con los tests en verde |
 | 2 | Crear grupo y participantes, nuevo gasto (división igual y exacta), lista de gastos | Flujo crear grupo y registrar gasto funcionando |
 | 3 | División por porcentaje y partes, varios pagadores, pantallas de saldos y liquidar, registro de pagos | Un evento completo de punta a punta |
-| 4 | Compartir resumen (texto, imagen, PDF), dato de pago, paywall y compra única, límite de 2 grupos, español e inglés, exportar datos | Versión funcional; inicia la prueba cerrada en Android |
+| 4 | Compartir resumen (texto, imagen, PDF), dato de pago, paywall y compra única, prueba de 30 días, español e inglés, exportar datos | Versión funcional; inicia la prueba cerrada en Android |
 | 5 | Pulido, accesibilidad, pruebas con grupos reales, TestFlight, capturas, textos de la ficha y política de privacidad | Versión candidata lista para revisión |
 | 6 | Envío a revisión, correcciones, publicación y primera campaña | App publicada en ambas tiendas |
 

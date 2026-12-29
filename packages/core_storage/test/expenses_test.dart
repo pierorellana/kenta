@@ -419,4 +419,27 @@ void main() {
       );
     });
   });
+
+  group('ExpenseRepository.earliestCreatedAt', () {
+    test(
+      'is null with no expenses, then the oldest one, deleted included',
+      () async {
+        final env = TestEnv();
+        final g = await env.group();
+        expect(await env.storage.expenses.earliestCreatedAt(), isNull);
+        final first = env.clock.now;
+        final firstId = await env.equalExpense(
+          g,
+          payer: 'Tú',
+          amountMinor: 1000,
+        );
+        env.clock.advance(const Duration(days: 3));
+        await env.equalExpense(g, payer: 'Tú', amountMinor: 2000);
+        expect(await env.storage.expenses.earliestCreatedAt(), first);
+        // Deleting the oldest does not hide when the data started to be used.
+        await env.storage.expenses.delete(firstId);
+        expect(await env.storage.expenses.earliestCreatedAt(), first);
+      },
+    );
+  });
 }

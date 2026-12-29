@@ -291,7 +291,7 @@ void main() {
     });
   });
 
-  testWidgets('archive, free limit, paywall, restart keeps everything', (
+  testWidgets('archive, trial end, paywall, restart keeps everything', (
     tester,
   ) async {
     await _runApp(tester, (phone) async {
@@ -307,20 +307,33 @@ void main() {
       await phone.restart();
       await _launch(tester, phone);
 
-      // The third group asks for Pro first.
+      // During the trial there is no group limit: the third one just opens.
       await _tap(tester, 'Nuevo grupo');
-      _see(r'Desbloquear por $3.99'); // the Paywall, with the store's price
-      await _tap(tester, 'Cerrar');
+      await _type(tester, 0, 'Tres');
+      await _tap(tester, 'Crear grupo');
+      expect(await phone.storage.groups.listSummaries(), hasLength(3));
+      await _tap(tester, 'Grupos');
 
-      // Archive one and the third fits.
+      // Archive one and reopen it: allowed while the trial runs.
       await _tap(tester, 'Uno');
       await _tap(tester, 'Personas');
       await _tap(tester, 'Archivar grupo');
       await _tap(tester, 'Archivar grupo');
+
+      // The trial ends: everything stays readable, a new group asks to unlock.
+      final now = DateTime.now().toUtc();
+      phone.store.setTrial(
+        start: now.subtract(const Duration(days: 31)),
+        now: now,
+      );
+      await _settle(tester);
       await _tap(tester, 'Nuevo grupo');
-      await _type(tester, 0, 'Tres');
-      await _tap(tester, 'Crear grupo');
-      expect(await phone.storage.groups.countTowardFreeLimit(), 2);
+      _see(r'Desbloquear por $3.99'); // the Paywall, with the store's price
+      await _tap(tester, 'Cerrar');
+      await _tap(tester, 'Dos');
+      _see('Desbloquear Kenta');
+      await tester.pageBack();
+      await _settle(tester);
 
       // Kill the app and open it again: nothing is lost.
       await phone.restart();

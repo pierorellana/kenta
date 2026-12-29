@@ -26,23 +26,62 @@ Future<void> makeGroups(
   });
 }
 
+/// Ends the trial: it started 31 days ago.
+void expire(FakeEntitlementService store) {
+  final now = DateTime.now().toUtc();
+  store.setTrial(start: now.subtract(const Duration(days: 31)), now: now);
+}
+
 void main() {
-  testWidgets('with two groups the counter says "2 de 2 gratis" and the '
-      'third one opens the Paywall', (tester) async {
+  testWidgets('during the trial there is no group limit and no Paywall', (
+    tester,
+  ) async {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
-    await makeGroups(tester, storage, 2);
+    await makeGroups(tester, storage, 3);
     final services = TestServices();
     await pumpKentaApp(tester, storage, services: services);
 
-    expect(find.text('2 de 2 gratis'), findsOneWidget);
+    expect(
+      find.text('Prueba de 30 días: empieza con tu primer gasto'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Nuevo grupo');
+    expect(find.text('Kenta Pro'), findsNothing);
+    expect(find.text('Crear grupo'), findsOneWidget);
+  });
+
+  testWidgets('the counter says how many days of trial are left', (
+    tester,
+  ) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await makeGroups(tester, storage, 1);
+    final fake = FakeEntitlementService();
+    final now = DateTime.now().toUtc();
+    fake.setTrial(start: now.subtract(const Duration(days: 4)), now: now);
+    await pumpKentaApp(tester, storage, services: TestServices(store: fake));
+
+    expect(find.text('Prueba: quedan 26 días'), findsOneWidget);
+  });
+
+  testWidgets('with the trial over, a new group opens the Paywall and the '
+      'groups that exist still open', (tester) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await makeGroups(tester, storage, 2);
+    final fake = FakeEntitlementService();
+    expire(fake);
+    await pumpKentaApp(tester, storage, services: TestServices(store: fake));
+
+    expect(find.text('Prueba terminada · solo lectura'), findsOneWidget);
     await tapText(tester, 'Nuevo grupo');
 
     expect(find.text('Kenta Pro'), findsOneWidget);
     expect(
       find.text(
-        'Ya usaste tus 2 grupos gratis. Desbloquea los que quieras con un '
-        'solo pago.',
+        'Tu prueba de 30 días terminó. Tus datos siguen aquí: desbloquea '
+        'Kenta con un solo pago para seguir agregando gastos.',
       ),
       findsOneWidget,
     );
@@ -50,18 +89,18 @@ void main() {
     expect(find.text(r'Desbloquear por $3.99'), findsOneWidget);
     expect(find.text('Restaurar compra'), findsOneWidget);
     expect(
-      find.text('Pago único. Tus grupos actuales nunca se bloquean.'),
+      find.text('Pago único. Tus datos nunca se bloquean.'),
       findsOneWidget,
     );
 
-    // Closing it creates nothing and locks nothing: both groups still open.
+    // Closing it creates nothing and locks nothing: groups still open.
     await tester.tap(find.bySemanticsLabel('Cerrar').first);
     await settle(tester);
     expect(find.text('Kenta Pro'), findsNothing);
     expect(find.text('Nombre'), findsNothing);
     await tapText(tester, 'Grupo 1');
     expect(find.text('Aún no hay gastos'), findsOneWidget);
-    expect(services.store.purchaseCalls, 0);
+    expect(fake.purchaseCalls, 0);
   });
 
   testWidgets('buying unlocks Pro and goes on to create the group', (
@@ -70,26 +109,28 @@ void main() {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
     await makeGroups(tester, storage, 2);
-    final services = TestServices();
-    await pumpKentaApp(tester, storage, services: services);
+    final fake = FakeEntitlementService();
+    expire(fake);
+    await pumpKentaApp(tester, storage, services: TestServices(store: fake));
 
     await tapText(tester, 'Nuevo grupo');
     await tapText(tester, r'Desbloquear por $3.99');
 
-    expect(services.store.isPro, isTrue);
-    expect(services.store.purchaseCalls, 1);
+    expect(fake.isPro, isTrue);
+    expect(fake.purchaseCalls, 1);
     expect(find.text('Kenta Pro'), findsNothing);
     expect(find.text('¡Listo! Kenta Pro está desbloqueado.'), findsOneWidget);
     // Straight on to the create-group form.
     expect(find.text('Crear grupo'), findsOneWidget);
   });
 
-  testWidgets('Pro users have no limit and no paywall', (tester) async {
+  testWidgets('Pro users have no trial counter and no paywall', (tester) async {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
     await makeGroups(tester, storage, 3);
-    final services = TestServices(store: FakeEntitlementService(pro: true));
-    await pumpKentaApp(tester, storage, services: services);
+    final fake = FakeEntitlementService(pro: true);
+    expire(fake); // the purchase wins over an old trial
+    await pumpKentaApp(tester, storage, services: TestServices(store: fake));
 
     expect(find.text('Pro'), findsOneWidget);
     await tapText(tester, 'Nuevo grupo');
@@ -106,6 +147,7 @@ void main() {
     final fake = FakeEntitlementService(
       nextPurchase: PurchaseOutcome.cancelled,
     );
+    expire(fake);
     await pumpKentaApp(tester, storage, services: TestServices(store: fake));
 
     await tapText(tester, 'Nuevo grupo');
@@ -132,6 +174,7 @@ void main() {
     addTearDown(() => tester.runAsync(storage.database.close));
     await makeGroups(tester, storage, 2);
     final fake = FakeEntitlementService();
+    expire(fake);
     await pumpKentaApp(tester, storage, services: TestServices(store: fake));
 
     await tapText(tester, 'Nuevo grupo');
@@ -156,45 +199,70 @@ void main() {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
     await makeGroups(tester, storage, 2);
-    await pumpKentaApp(
-      tester,
-      storage,
-      services: TestServices(store: FakeEntitlementService(price: null)),
-    );
+    final fake = FakeEntitlementService(price: null);
+    expire(fake);
+    await pumpKentaApp(tester, storage, services: TestServices(store: fake));
     await tapText(tester, 'Nuevo grupo');
-    expect(find.text('Desbloquear Kenta Pro'), findsOneWidget);
+    expect(find.text('Desbloquear Kenta'), findsOneWidget);
     expect(find.textContaining(r'$'), findsNothing);
   });
 
-  testWidgets('archiving frees a free slot; reopening at the limit asks for '
-      'Pro', (tester) async {
+  testWidgets('with the trial over a group is read-only: no add button, no '
+      'people editing, an unlock button instead', (tester) async {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
-    await makeGroups(tester, storage, 2);
+    await makeGroups(tester, storage, 1);
+    final fake = FakeEntitlementService();
+    expire(fake);
+    await pumpKentaApp(tester, storage, services: TestServices(store: fake));
+
+    await tapText(tester, 'Grupo 1');
+    expect(find.bySemanticsLabel('Añadir gasto'), findsNothing);
+    expect(
+      find.textContaining('Tu prueba terminó: solo lectura'),
+      findsOneWidget,
+    );
+    expect(find.text('Desbloquear Kenta'), findsOneWidget);
+
+    await tapText(tester, 'Personas');
+    expect(find.text('Agregar persona'), findsNothing);
+    expect(find.text('Archivar grupo'), findsNothing);
+
+    // Sharing the summary is still possible: the data is the person's.
+    await tapText(tester, 'Saldos');
+    expect(find.text('Compartir resumen'), findsOneWidget);
+
+    // Buying while the group is open lifts the lock on the spot.
+    await tapText(tester, 'Gastos');
+    await tapText(tester, 'Desbloquear Kenta');
+    await tapText(tester, r'Desbloquear por $3.99');
+    expect(find.text('Desbloquear Kenta'), findsNothing);
+    expect(find.bySemanticsLabel('Añadir gasto'), findsWidgets);
+  });
+
+  testWidgets('an archived group reopens during the trial, but not after', (
+    tester,
+  ) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await makeGroups(tester, storage, 1);
     final fake = FakeEntitlementService();
     await pumpKentaApp(tester, storage, services: TestServices(store: fake));
 
-    // Archive "Grupo 1" from its menu.
     await tapText(tester, 'Grupo 1');
     await tapText(tester, 'Personas');
     await tapText(tester, 'Archivar grupo');
     await tapText(tester, 'Archivar grupo'); // the confirmation button
     expect(find.text('Grupo archivado'), findsOneWidget);
-    expect(find.text('1 de 2 gratis'), findsOneWidget);
     expect(find.text('ARCHIVADOS'), findsOneWidget);
 
-    // A third group is now allowed without paying (only one is active).
-    await tapText(tester, 'Nuevo grupo');
-    expect(find.text('Kenta Pro'), findsNothing);
-    expect(find.text('Crear grupo'), findsOneWidget);
-    await tapText(tester, 'Cancelar');
-    await makeGroups(tester, storage, 1, prefix: 'Extra'); // two active again
-    await settle(tester);
-
-    // Reopening the archived one would be a third active group.
     await tapText(tester, 'Grupo 1');
-    await tapText(tester, 'Reabrir grupo');
-    expect(find.text('Kenta Pro'), findsOneWidget);
+    expect(find.text('Reabrir grupo'), findsOneWidget);
+
+    expire(fake);
+    await settle(tester);
+    expect(find.text('Reabrir grupo'), findsNothing);
+    expect(find.text('Desbloquear Kenta'), findsOneWidget);
   });
 
   for (final (name, locale, theme, scale, size) in [
@@ -218,6 +286,8 @@ void main() {
       final storage = memoryStorage();
       addTearDown(() => tester.runAsync(storage.database.close));
       await makeGroups(tester, storage, 2);
+      final fake = FakeEntitlementService();
+      expire(fake);
       await pumpKentaApp(
         tester,
         storage,
@@ -225,7 +295,7 @@ void main() {
         themeMode: theme,
         textScale: scale,
         size: size,
-        services: TestServices(),
+        services: TestServices(store: fake),
       );
       await tapText(
         tester,

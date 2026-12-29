@@ -22,10 +22,18 @@ Future<void> editPerson(
 /// payment details go into the summary that gets shared), plus what you do
 /// to the group as a whole.
 class PeopleTab extends StatelessWidget {
-  const PeopleTab({required this.ledger, required this.onArchive, super.key});
+  const PeopleTab({
+    required this.ledger,
+    required this.onArchive,
+    this.locked = false,
+    super.key,
+  });
 
   final GroupLedger ledger;
   final VoidCallback onArchive;
+
+  /// Trial over: people can be read, not changed.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -46,23 +54,25 @@ class PeopleTab extends StatelessWidget {
                 subtitle: m.paymentInfo.trim().isEmpty
                     ? s.noPaymentInfo
                     : m.paymentInfo.trim(),
-                showChevron: true,
-                onTap: () => editPerson(context, groupId, m),
+                showChevron: !locked,
+                onTap: locked ? null : () => editPerson(context, groupId, m),
                 semanticLabel:
                     '${m.name}, '
                     '${m.paymentInfo.trim().isEmpty ? s.noPaymentInfo : m.paymentInfo.trim()}',
               ),
           ],
         ),
-        const SizedBox(height: 12),
-        SecondaryButton(
-          label: s.addPerson,
-          icon: KentaIcon.plus,
-          onPressed: () => editPerson(context, groupId),
-        ),
+        if (!locked) ...[
+          const SizedBox(height: 12),
+          SecondaryButton(
+            label: s.addPerson,
+            icon: KentaIcon.plus,
+            onPressed: () => editPerson(context, groupId),
+          ),
+        ],
         // Sharing the summary lives in Saldos and reopening a finished group
         // in Gastos: here only what has no other home.
-        if (!archived) ...[
+        if (!archived && !locked) ...[
           const SizedBox(height: 28),
           SectionHeader(s.groupMenuTitle),
           InsetList(

@@ -31,8 +31,8 @@ Future<ExpenseDetail> expenseNamed(
 }
 
 void main() {
-  testWidgets('free: adding a photo opens the Paywall and nothing is asked '
-      'from the camera', (tester) async {
+  testWidgets('trial: adding a photo goes straight to the camera options, '
+      'with no Paywall', (tester) async {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
     await seedGroup(tester, storage);
@@ -42,18 +42,9 @@ void main() {
 
     expect(find.text('Añadir foto del recibo'), findsOneWidget);
     await tapText(tester, 'Añadir foto del recibo');
-    expect(find.text('Kenta Pro'), findsOneWidget);
-    expect(
-      find.text(
-        'Guardar fotos de recibos es una función Pro. Desbloquéala con un '
-        'solo pago.',
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.bySemanticsLabel('Cerrar').first);
-    await settle(tester);
+    expect(find.text('Kenta Pro'), findsNothing);
+    expect(find.text('Tomar foto'), findsOneWidget);
     expect(services.camera.asked, isEmpty);
-    expect(find.text('Foto del recibo'), findsNothing);
   });
 
   testWidgets('Pro: take a photo, save, and it is stored by relative path', (

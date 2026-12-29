@@ -55,23 +55,6 @@ void main() {
     });
   });
 
-  group('free limit count', () {
-    test('counts active groups only: not archived, not deleted', () async {
-      final env = TestEnv();
-      final a = await env.group(name: 'A');
-      final b = await env.group(name: 'B');
-      final c = await env.group(name: 'C');
-      expect(await env.storage.groups.countTowardFreeLimit(), 3);
-      await env.storage.groups.archive(a.id);
-      expect(await env.storage.groups.countTowardFreeLimit(), 2);
-      await env.storage.groups.deleteGroup(b.id);
-      expect(await env.storage.groups.countTowardFreeLimit(), 1);
-      await env.storage.groups.unarchive(a.id);
-      expect(await env.storage.groups.countTowardFreeLimit(), 2);
-      expect(c.id, isNotEmpty);
-    });
-  });
-
   group('group lifecycle', () {
     test('a deleted group disappears from reads but keeps its row', () async {
       final env = TestEnv();

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:core_l10n/core_l10n.dart';
-import 'package:core_paywall/core_paywall.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/services.dart';
@@ -137,23 +136,15 @@ class _GroupScreenState extends State<GroupScreen> {
     KentaPageRoute<void>(builder: (_) => ShareScreen(groupId: widget.groupId)),
   );
 
-  /// Reopening makes the group count again, like creating one: if the free
-  /// slots are taken, this is a moment for the Paywall.
+  /// Brings an archived group back. Only offered while the person can
+  /// change things (during the trial or once unlocked).
   Future<void> _reopen() async {
     final s = KentaStrings.of(context);
-    final storage = context.storage;
-    final counted = await storage.groups.countTowardFreeLimit();
-    if (!mounted) return;
-    if (!FreePlan.canCreateGroup(
-      countedGroups: counted,
-      isPro: context.entitlement.isPro,
-    )) {
-      if (!await ensurePro(context, ProFeature.unlimitedGroups)) return;
-      if (!mounted) return;
-    }
-    await storage.groups.unarchive(widget.groupId);
+    await context.storage.groups.unarchive(widget.groupId);
     if (mounted) KentaToast.show(context, message: s.groupReopenedToast);
   }
+
+  Future<void> _unlock() => ensurePro(context, null);
 
   Future<void> _archive() async {
     final s = KentaStrings.of(context);
@@ -178,7 +169,17 @@ class _GroupScreenState extends State<GroupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The trial ending (or the purchase) changes what can be done while the
+    // screen is open.
+    return ListenableBuilder(
+      listenable: context.entitlement,
+      builder: (context, _) => _buildGroup(context),
+    );
+  }
+
+  Widget _buildGroup(BuildContext context) {
     final s = KentaStrings.of(context);
+    final canEdit = context.entitlement.access.canEdit;
     return StreamBuilder<GroupLedger?>(
       stream: _ledger,
       builder: (context, ledgerSnapshot) {
@@ -200,14 +201,16 @@ class _GroupScreenState extends State<GroupScreen> {
         }
         final currency = currencyOf(ledger.group.baseCurrency);
         // An archived group is finished: it can be read and shared, not
-        // changed, until it is reopened.
-        final readOnly = ledger.group.archivedAt != null;
+        // changed, until it is reopened. With the trial over, every group is
+        // like that until Kenta is unlocked.
+        final archived = ledger.group.archivedAt != null;
+        final readOnly = archived || !canEdit;
         return KentaScaffold(
           animateEntrance: true,
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Header(ledger: ledger),
+              _Header(ledger: ledger, expired: !canEdit),
               // The expenses stream stays subscribed on every tab (these
               // streams can be listened to only once, and switching tabs
               // must not tear the subscription down).
@@ -219,7 +222,8 @@ class _GroupScreenState extends State<GroupScreen> {
                     currency: currency,
                     expenses: snapshot.data,
                     onOpen: readOnly ? null : (e) => _openExpense(ledger, e),
-                    onReopen: readOnly ? _reopen : null,
+                    onReopen: archived && canEdit ? _reopen : null,
+                    onUnlock: canEdit ? null : _unlock,
                   ),
                   1 => _BalancesTab(
                     ledger: ledger,
@@ -230,7 +234,11 @@ class _GroupScreenState extends State<GroupScreen> {
                     onRemind: (debtor, minor) =>
                         _remind(ledger, debtor, minor, currency),
                   ),
-                  _ => PeopleTab(ledger: ledger, onArchive: _archive),
+                  _ => PeopleTab(
+                    ledger: ledger,
+                    onArchive: _archive,
+                    locked: !canEdit,
+                  ),
                 },
               ),
             ],
@@ -278,9 +286,12 @@ class _GroupScreenState extends State<GroupScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.ledger});
+  const _Header({required this.ledger, required this.expired});
 
   final GroupLedger ledger;
+
+  /// The trial is over: say why nothing can be changed.
+  final bool expired;
 
   @override
   Widget build(BuildContext context) {
@@ -306,6 +317,13 @@ class _Header extends StatelessWidget {
             style: theme.text.caption.copyWith(fontSize: 14),
           ),
         ],
+        if (expired) ...[
+          const SizedBox(height: 8),
+          Text(
+            s.trialEndedHint,
+            style: theme.text.caption.copyWith(fontSize: 14),
+          ),
+        ],
         const SizedBox(height: 4),
         Text(
           '${namesLine(s, ledger.members)} · ${ledger.group.baseCurrency}',
@@ -324,6 +342,7 @@ class _ExpensesTab extends StatelessWidget {
     required this.expenses,
     required this.onOpen,
     this.onReopen,
+    this.onUnlock,
   });
 
   final GroupLedger ledger;
@@ -332,6 +351,9 @@ class _ExpensesTab extends StatelessWidget {
 
   /// Archived group: the way to bring it back, shown under the list.
   final VoidCallback? onReopen;
+
+  /// Trial over: the way to unlock Kenta, shown under the list.
+  final VoidCallback? onUnlock;
 
   /// Null in an archived group: the rows are for reading only.
   final ValueChanged<ExpenseDetail>? onOpen;
@@ -402,6 +424,10 @@ class _ExpensesTab extends StatelessWidget {
         if (onReopen != null) ...[
           const SizedBox(height: 20),
           PrimaryButton(label: s.unarchiveGroup, onPressed: onReopen),
+        ],
+        if (onUnlock != null) ...[
+          const SizedBox(height: 20),
+          PrimaryButton(label: s.unlockNoPrice, onPressed: onUnlock),
         ],
       ],
     );

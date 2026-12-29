@@ -1,10 +1,11 @@
 import 'package:core_paywall/core_paywall.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
 
 void main() {
-  testWidgets('free: the Currency row opens the Paywall and changes nothing', (
+  testWidgets('trial: the Currency row opens the list straight away', (
     tester,
   ) async {
     final storage = memoryStorage();
@@ -15,20 +16,11 @@ void main() {
     await tapText(tester, 'Viaje a Cuenca');
     await tapText(tester, 'Añadir gasto');
     await tapText(tester, 'Más opciones');
-    expect(find.text('USD · Dólar estadounidense · Pro'), findsOneWidget);
+    // No "Pro" badge during the trial.
+    expect(find.text('USD · Dólar estadounidense'), findsOneWidget);
     await tapText(tester, 'Moneda');
-    expect(find.text('Kenta Pro'), findsOneWidget);
-    expect(
-      find.text(
-        'Gastos en otra moneda es una función Pro. Desbloquéala con un solo '
-        'pago.',
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.bySemanticsLabel('Cerrar').first);
-    await settle(tester);
-    expect(find.text('Moneda'), findsOneWidget);
-    expect(find.text('1 EUR equivale a'), findsNothing);
+    expect(find.text('Kenta Pro'), findsNothing);
+    expect(find.text('Euro'), findsOneWidget);
   });
 
   testWidgets('Pro: an expense in euros with a rate, converted once', (
@@ -110,5 +102,32 @@ void main() {
     await tapText(tester, 'Saldos');
     // "Tú" paid 68 + 110 and owes a quarter of 178.
     expect(find.text(r'Te deben $133.50'), findsOneWidget);
+  });
+
+  testWidgets('Pro: the picker lists every currency and the search finds one', (
+    tester,
+  ) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await seedGroup(tester, storage);
+    final services = TestServices(store: FakeEntitlementService(pro: true));
+    await pumpKentaApp(tester, storage, services: services);
+
+    await tapText(tester, 'Viaje a Cuenca');
+    await tapText(tester, 'Añadir gasto');
+    await tapText(tester, 'Más opciones');
+    await tapText(tester, 'Moneda');
+    // The search field is the first (and only) editable text in the sheet.
+    await tester.enterText(find.byType(EditableText).last, 'kuwait');
+    await settle(tester);
+    expect(find.text('Dinar kuwaití'), findsOneWidget);
+    expect(find.text('Euro'), findsNothing);
+    await tester.enterText(find.byType(EditableText).last, 'zzzz');
+    await settle(tester);
+    expect(find.text('No hay monedas con ese nombre'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText).last, 'yen');
+    await settle(tester);
+    await tapText(tester, 'Yen japonés');
+    expect(find.text('1 JPY equivale a'), findsOneWidget);
   });
 }

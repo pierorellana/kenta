@@ -58,7 +58,9 @@ void main() {
     expect(find.textContaining('solo lectura'), findsNothing);
   });
 
-  testWidgets('reopening at the free limit asks for Pro first', (tester) async {
+  testWidgets('reopening does not depend on how many groups are active', (
+    tester,
+  ) async {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
     await archivedGroup(tester, storage);
@@ -75,6 +77,7 @@ void main() {
     await pumpKentaApp(tester, storage);
     await tapText(tester, 'Viaje a Cuenca');
     await tapText(tester, 'Reabrir grupo');
-    expect(find.text('Kenta Pro'), findsOneWidget);
+    expect(find.text('Kenta Pro'), findsNothing);
+    expect(find.text('Grupo reabierto'), findsOneWidget);
   });
 }

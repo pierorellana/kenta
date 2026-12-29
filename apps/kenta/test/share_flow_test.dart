@@ -91,26 +91,45 @@ void main() {
     expect(file.bytes.sublist(1, 4), 'PNG'.codeUnits);
   });
 
-  testWidgets('the PDF asks for Pro first, then shares a PDF', (tester) async {
+  testWidgets('during the trial the PDF goes out right away', (tester) async {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
     await seedGroup(tester, storage);
-    final fake = FakeEntitlementService();
-    final services = TestServices(store: fake);
+    final services = TestServices();
     await pumpKentaApp(tester, storage, services: services);
 
     await openGroupMenu(tester);
     await tapText(tester, 'Compartir resumen');
     await tapText(tester, 'Compartir como PDF');
-
-    // Free: the Paywall says why, and nothing was shared.
-    expect(find.text('Kenta Pro'), findsOneWidget);
-    expect(
-      find.text(
-        'El resumen en PDF es una función Pro. Desbloquéala con un solo pago.',
-      ),
-      findsOneWidget,
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
     );
+    await settle(tester);
+
+    expect(find.text('Kenta Pro'), findsNothing);
+    final file = services.share.files.single;
+    expect(file.mimeType, 'application/pdf');
+    expect(utf8.decode(file.bytes.sublist(0, 4)), '%PDF');
+  });
+
+  testWidgets('with the trial over the PDF asks to unlock first, then shares '
+      'it', (tester) async {
+    final storage = memoryStorage();
+    addTearDown(() => tester.runAsync(storage.database.close));
+    await seedGroup(tester, storage);
+    final fake = FakeEntitlementService();
+    final now = DateTime.now().toUtc();
+    fake.setTrial(start: now.subtract(const Duration(days: 40)), now: now);
+    final services = TestServices(store: fake);
+    await pumpKentaApp(tester, storage, services: services);
+
+    // Reading and sharing the group stay possible after the trial.
+    await openGroupMenu(tester);
+    await tapText(tester, 'Compartir resumen');
+    await tapText(tester, 'Compartir como PDF');
+
+    expect(find.text('Kenta Pro'), findsOneWidget);
+    expect(find.textContaining('Tu prueba de 30 días terminó'), findsOneWidget);
     expect(services.share.files, isEmpty);
 
     // Unlock: the PDF goes out right away.
@@ -122,7 +141,6 @@ void main() {
     final file = services.share.files.single;
     expect(file.mimeType, 'application/pdf');
     expect(file.name, 'kenta-viaje-a-cuenca.pdf');
-    expect(utf8.decode(file.bytes.sublist(0, 4)), '%PDF');
   });
 
   testWidgets('removing the watermark is a Pro feature too', (tester) async {

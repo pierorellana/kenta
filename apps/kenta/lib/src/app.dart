@@ -42,13 +42,29 @@ class KentaApp extends StatefulWidget {
   State<KentaApp> createState() => _KentaAppState();
 }
 
-class _KentaAppState extends State<KentaApp> {
+class _KentaAppState extends State<KentaApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // Reads the local copy and connects to the store in the background; the
     // app never waits for the store.
     unawaited(widget.services.entitlement.start());
+    unawaited(widget.services.trial?.refresh());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Coming back to the app is when a day may have passed.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(widget.services.trial?.refresh());
+    }
   }
 
   late final Stream<String?> _theme = widget.storage.settings.watch(

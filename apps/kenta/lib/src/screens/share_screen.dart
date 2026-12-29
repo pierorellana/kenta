@@ -167,7 +167,7 @@ class _ShareScreenState extends State<ShareScreen> {
                         s.shareAsPdf,
                         () => _asPdf(data),
                         busy: _busy,
-                        pro: !entitlement.isPro,
+                        pro: !entitlement.access.allows(ProFeature.pdfSummary),
                       ),
                     ],
                   ),

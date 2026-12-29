@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:core_l10n/core_l10n.dart';
+import 'package:core_paywall/core_paywall.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -50,7 +51,8 @@ class ReceiptField extends StatelessWidget {
               ),
               const SizedBox(width: 14),
               Expanded(child: Text(s.receiptAdd, style: theme.text.body)),
-              if (!context.entitlement.isPro) KentaChip(s.proBadge),
+              if (!context.entitlement.access.allows(ProFeature.receiptPhotos))
+                KentaChip(s.proBadge),
             ],
           ),
         ),

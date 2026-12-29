@@ -23,7 +23,7 @@ Kenta te dice quién le debe a quién después de un viaje, una cena o un depart
 • Español e inglés, modo claro y oscuro, letra grande.
 • Respaldo gratis: exporta tus datos cuando quieras.
 
-Gratis hasta 2 grupos. Con un solo pago de Kenta Pro (sin suscripción): grupos ilimitados, resumen en PDF sin marca, gastos en otras monedas y fotos de recibos. Un grupo que ya creaste nunca se bloquea.
+Pruébala 30 días con todo desbloqueado: grupos ilimitados, todas las monedas, fotos de recibos y resumen en PDF. La prueba empieza cuando guardas tu primer gasto. Después, con un solo pago (sin suscripción) sigues agregando gastos y quitas la marca de los resúmenes. Tus datos nunca se bloquean: sin pagar puedes ver, compartir y exportar todo.
 
 ## English
 
@@ -46,7 +46,7 @@ Kenta tells you who owes whom after a trip, a dinner or a shared flat, in second
 • Spanish and English, light and dark mode, large text.
 • Free backup: export your data any time.
 
-Free for up to 2 groups. One payment for Kenta Pro (no subscription): unlimited groups, PDF summary without the watermark, other currencies and receipt photos. A group you already created is never locked.
+Try it for 30 days with everything unlocked: unlimited groups, every currency, receipt photos and PDF summaries. The trial starts when you save your first expense. After that, one payment (no subscription) lets you keep adding expenses and removes the watermark from summaries. Your data is never locked: without paying you can still view, share and export everything.
 
 ## Capturas (de la lista del plan)
 

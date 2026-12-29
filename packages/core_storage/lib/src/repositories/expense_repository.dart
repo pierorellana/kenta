@@ -11,6 +11,17 @@ class ExpenseRepository {
   ExpenseRepository(this._db, this._clock, this._ids);
 
   final KentaDatabase _db;
+
+  /// When the oldest expense in the database was created, **deleted ones
+  /// included**; null when there is none. A backup that is restored keeps the
+  /// original dates, so this is also when the data first started to be used
+  /// (the free trial is anchored to it).
+  Future<DateTime?> earliestCreatedAt() async {
+    final oldest = _db.expenses.createdAt.min();
+    final query = _db.selectOnly(_db.expenses)..addColumns([oldest]);
+    return query.map((row) => row.read(oldest)).getSingleOrNull();
+  }
+
   final Clock _clock;
   final IdGenerator _ids;
 

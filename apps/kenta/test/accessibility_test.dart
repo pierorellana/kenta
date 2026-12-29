@@ -44,7 +44,7 @@ Future<void> walkMore(WidgetTester tester) async {
   await tester.tap(find.bySemanticsLabel('Ajustes').first);
   await settle(tester);
   await checkScreen(tester, 'settings');
-  await tapText(tester, 'Desbloquear Kenta Pro');
+  await tapText(tester, 'Desbloquear Kenta');
   await checkScreen(tester, 'paywall');
   await tester.tap(find.bySemanticsLabel('Cerrar').first);
   await settle(tester);

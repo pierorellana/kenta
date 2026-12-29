@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'plan.dart';
+
 /// Resultado de comprar o restaurar.
 enum PurchaseOutcome {
   /// Se desbloqueó Pro ahora.
@@ -35,8 +37,30 @@ enum PurchaseOutcome {
 /// [UnlockedEntitlementService] (todo Pro, solo con una bandera de
 /// compilación para capturas y demostraciones).
 abstract class EntitlementService extends ChangeNotifier {
-  /// Si Pro está desbloqueado. Con la copia local es válido sin internet.
+  /// Si la compra única está hecha. Con la copia local es válido sin internet.
   bool get isPro;
+
+  Access _trial = AccessRules.resolve(
+    purchased: false,
+    trialStart: null,
+    now: DateTime.now(),
+  );
+
+  /// Qué se puede hacer ahora: compra, prueba vigente o prueba terminada.
+  Access get access => isPro ? Access.purchased : _trial;
+
+  /// Fija el estado de la prueba. [start] es el primer gasto guardado (null si
+  /// no hay) y [now] la hora que la app da por buena (nunca va hacia atrás).
+  void setTrial({required DateTime? start, required DateTime now}) {
+    final next = AccessRules.resolve(
+      purchased: false,
+      trialStart: start,
+      now: now,
+    );
+    if (next == _trial) return;
+    _trial = next;
+    notifyListeners();
+  }
 
   /// Precio tal como lo devuelve la tienda ("$3.99", "3,99 €"). `null` si
   /// aún no se sabe: nunca se inventa un precio.

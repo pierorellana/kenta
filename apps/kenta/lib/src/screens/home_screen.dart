@@ -27,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _opening = false;
 
   Future<void> _newGroup() async {
-    // One tap, one screen: the limit check below takes a moment.
+    // One tap, one screen: the Paywall or the form takes a moment to open.
     if (_opening) return;
     _opening = true;
     try {
@@ -38,15 +38,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _startNewGroup() async {
-    final counted = await context.storage.groups.countTowardFreeLimit();
-    if (!mounted) return;
-    // The only moment the limit applies: creating the next group. A group
-    // that already exists is never locked.
-    if (!FreePlan.canCreateGroup(
-      countedGroups: counted,
-      isPro: context.entitlement.isPro,
-    )) {
-      if (!await ensurePro(context, ProFeature.unlimitedGroups)) return;
+    // No limit on groups: only when the trial is over is a new one locked.
+    // A group that already exists is never locked out of reading.
+    if (!context.entitlement.access.canEdit) {
+      if (!await ensurePro(context, ProFeature.newGroup)) return;
       if (!mounted) return;
     }
     final id = await Navigator.of(context).push<String>(
@@ -96,10 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 EmptyState(title: s.homeEmptyTitle, hint: s.homeEmptyHint)
               else ...[
                 if (groups.isNotEmpty) ...[
-                  SectionHeader(
-                    s.yourGroups,
-                    trailing: _PlanCounter(used: groups.length),
-                  ),
+                  SectionHeader(s.yourGroups, trailing: const _PlanStatus()),
                   InsetList(
                     dividerIndent: 78,
                     children: [
@@ -151,11 +143,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// "1 de 2 gratis" for the free plan, "Pro" once unlocked.
-class _PlanCounter extends StatelessWidget {
-  const _PlanCounter({required this.used});
-
-  final int used;
+/// Where the person stands: days left of the trial, "Pro" once unlocked, or
+/// that the trial is over.
+class _PlanStatus extends StatelessWidget {
+  const _PlanStatus();
 
   @override
   Widget build(BuildContext context) {
@@ -163,15 +154,13 @@ class _PlanCounter extends StatelessWidget {
     final entitlement = context.entitlement;
     return ListenableBuilder(
       listenable: entitlement,
-      builder: (context, _) => Text(
-        entitlement.isPro
-            ? s.proBadge
-            : s.freeGroupsCounter(
-                used < kFreeGroupLimit ? used : kFreeGroupLimit,
-                kFreeGroupLimit,
-              ),
-        style: context.kenta.text.caption.copyWith(fontSize: 14),
-      ),
+      builder: (context, _) {
+        final text = accessStatusText(s, entitlement.access);
+        return Text(
+          text,
+          style: context.kenta.text.caption.copyWith(fontSize: 14),
+        );
+      },
     );
   }
 }

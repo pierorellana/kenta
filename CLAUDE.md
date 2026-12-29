@@ -1,7 +1,7 @@
 # Kenta · guía para trabajar en este repo
 
 App móvil (iOS y Android) para dividir gastos. **Sin cuenta, sin internet, sin servidor.**
-Todos los datos viven en el teléfono. Modelo: 2 grupos gratis + compra única `pro_unlock` (USD 3.99).
+Todos los datos viven en el teléfono. Modelo: prueba de 30 días con todo desbloqueado (empieza al guardar el primer gasto) + compra única `pro_unlock` (USD 3.99); sin compra, después de la prueba queda en solo lectura.
 
 Fuentes de verdad: `docs/plan/` (qué hace) y el código de `core_ui` (cómo se ve; `docs/diseno/` es el diseño inicial, solo histórico). Decisiones y desviaciones, que mandan sobre el plan: `docs/decisiones.md` (las marcadas «Sustituida» ya no valen).
 Idioma: documentación y respuestas en **español**; código (clases, variables, commits) en **inglés**; textos de UI en ARB (`es` y `en`).
@@ -52,8 +52,8 @@ cd apps/kenta && fvm flutter run --release -d <id>
 
 ## Negocio
 
-- `kFreeGroupLimit = 2`; archivados no cuentan. **Un grupo ya creado nunca se bloquea.** El Paywall solo al crear el 3.er grupo o tocar una función Pro.
-- Pro se consulta solo vía `context.entitlement` (`EntitlementService`); funciones Pro pasan por `ensurePro(context, ProFeature)`. Demos sin tienda: `--dart-define=KENTA_PRO=true`. Servicios del sistema (compartir, archivos, cámara) por `KentaServices` (`context.services`), con dobles en `test/harness.dart`. Ver `docs/decisiones.md` #69–#81.
+- `kTrialDays = 30`; no hay límite de grupos. **Los datos nunca se bloquean:** pasada la prueba sin compra, todo se ve, se comparte el resumen y se exporta el respaldo; no se crea ni edita nada. El Paywall solo cuando la prueba terminó o para quitar la marca (`ProFeature.noWatermark`, solo con compra). El inicio de la prueba lo calcula `TrialController` (el más antiguo entre ajustes, Keychain de iOS y gasto más antiguo; reloj que no retrocede). Ver `docs/decisiones.md` #125–#128.
+- El acceso se consulta solo vía `context.entitlement` (`EntitlementService.access`, `isPro`); lo que exige acceso pasa por `ensurePro(context, ProFeature)`. Demos sin tienda: `--dart-define=KENTA_PRO=true`. Servicios del sistema (compartir, archivos, cámara) por `KentaServices` (`context.services`), con dobles en `test/harness.dart`. Ver `docs/decisiones.md` #69–#81.
 - Precio siempre el que devuelve la tienda. Sin anuncios, analítica, Firebase ni SDK con red. Sin permiso de internet innecesario.
 
 ## Diseño

@@ -178,7 +178,7 @@ void main() {
     expect(find.textContaining('respaldo válido'), findsNothing);
   });
 
-  testWidgets('Pro: Ajustes has one row to unlock; restoring lives in the '
+  testWidgets('Ajustes has one row to unlock; restoring lives in the '
       'Paywall', (tester) async {
     final storage = memoryStorage();
     addTearDown(() => tester.runAsync(storage.database.close));
@@ -192,7 +192,7 @@ void main() {
 
     // The unlock row opens the Paywall with the general reason, and the
     // Paywall (where the store expects it) keeps "Restaurar compra".
-    await tapText(tester, 'Desbloquear Kenta Pro');
+    await tapText(tester, 'Desbloquear Kenta');
     expect(
       find.text('Desbloquea todo Kenta con un solo pago.'),
       findsOneWidget,

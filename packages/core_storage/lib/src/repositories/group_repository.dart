@@ -114,15 +114,6 @@ class GroupRepository {
     );
   }
 
-  /// Groups that count towards the free limit: not archived, not deleted.
-  Future<int> countTowardFreeLimit() async {
-    final count = _db.groups.id.count();
-    final query = _db.selectOnly(_db.groups)
-      ..addColumns([count])
-      ..where(_db.groups.deletedAt.isNull() & _db.groups.archivedAt.isNull());
-    return (await query.map((row) => row.read(count)).getSingle()) ?? 0;
-  }
-
   /// All non-deleted groups for the Home screen: active first, then archived,
   /// each by most recent activity.
   Future<List<GroupSummary>> listSummaries() async {

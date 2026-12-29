@@ -49,6 +49,36 @@ void main() {
       expect(currencyByCode('CLP')!.decimals, 0);
     });
 
+    test('the table is the full active ISO 4217 list, with unique codes', () {
+      final codes = kCurrencies.map((c) => c.code).toList();
+      expect(codes.toSet().length, codes.length);
+      expect(codes.length, greaterThan(140));
+      for (final c in kCurrencies) {
+        expect(RegExp(r'^[A-Z]{3}$').hasMatch(c.code), isTrue, reason: c.code);
+        expect(c.symbol, isNotEmpty, reason: c.code);
+        expect(c.name, isNotEmpty, reason: c.code);
+        expect(const [0, 2, 3].contains(c.decimals), isTrue, reason: c.code);
+      }
+    });
+
+    test('zero- and three-decimal currencies format and convert exactly', () {
+      final kwd = currencyByCode('KWD')!;
+      final vnd = currencyByCode('VND')!;
+      expect(kwd.decimals, 3);
+      expect(vnd.decimals, 0);
+      expect(MoneyFormatter().format(1234567, kwd), '${kwd.symbol}1,234.567');
+      // 10.500 KWD at 3.25 USD per KWD = 34.125 -> 34.13 (rounded once).
+      expect(
+        convertToBase(
+          amountMinor: 10500,
+          rateScaled: 3250000,
+          fromDecimals: kwd.decimals,
+          toDecimals: usd.decimals,
+        ),
+        3413,
+      );
+    });
+
     test('unknown code returns null', () {
       expect(currencyByCode('XXX'), isNull);
     });

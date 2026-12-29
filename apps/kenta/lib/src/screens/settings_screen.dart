@@ -221,7 +221,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 else
                   ListRow(
                     title: s.unlockNoPrice,
-                    subtitle: '${s.oneTimePayment} · ${s.noSubscription}',
+                    subtitle:
+                        '${accessStatusText(s, entitlement.access)}'
+                        ' · ${s.oneTimePayment}',
                     showChevron: true,
                     onTap: () => ensurePro(context, null),
                   ),

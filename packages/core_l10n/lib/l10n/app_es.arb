@@ -183,19 +183,11 @@
   "currency": "Moneda",
   "createGroup": "Crear grupo",
   "proTitle": "Kenta Pro",
-  "paywallLead": "Ya usaste tus {limit} grupos gratis. Desbloquea los que quieras con un solo pago.",
-  "@paywallLead": {
-    "placeholders": {
-      "limit": {
-        "type": "int"
-      }
-    }
-  },
   "oneTimePayment": "pago único",
   "noSubscription": "sin suscripción",
-  "proBenefitGroups": "Grupos ilimitados",
+  "proBenefitGroups": "Seguir agregando grupos y gastos",
   "proBenefitPdf": "Resumen en PDF sin marca",
-  "proBenefitMore": "Monedas y fotos de recibos",
+  "proBenefitMore": "Todas las monedas y fotos de recibos",
   "unlockFor": "Desbloquear por {price}",
   "@unlockFor": {
     "description": "El precio siempre viene de la tienda",
@@ -205,7 +197,7 @@
       }
     }
   },
-  "paywallNote": "Pago único. Tus grupos actuales nunca se bloquean.",
+  "paywallNote": "Pago único. Tus datos nunca se bloquean.",
   "restorePurchase": "Restaurar compra",
   "done": "Listo",
   "save": "Guardar",
@@ -236,6 +228,8 @@
       }
     }
   },
+  "currencySearchHint": "Buscar moneda o código",
+  "currencyNoResults": "No hay monedas con ese nombre",
   "currencyPickerTitle": "Moneda del grupo",
   "groupNameRequired": "Escribe un nombre para el grupo",
   "duplicateName": "Hay dos personas con el mismo nombre",
@@ -392,7 +386,7 @@
   "noSharesHint": "Asigna al menos una parte",
   "negativeValueHint": "No se permiten valores negativos",
   "saveExpenseFailed": "No se pudo guardar el gasto. Intenta de nuevo.",
-  "currencyName": "{code, select, USD{Dólar estadounidense} EUR{Euro} GBP{Libra esterlina} MXN{Peso mexicano} COP{Peso colombiano} PEN{Sol peruano} ARS{Peso argentino} CLP{Peso chileno} BRL{Real brasileño} BOB{Boliviano} UYU{Peso uruguayo} PYG{Guaraní paraguayo} CRC{Colón costarricense} GTQ{Quetzal guatemalteco} DOP{Peso dominicano} CAD{Dólar canadiense} AUD{Dólar australiano} CHF{Franco suizo} JPY{Yen japonés} KRW{Won surcoreano} other{{code}}}",
+  "currencyName": "{code, select, USD{Dólar estadounidense} EUR{Euro} GBP{Libra esterlina} MXN{Peso mexicano} COP{Peso colombiano} PEN{Sol peruano} ARS{Peso argentino} CLP{Peso chileno} BRL{Real brasileño} BOB{Boliviano} UYU{Peso uruguayo} PYG{Guaraní paraguayo} CRC{Colón costarricense} GTQ{Quetzal guatemalteco} DOP{Peso dominicano} CAD{Dólar canadiense} AUD{Dólar australiano} CHF{Franco suizo} JPY{Yen japonés} KRW{Won surcoreano} AED{Dírham de los Emiratos} AFN{Afgani afgano} ALL{Lek albanés} AMD{Dram armenio} AOA{Kwanza angoleño} AWG{Florín arubeño} AZN{Manat azerbaiyano} BAM{Marco convertible bosnio} BBD{Dólar barbadense} BDT{Taka bangladesí} BHD{Dinar bareiní} BIF{Franco burundés} BMD{Dólar bermudeño} BND{Dólar de Brunéi} BSD{Dólar bahameño} BTN{Ngultrum butanés} BWP{Pula botsuano} BYN{Rublo bielorruso} BZD{Dólar beliceño} CDF{Franco congoleño} CNY{Yuan chino} CUP{Peso cubano} CVE{Escudo caboverdiano} CZK{Corona checa} DJF{Franco yibutiano} DKK{Corona danesa} DZD{Dinar argelino} EGP{Libra egipcia} ERN{Nakfa eritreo} ETB{Birr etíope} FJD{Dólar fiyiano} GEL{Lari georgiano} GHS{Cedi ghanés} GIP{Libra gibraltareña} GMD{Dalasi gambiano} GNF{Franco guineano} GYD{Dólar guyanés} HKD{Dólar hongkonés} HNL{Lempira hondureño} HTG{Gourde haitiano} HUF{Forinto húngaro} IDR{Rupia indonesia} ILS{Nuevo séquel israelí} INR{Rupia india} IQD{Dinar iraquí} IRR{Rial iraní} ISK{Corona islandesa} JMD{Dólar jamaiquino} JOD{Dinar jordano} KES{Chelín keniano} KGS{Som kirguís} KHR{Riel camboyano} KMF{Franco comorense} KWD{Dinar kuwaití} KYD{Dólar de las Islas Caimán} KZT{Tenge kazajo} LAK{Kip laosiano} LBP{Libra libanesa} LKR{Rupia de Sri Lanka} LRD{Dólar liberiano} LSL{Loti lesotense} LYD{Dinar libio} MAD{Dírham marroquí} MDL{Leu moldavo} MGA{Ariary malgache} MKD{Denar macedonio} MMK{Kyat birmano} MNT{Tugrik mongol} MOP{Pataca de Macao} MRU{Uguya mauritana} MUR{Rupia mauriciana} MVR{Rufiyaa maldiva} MWK{Kwacha malauí} MYR{Ringgit malayo} MZN{Metical mozambiqueño} NAD{Dólar namibio} NGN{Naira nigeriano} NIO{Córdoba nicaragüense} NOK{Corona noruega} NPR{Rupia nepalí} NZD{Dólar neozelandés} OMR{Rial omaní} PAB{Balboa panameño} PGK{Kina papú} PHP{Peso filipino} PKR{Rupia pakistaní} PLN{Esloti polaco} QAR{Rial catarí} RON{Leu rumano} RSD{Dinar serbio} RUB{Rublo ruso} RWF{Franco ruandés} SAR{Rial saudí} SBD{Dólar de las Islas Salomón} SCR{Rupia seychellense} SDG{Libra sudanesa} SEK{Corona sueca} SGD{Dólar singapurense} SLE{Leone de Sierra Leona} SOS{Chelín somalí} SRD{Dólar surinamés} SSP{Libra sursudanesa} STN{Dobra santotomense} SVC{Colón salvadoreño} SYP{Libra siria} SZL{Lilangeni suazi} THB{Baht tailandés} TJS{Somoni tayiko} TMT{Manat turcomano} TND{Dinar tunecino} TOP{Paanga tongano} TRY{Lira turca} TTD{Dólar trinitense} TWD{Nuevo dólar taiwanés} TZS{Chelín tanzano} UAH{Grivna ucraniana} UGX{Chelín ugandés} UZS{Som uzbeko} VES{Bolívar venezolano} VND{Dong vietnamita} VUV{Vatu vanuatuense} WST{Tala samoano} XAF{Franco CFA de África Central} XCD{Dólar del Caribe Oriental} XCG{Florín caribeño} XOF{Franco CFA de África Occidental} XPF{Franco CFP} YER{Rial yemení} ZAR{Rand sudafricano} ZMW{Kwacha zambiano} other{{code}}}",
   "@currencyName": {
     "description": "Nombre de una moneda a partir de su código ISO",
     "placeholders": {
@@ -431,13 +425,19 @@
       }
     }
   },
-  "paywallReasonPdf": "El resumen en PDF es una función Pro. Desbloquéala con un solo pago.",
-  "paywallReasonCurrency": "Gastos en otra moneda es una función Pro. Desbloquéala con un solo pago.",
-  "paywallReasonReceipts": "Guardar fotos de recibos es una función Pro. Desbloquéala con un solo pago.",
   "paywallReasonWatermark": "Quitar la marca “Hecho con Kenta” es una función Pro. Desbloquéala con un solo pago.",
   "paywallReasonGeneric": "Desbloquea todo Kenta con un solo pago.",
+  "paywallReasonExpired": "Tu prueba de 30 días terminó. Tus datos siguen aquí: desbloquea Kenta con un solo pago para seguir agregando gastos.",
+  "paywallReasonTrial": "{days, plural, =1{Te queda 1 día} other{Te quedan {days} días}} de prueba. Desbloquea Kenta para siempre con un solo pago.",
+  "@paywallReasonTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "proBenefitForever": "Es tuyo para siempre",
-  "unlockNoPrice": "Desbloquear Kenta Pro",
+  "unlockNoPrice": "Desbloquear Kenta",
   "@unlockNoPrice": {
     "description": "Se usa cuando la tienda aún no devolvió el precio"
   },
@@ -448,17 +448,6 @@
   "purchaseProductNotFound": "La tienda aún no tiene este producto disponible.",
   "purchaseFailed": "No se pudo completar la compra. Inténtalo de nuevo.",
   "restoreNothing": "No encontramos compras anteriores en esta cuenta de la tienda.",
-  "freeGroupsCounter": "{used} de {limit} gratis",
-  "@freeGroupsCounter": {
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "limit": {
-        "type": "int"
-      }
-    }
-  },
   "proBadge": "Pro",
   "archivedHeader": "Archivados",
   "archivedLabel": "Archivado",
@@ -717,5 +706,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "trialCounter": "{days, plural, =1{Prueba: queda 1 día} other{Prueba: quedan {days} días}}",
+  "@trialCounter": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trialNotStarted": "Prueba de 30 días: empieza con tu primer gasto",
+  "trialEnded": "Prueba terminada · solo lectura",
+  "trialEndedHint": "Tu prueba terminó: solo lectura. Desbloquea Kenta para agregar o cambiar gastos, pagos y personas."
 }

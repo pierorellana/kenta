@@ -107,6 +107,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
   Future<void> _save() async {
     final s = KentaStrings.of(context);
     final storage = context.storage;
+    final trial = context.services.trial;
     final navigator = Navigator.of(context);
     final draft = _model.toDraft(
       widget.groupId,
@@ -124,6 +125,8 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
       if (!photoSaved && mounted) {
         KentaToast.show(context, message: s.receiptFailed);
       }
+      // The first saved expense is what starts the free trial.
+      unawaited(trial?.refresh());
       if (mounted) {
         unawaited(HapticFeedback.lightImpact());
         navigator.pop(ExpenseSaved(id, isNew: !_isEditing));
@@ -225,7 +228,8 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     if (picked != null) _model.setDate(picked);
   }
 
-  /// Another currency is a Pro feature: free users get the Paywall first.
+  /// Another currency needs access (trial or purchase): with the trial over,
+  /// the Paywall comes first.
   Future<void> _pickCurrency() async {
     if (!await ensurePro(context, ProFeature.multiCurrency)) return;
     if (!mounted) return;
@@ -240,7 +244,10 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
   String _currencyText(KentaStrings s) {
     final code = _model.currency.code;
     final name = '$code · ${s.currencyName(code)}';
-    return context.entitlement.isPro ? name : '$name · ${s.proBadge}';
+    // The badge only shows once the trial is over and nothing is unlocked.
+    return context.entitlement.access.allows(ProFeature.multiCurrency)
+        ? name
+        : '$name · ${s.proBadge}';
   }
 
   List<Widget> _rateSection(KentaThemeData theme, KentaStrings s) {

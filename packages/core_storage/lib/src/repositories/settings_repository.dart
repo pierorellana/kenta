@@ -11,6 +11,13 @@ class SettingsRepository {
   static const String welcomeSeen = 'welcome_seen'; // 'true'
   static const String lastBackupAt = 'last_backup_at'; // ISO-8601 UTC
 
+  /// When the free trial started (the oldest evidence of use), ISO-8601 UTC.
+  static const String trialStartedAt = 'trial_started_at';
+
+  /// The latest clock reading the app has seen: the trial never goes back if
+  /// the phone's clock is set back. ISO-8601 UTC.
+  static const String clockHighWater = 'clock_high_water';
+
   final KentaDatabase _db;
 
   Future<String?> get(String key) async {
